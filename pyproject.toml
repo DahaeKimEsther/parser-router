@@ -1,0 +1,19 @@
+[project]
+name = "parser-router"
+version = "0.1.0"
+description = "PDF 페이지마다 파서를 골라 .md로 만드는 파이프라인"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "pypdf>=7.2.0",
+]
+
+[project.scripts]
+parser-router = "parser_router.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.17.6"]
+
+[build-system]
+requires = ["uv_build>=0.13.1,<0.14.0"]
+build-backend = "uv_build"

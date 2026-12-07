@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>parser-router TODO 정리</title>
+<style>
+  :root { --bg:#fff; --fg:#1d2330; --sub:#5b6475; --line:#d8dde7; --card:#f6f8fb;
+          --red:#c0392b; --amber:#b7791f; --gray:#6b7280; --blue:#2563eb; --green:#15803d; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#12151c; --fg:#e7eaf0; --sub:#a0a9ba; --line:#2d3442; --card:#1a1f29;
+            --red:#f08173; --amber:#e8b45a; --gray:#9ca3af; --blue:#7aa7ff; --green:#5fcf85; }
+  }
+  body { margin:0 auto; max-width:980px; padding:24px; background:var(--bg); color:var(--fg);
+         font:15px/1.6 "Malgun Gothic", system-ui, sans-serif; }
+  h1 { margin-bottom:4px; } h2 { margin-top:40px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+  .sub { color:var(--sub); }
+  .flow { display:flex; flex-wrap:wrap; align-items:stretch; gap:8px; }
+  .box { flex:1; min-width:140px; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:10px; }
+  .arrow { align-self:center; color:var(--sub); font-size:20px; }
+  .tag { display:inline-block; border:1px solid currentColor; border-radius:10px; padding:0 8px; margin:2px; font-size:12px; font-weight:bold; }
+  .red { color:var(--red); } .amber { color:var(--amber); } .gray { color:var(--gray); }
+  .blue { color:var(--blue); } .green { color:var(--green); }
+  .wrap { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; }
+  th, td { border:1px solid var(--line); padding:6px 10px; text-align:left; vertical-align:top; }
+  th { background:var(--card); }
+  td:first-child { white-space:nowrap; font-weight:bold; }
+</style>
+</head>
+<body>
+
+<h1>parser-router TODO 정리</h1>
+<p class="sub">2026-12-03 기준. 원본은 <code>TODO.md</code>입니다. 리뷰 지적은 대부분 재검증 전입니다.</p>
+<p><span class="tag green">확인됨</span> 실제 API로 1페이지 파싱 성공 (<code>r-1-mini</code>, 파싱 4.9초, 1건)</p>
+
+<h2>1. 어디에서 문제가 생기나</h2>
+<div class="flow">
+  <div class="box"><b>① 입력·키 읽기</b><br>PDF, <code>.env</code><br>
+    <span class="tag amber">R3</span></div>
+  <div class="arrow">→</div>
+  <div class="box"><b>② 결정기</b><br>항상 mini<br>
+    <span class="tag blue">난이도 배정</span><span class="tag gray">5</span><span class="tag gray">R7</span></div>
+  <div class="arrow">→</div>
+  <div class="box"><b>③ 업로드</b><br>PDF 전체 전송<br>
+    <span class="tag red">1</span><span class="tag red">R2</span><span class="tag amber">R5</span></div>
+  <div class="arrow">→</div>
+  <div class="box"><b>④ 파싱 (유료)</b><br>Reducto 응답<br>
+    <span class="tag amber">R4</span><span class="tag amber">R5</span><span class="tag gray">R9</span></div>
+  <div class="arrow">→</div>
+  <div class="box"><b>⑤ 저장</b><br><code>.md</code> + <code>.json</code><br>
+    <span class="tag red">R1</span><span class="tag red">R6</span></div>
+</div>
+<p>
+  <span class="tag red">빨강</span> 비용·데이터에 영향
+  <span class="tag amber">노랑</span> 처리되지 않은 오류
+  <span class="tag blue">파랑</span> 새 기능
+  <span class="tag gray">회색</span> 나중에 확인·품질
+</p>
+
+<h2>2. 항목별 설명</h2>
+
+<h3 class="red">비용·데이터에 영향</h3>
+<div class="wrap"><table>
+<tr><th>번호</th><th>지금 상태</th><th>할 일</th></tr>
+<tr><td>R1</td><td>출력 폴더를 유료 파싱 <b>뒤에</b> 만듭니다. 폴더를 쓸 수 없으면 돈을 낸 결과를 잃습니다.</td><td>업로드 전에 폴더 확인</td></tr>
+<tr><td>1</td><td>한 페이지만 필요해도 PDF <b>전체</b>를 업로드합니다. 설계와도 다릅니다.</td><td>한 페이지만 잘라 업로드 (라이브러리 추가 필요)</td></tr>
+<tr><td>R2</td><td>없는 페이지 번호를 줘도 업로드합니다. 과금 여부는 추측입니다.</td><td>1번과 함께 해결</td></tr>
+<tr><td>R6</td><td>이름이 같은 PDF는 이전 결과를 덮어씁니다.</td><td>파일 이름 규칙 변경</td></tr>
+</table></div>
+
+<h3 class="amber">처리되지 않은 오류</h3>
+<div class="wrap"><table>
+<tr><th>번호</th><th>언제 생기나</th><th>할 일</th></tr>
+<tr><td>R3</td><td><code>.env</code>가 UTF-8이 아닐 때 (예: UTF-16)</td><td>안내 메시지로 바꾸기</td></tr>
+<tr><td>R4</td><td>응답이 중간에 끊기거나 깨질 때 (<code>HTTPException</code>)</td><td><code>RouterError</code>로 바꾸기</td></tr>
+<tr><td>R5</td><td><code>file_id</code>나 결과 URL 형식이 예상과 다를 때</td><td>응답 형식 검사</td></tr>
+</table></div>
+
+<h3 class="blue">나중에 추가할 기능</h3>
+<div class="flow">
+  <div class="box">페이지</div><div class="arrow">→</div>
+  <div class="box"><code>r-1-mini</code>로 파싱</div><div class="arrow">→</div>
+  <div class="box">어려운 페이지인가?</div><div class="arrow">→</div>
+  <div class="box"><b>예</b>: <code>r-1</code>로 다시 파싱<br><b>아니오</b>: mini 결과 사용</div>
+</div>
+<p>목록 가격 기준 1,000쪽당 비용은 <b>11 − 10p 달러</b>입니다 (p = mini 결과를 그대로 쓰는 비율). p가 10%보다 커야 전부 <code>r-1</code>(10달러)보다 쌉니다. "어려움"을 판정하는 방법은 아직 정하지 않았습니다.</p>
+
+<h3 class="gray">품질·정리</h3>
+<div class="wrap"><table>
+<tr><th>번호</th><th>내용</th></tr>
+<tr><td>5</td><td>난이도 판정을 넣을 때 결정 시간이 페이지당 값인지 다시 확인</td></tr>
+<tr><td>R7</td><td>기록의 <code>reasons</code>가 항상 비어 있음. 난이도 배정 때 채움</td></tr>
+<tr><td>R8</td><td>옛 내용 정리: <code>docs/overview.html</code>, 계획 문서, <code>tests/conftest.py</code> 설명</td></tr>
+<tr><td>R9</td><td><code>.md</code>에 HTML이 섞임. 1건 테스트에서 <code>&lt;b&gt;</code> 태그는 확인, HTML 표는 미확인</td></tr>
+<tr><td>R10</td><td>설계 문서를 직접 확인하고, 방식 비교 표를 "mini 먼저"에 맞게 수정</td></tr>
+<tr><td>R11</td><td>커밋에 <code>.claude/</code>, <code>.agents/</code>, <code>docs/overview.html</code>을 넣을지 결정</td></tr>
+<tr><td>R12</td><td>코드 정리 판단 사항: 헤더 조립 중복, 인자 묶음, 문자열 타입, 안 쓰는 인자</td></tr>
+</table></div>
+<p class="sub">리뷰 지적 2~4번은 LiteParse를 제거해 해당이 없습니다.</p>
+
+<h2>3. 추천 순서 (제안, 미확정)</h2>
+<div class="flow">
+  <div class="box"><b>1단계</b><br>R1, R3, R4<br><span class="sub">결과 유실·중단 막기</span></div>
+  <div class="arrow">→</div>
+  <div class="box"><b>2단계</b><br>일괄 실행 + 처리한 파일 건너뛰기<br><span class="sub">TODO.md에는 아직 없음</span></div>
+  <div class="arrow">→</div>
+  <div class="box"><b>3단계</b><br>난이도별 파서 배정<br><span class="sub">R7, 5 함께</span></div>
+  <div class="arrow">→</div>
+  <div class="box"><b>수시</b><br>1·R2, R5, R6, R8~R12</div>
+</div>
+<p>민감한 문서를 처리할 계획이 생기면 1번(전체 업로드)을 맨 앞으로 옮겨야 합니다.</p>
+
+</body>
+</html>
