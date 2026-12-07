@@ -26,3 +26,12 @@
 
 ## 변경 (2026-12-03)
 `signals.py`와 LiteParse를 제거했다. `decide(pdf, page) -> Decision`은 항상 `r-1-mini`이고, 입력 검사는 `pipeline.py`가 한다. 위 표의 해당 항목은 이 내용으로 대체한다.
+
+## 변경 (2026-12-04)
+- 실행 의존성은 `pypdf` 하나다. `pages.py`의 `extract_page(pdf, page) -> bytes`가 요청한 페이지만 잘라낸다(링크 주석 제거, 1쪽 문서는 원본 그대로).
+- `reducto.py`는 `parse_page(page_pdf: bytes, model, api_key) -> str`로 바뀌었다.
+- `decider.py`에 `review(markdown) -> Decision | None`을 더했다. `r-1-mini` 결과에 표가 있으면 `r-1`로 다시 파싱한다.
+- `pipeline.py`는 `run(pdf, page, out_dir, api_key, decider, parser, reviewer) -> Path`이고, 결과 이름은 `<이름>-<해시>-p<페이지>.md`다.
+- 테스트 입력은 `tests/samples.py`가 parser-assess의 실제 PDF에서 가져온다(`conftest.py`는 없다).
+
+현재 구조는 이 문서가 아니라 코드와 설계 문서를 기준으로 본다.
