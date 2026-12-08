@@ -2,11 +2,11 @@ import json
 import shutil
 
 import pytest
-from samples import samples
 
 from parser_router import cli
 from parser_router.errors import RouterError
 from parser_router.pipeline import run
+from samples import samples
 
 
 def fake_parser(page_pdf, model, api_key):
@@ -24,9 +24,12 @@ def test_run_writes_markdown_and_record(tmp_path):
     assert md.name.startswith(f"{source.stem}-") and md.name.endswith("-p1.md")
     assert md.read_text(encoding="utf-8") == f"# r-1-mini {source.stat().st_size}"
     record = json.loads(md.with_suffix(".json").read_text(encoding="utf-8"))
-    assert set(record) == {"page", "model", "reasons", "decide_seconds", "parse_seconds"}
+    assert set(record) == {"page", "model", "reasons", "decide_seconds", "parse_seconds", "runs", "cost_usd"}
     assert record["model"] == "r-1-mini"
     assert record["page"] == 1
+    assert record["reasons"] == ["no_table"]
+    assert record["cost_usd"] == 0.001
+    assert record["runs"]["r-1-mini"]["cost_usd"] == 0.001
 
 
 def test_same_name_different_content_does_not_overwrite(tmp_path):
@@ -98,8 +101,11 @@ def test_table_page_is_parsed_again_with_r1(tmp_path):
 
     assert calls == ["r-1-mini", "r-1"]
     assert md.read_text(encoding="utf-8").startswith("r-1\n")
+    assert md.with_name(f"{md.stem}.r-1-mini.md").read_text(encoding="utf-8").startswith("r-1-mini\n")
     record = json.loads(md.with_suffix(".json").read_text(encoding="utf-8"))
     assert (record["model"], record["reasons"]) == ("r-1", ["table"])
+    assert record["cost_usd"] == 0.011
+    assert set(record["runs"]) == {"r-1-mini", "r-1"}
 
 
 def test_mini_result_is_kept_when_r1_fails(tmp_path):
@@ -108,6 +114,6 @@ def test_mini_result_is_kept_when_r1_fails(tmp_path):
     with pytest.raises(RouterError, match="r-1-mini 결과는 저장"):
         run(source, 1, tmp_path / "out", "key", parser=parser)
 
-    (md,) = (tmp_path / "out").glob("*.md")
+    (md,) = (path for path in (tmp_path / "out").glob("*.md") if ".r-1-mini.md" not in path.name)
     assert md.read_text(encoding="utf-8").startswith("r-1-mini\n")
     assert json.loads(md.with_suffix(".json").read_text(encoding="utf-8"))["model"] == "r-1-mini"

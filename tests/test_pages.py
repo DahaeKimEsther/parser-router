@@ -3,10 +3,10 @@ import io
 import pytest
 from pypdf import PdfReader, PdfWriter
 from pypdf.annotations import Link
-from samples import merge, samples
 
 from parser_router.errors import RouterError
 from parser_router.pages import extract_page
+from samples import merge, samples
 
 
 def text_of(source) -> str:

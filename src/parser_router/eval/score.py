@@ -1,0 +1,63 @@
+"""저장된 공개 원본 결과를 parse-bench로 채점한다."""
+
+import csv
+import json
+import os
+import subprocess
+import tempfile
+from pathlib import Path
+
+from parser_router.errors import RouterError
+from parser_router.eval.collect import read_samples
+from parser_router.eval.store import load
+
+
+def read_scores(csv_path: Path) -> dict[str, float]:
+    scores = {}
+    with csv_path.open(encoding="utf-8-sig", newline="") as file:
+        for row in csv.DictReader(file):
+            example_id = row.get("example_id", "")
+            score = row.get("layout_grounding_pass_rate", "")
+            if example_id.startswith("layout/") and score:
+                scores[example_id.removeprefix("layout/")] = float(score)
+    return scores
+
+
+def score_model(
+    model: str,
+    data_dir: Path,
+    samples: Path,
+    cache_dir: Path,
+    command: str = "parse-bench",
+    runner=subprocess.run,
+) -> dict[str, float]:
+    paths = read_samples(samples, data_dir)
+    with tempfile.TemporaryDirectory(prefix="parser-router-score-") as temporary:
+        root = Path(temporary)
+        out = root / "out/layout"
+        gt = root / "gt/layout"
+        report = root / "rep"
+        out.mkdir(parents=True)
+        gt.mkdir(parents=True)
+        for source in paths:
+            result = load(cache_dir, model, source)
+            if result is None or result["raw"] is None:
+                continue
+            (out / f"{source.stem}.result.json").write_text(json.dumps(result["raw"], ensure_ascii=False) + "\n", encoding="utf-8")
+            test_json = source.with_suffix(".test.json")
+            if not test_json.is_file():
+                raise RouterError(f"정답 파일이 없습니다: {test_json}")
+            (gt / test_json.name).symlink_to(test_json.resolve())
+            (gt / source.name).symlink_to(source.resolve())
+        env = os.environ.copy()
+        env["PYTHONUTF8"] = "1"
+        runner(
+            [command, "evaluation", "run", str(root / "out"), "--test_cases_dir", str(root / "gt"), "--report_dir", str(report), "--export_html=False", "--next=True", "--next_only=True"],
+            check=True,
+            env=env,
+        )
+        scored = read_scores(report / "_evaluation_results.csv")
+    score_dir = cache_dir / "scores"
+    score_dir.mkdir(parents=True, exist_ok=True)
+    (score_dir / f"{model}.json").write_text(json.dumps(scored, ensure_ascii=False, indent=2), encoding="utf-8")
+    return scored

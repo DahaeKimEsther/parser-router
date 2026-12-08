@@ -7,9 +7,10 @@ import time
 from collections.abc import Callable
 from pathlib import Path
 
-from parser_router.decider import Decision, decide, review
+from parser_router.decider import Decision, decide, route
 from parser_router.errors import RouterError
 from parser_router.pages import extract_page
+from parser_router.pricing import page_cost
 from parser_router.reducto import parse_page
 
 
@@ -44,7 +45,6 @@ def run(
     api_key: str,
     decider: Callable[[Path, int], Decision] = decide,
     parser: Callable[[bytes, str, str], str] = parse_page,
-    reviewer: Callable[[str], Decision | None] = review,
 ) -> Path:
     """`<out_dir>/<이름>-<해시>-p<페이지>.md`와 같은 이름의 `.json` 기록을 쓰고 `.md` 경로를 돌려준다."""
     _check_input(pdf)
@@ -58,26 +58,36 @@ def run(
     decision = decider(pdf, page)
     decided = time.perf_counter()
     markdown = parser(page_pdf, decision.model, api_key)
+    first_parse_seconds = round(time.perf_counter() - decided, 4)
     record = {
         "page": page,
         "model": decision.model,
         "reasons": list(decision.reasons),
         "decide_seconds": round(decided - started, 4),
-        "parse_seconds": round(time.perf_counter() - decided, 4),
+        "parse_seconds": first_parse_seconds,
+        "runs": {decision.model: {"seconds": first_parse_seconds, "cost_usd": page_cost(decision.model)}},
+        "cost_usd": page_cost(decision.model),
     }
     # 다시 파싱하다 실패해도 이미 과금된 첫 결과는 남도록 먼저 저장한다.
     _save(md_path, markdown, record)
 
-    again = reviewer(markdown)
-    if again is None:
+    final_decision = route(markdown)
+    if final_decision.model == decision.model:
+        record["reasons"] = list(final_decision.reasons)
+        _save(md_path, markdown, record)
         return md_path
-    reparse_started = time.perf_counter()
     try:
-        markdown = parser(page_pdf, again.model, api_key)
+        mini_path = md_path.with_name(f"{md_path.stem}.r-1-mini.md")
+        mini_path.write_text(markdown, encoding="utf-8")
+        reparse_started = time.perf_counter()
+        markdown = parser(page_pdf, final_decision.model, api_key)
     except RouterError as error:
-        raise RouterError(f"{again.model} 재파싱 실패. {decision.model} 결과는 저장했습니다: {md_path}\n{error}") from error
-    record["model"] = again.model
-    record["reasons"] = list(again.reasons)
-    record["parse_seconds"] = round(record["parse_seconds"] + time.perf_counter() - reparse_started, 4)
+        raise RouterError(f"{final_decision.model} 재파싱 실패. {decision.model} 결과는 저장했습니다: {md_path}\n{error}") from error
+    reparse_seconds = round(time.perf_counter() - reparse_started, 4)
+    record["model"] = final_decision.model
+    record["reasons"] = list(final_decision.reasons)
+    record["parse_seconds"] = round(record["parse_seconds"] + reparse_seconds, 4)
+    record["runs"][final_decision.model] = {"seconds": reparse_seconds, "cost_usd": page_cost(final_decision.model)}
+    record["cost_usd"] = round(sum(run["cost_usd"] for run in record["runs"].values()), 6)
     _save(md_path, markdown, record)
     return md_path

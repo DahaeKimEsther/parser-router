@@ -27,3 +27,9 @@ def review(markdown: str) -> Decision | None:
     if _TABLE.search(markdown):
         return Decision("r-1", ("table",))
     return None
+
+
+def route(markdown: str) -> Decision:
+    """첫 파싱 결과로 최종 모델과 이유를 정한다."""
+    decision = review(markdown)
+    return decision if decision is not None else Decision("r-1-mini", ("no_table",))

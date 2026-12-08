@@ -1,6 +1,6 @@
 import pytest
 
-from parser_router.decider import Decision, decide, review
+from parser_router.decider import Decision, decide, review, route
 
 
 def test_every_page_goes_to_mini_for_now(tmp_path):
@@ -26,3 +26,11 @@ def test_table_in_mini_result_asks_for_r1(markdown):
 @pytest.mark.parametrize("markdown", ["# 제목\n\n본문", "앞\n\n---\n\n뒤", "A | B 중 하나", "<b>table</b> of contents"])
 def test_no_table_keeps_mini_result(markdown):
     assert review(markdown) is None
+
+
+def test_route_marks_mini_result_as_no_table():
+    assert route("일반 본문") == Decision("r-1-mini", ("no_table",))
+
+
+def test_route_preserves_table_reason():
+    assert route("<table></table>") == Decision("r-1", ("table",))
