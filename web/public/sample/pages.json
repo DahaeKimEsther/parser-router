@@ -1,0 +1,7702 @@
+[
+  {
+    "id": "annotated__sample-doc-001-p1",
+    "doc": "annotated__sample-doc-001",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-001.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "hard"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-001-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n| 항목 | 2024 | 2025 |\n|---|---|---|\n| 매출 | 120 | 135 |\n| 영업이익 | 14 |  |\n",
+        "seconds": 3.26,
+        "cost_usd": 0.001,
+        "score": 0.617,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-001-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n<table>\n  <tr><th>항목</th><th>2024</th><th>2025</th></tr>\n  <tr><td>매출</td><td>120</td><td>135</td></tr>\n  <tr><td>영업이익</td><td>14</td><td>17</td></tr>\n</table>\n",
+        "seconds": 9.52,
+        "cost_usd": 0.01,
+        "score": 0.896,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1",
+      "reasons": [
+        "table"
+      ],
+      "cost_usd": 0.011,
+      "score": 0.896
+    },
+    "oracle": {
+      "model": "r-1",
+      "cost_usd": 0.01,
+      "score": 0.896
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.152
+        ]
+      },
+      {
+        "class": "Table",
+        "bbox": [
+          0.08,
+          0.4,
+          0.84,
+          0.215
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-002-p1",
+    "doc": "annotated__sample-doc-002",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-002.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "hard"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-002-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n| 항목 | 2024 | 2025 |\n|---|---|---|\n| 매출 | 120 | 135 |\n| 영업이익 | 14 |  |\n",
+        "seconds": 3.13,
+        "cost_usd": 0.001,
+        "score": 0.64,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-002-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n<table>\n  <tr><th>항목</th><th>2024</th><th>2025</th></tr>\n  <tr><td>매출</td><td>120</td><td>135</td></tr>\n  <tr><td>영업이익</td><td>14</td><td>17</td></tr>\n</table>\n",
+        "seconds": 9.37,
+        "cost_usd": 0.01,
+        "score": 0.762,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1",
+      "reasons": [
+        "table"
+      ],
+      "cost_usd": 0.011,
+      "score": 0.762
+    },
+    "oracle": {
+      "model": "r-1",
+      "cost_usd": 0.01,
+      "score": 0.762
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.136
+        ]
+      },
+      {
+        "class": "Table",
+        "bbox": [
+          0.08,
+          0.4,
+          0.84,
+          0.226
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-003-p1",
+    "doc": "annotated__sample-doc-003",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-003.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "hard"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-003-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n| 항목 | 2024 | 2025 |\n|---|---|---|\n| 매출 | 120 | 135 |\n| 영업이익 | 14 |  |\n",
+        "seconds": 2.35,
+        "cost_usd": 0.001,
+        "score": 0.514,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-003-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n<table>\n  <tr><th>항목</th><th>2024</th><th>2025</th></tr>\n  <tr><td>매출</td><td>120</td><td>135</td></tr>\n  <tr><td>영업이익</td><td>14</td><td>17</td></tr>\n</table>\n",
+        "seconds": 6.25,
+        "cost_usd": 0.01,
+        "score": 0.776,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1",
+      "reasons": [
+        "table"
+      ],
+      "cost_usd": 0.011,
+      "score": 0.776
+    },
+    "oracle": {
+      "model": "r-1",
+      "cost_usd": 0.01,
+      "score": 0.776
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.184
+        ]
+      },
+      {
+        "class": "Table",
+        "bbox": [
+          0.08,
+          0.4,
+          0.84,
+          0.205
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-004-p1",
+    "doc": "annotated__sample-doc-004",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-004.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "easy"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-004-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 2.01,
+        "cost_usd": 0.001,
+        "score": 0.681,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-004-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 9.2,
+        "cost_usd": 0.01,
+        "score": 0.942,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.681
+    },
+    "oracle": {
+      "model": "r-1",
+      "cost_usd": 0.01,
+      "score": 0.942
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.106
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.227
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-005-p1",
+    "doc": "annotated__sample-doc-005",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-005.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "medium"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-005-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 1.01,
+        "cost_usd": 0.001,
+        "score": 0.868,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-005-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 8.62,
+        "cost_usd": 0.01,
+        "score": 0.876,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.868
+    },
+    "oracle": {
+      "model": "r-1",
+      "cost_usd": 0.01,
+      "score": 0.876
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.156
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.265
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-006-p1",
+    "doc": "annotated__sample-doc-006",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-006.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "easy"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-006-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 3.51,
+        "cost_usd": 0.001,
+        "score": 0.902,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-006-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 7.42,
+        "cost_usd": 0.01,
+        "score": 0.926,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.902
+    },
+    "oracle": {
+      "model": "r-1",
+      "cost_usd": 0.01,
+      "score": 0.926
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.192
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.214
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-007-p1",
+    "doc": "annotated__sample-doc-007",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-007.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "easy"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-007-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 2.47,
+        "cost_usd": 0.001,
+        "score": 0.962,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-007-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 4.21,
+        "cost_usd": 0.01,
+        "score": 0.962,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.962
+    },
+    "oracle": {
+      "model": "r-1-mini",
+      "cost_usd": 0.001,
+      "score": 0.962
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.115
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.294
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-008-p1",
+    "doc": "annotated__sample-doc-008",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-008.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "medium"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-008-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 3.2,
+        "cost_usd": 0.001,
+        "score": 0.81,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-008-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 8.68,
+        "cost_usd": 0.01,
+        "score": 0.81,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.81
+    },
+    "oracle": {
+      "model": "r-1-mini",
+      "cost_usd": 0.001,
+      "score": 0.81
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.181
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.261
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-009-p1",
+    "doc": "annotated__sample-doc-009",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-009.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "easy"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-009-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 1.24,
+        "cost_usd": 0.001,
+        "score": 0.905,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-009-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 11.2,
+        "cost_usd": 0.01,
+        "score": 0.905,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.905
+    },
+    "oracle": {
+      "model": "r-1-mini",
+      "cost_usd": 0.001,
+      "score": 0.905
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.198
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.224
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-010-p1",
+    "doc": "annotated__sample-doc-010",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-010.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "medium"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-010-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 1.22,
+        "cost_usd": 0.001,
+        "score": 0.954,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-010-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 4.21,
+        "cost_usd": 0.01,
+        "score": 0.954,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.954
+    },
+    "oracle": {
+      "model": "r-1-mini",
+      "cost_usd": 0.001,
+      "score": 0.954
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.115
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.236
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-011-p1",
+    "doc": "annotated__sample-doc-011",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-011.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "medium"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-011-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n| 항목 | 2024 | 2025 |\n|---|---|---|\n| 매출 | 120 | 135 |\n| 영업이익 | 14 |  |\n",
+        "seconds": 2.06,
+        "cost_usd": 0.001,
+        "score": 0.73,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-011-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n<table>\n  <tr><th>항목</th><th>2024</th><th>2025</th></tr>\n  <tr><td>매출</td><td>120</td><td>135</td></tr>\n  <tr><td>영업이익</td><td>14</td><td>17</td></tr>\n</table>\n",
+        "seconds": 9.04,
+        "cost_usd": 0.01,
+        "score": 0.886,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1",
+      "reasons": [
+        "table"
+      ],
+      "cost_usd": 0.011,
+      "score": 0.886
+    },
+    "oracle": {
+      "model": "r-1",
+      "cost_usd": 0.01,
+      "score": 0.886
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.142
+        ]
+      },
+      {
+        "class": "Table",
+        "bbox": [
+          0.08,
+          0.4,
+          0.84,
+          0.202
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-012-p1",
+    "doc": "annotated__sample-doc-012",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-012.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "easy"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-012-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n| 항목 | 2024 | 2025 |\n|---|---|---|\n| 매출 | 120 | 135 |\n| 영업이익 | 14 |  |\n",
+        "seconds": 3.05,
+        "cost_usd": 0.001,
+        "score": 0.682,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-012-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n<table>\n  <tr><th>항목</th><th>2024</th><th>2025</th></tr>\n  <tr><td>매출</td><td>120</td><td>135</td></tr>\n  <tr><td>영업이익</td><td>14</td><td>17</td></tr>\n</table>\n",
+        "seconds": 8.24,
+        "cost_usd": 0.01,
+        "score": 0.939,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1",
+      "reasons": [
+        "table"
+      ],
+      "cost_usd": 0.011,
+      "score": 0.939
+    },
+    "oracle": {
+      "model": "r-1",
+      "cost_usd": 0.01,
+      "score": 0.939
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.176
+        ]
+      },
+      {
+        "class": "Table",
+        "bbox": [
+          0.08,
+          0.4,
+          0.84,
+          0.263
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-013-p1",
+    "doc": "annotated__sample-doc-013",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-013.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "easy"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-013-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n| 항목 | 2024 | 2025 |\n|---|---|---|\n| 매출 | 120 | 135 |\n| 영업이익 | 14 |  |\n",
+        "seconds": 1.99,
+        "cost_usd": 0.001,
+        "score": 0.763,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-013-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n<table>\n  <tr><th>항목</th><th>2024</th><th>2025</th></tr>\n  <tr><td>매출</td><td>120</td><td>135</td></tr>\n  <tr><td>영업이익</td><td>14</td><td>17</td></tr>\n</table>\n",
+        "seconds": 8.32,
+        "cost_usd": 0.01,
+        "score": 0.872,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1",
+      "reasons": [
+        "table"
+      ],
+      "cost_usd": 0.011,
+      "score": 0.872
+    },
+    "oracle": {
+      "model": "r-1",
+      "cost_usd": 0.01,
+      "score": 0.872
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.129
+        ]
+      },
+      {
+        "class": "Table",
+        "bbox": [
+          0.08,
+          0.4,
+          0.84,
+          0.299
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-014-p1",
+    "doc": "annotated__sample-doc-014",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-014.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "easy"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-014-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 3.86,
+        "cost_usd": 0.001,
+        "score": 0.956,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-014-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 8.68,
+        "cost_usd": 0.01,
+        "score": 0.956,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.956
+    },
+    "oracle": {
+      "model": "r-1-mini",
+      "cost_usd": 0.001,
+      "score": 0.956
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.16
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.212
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-015-p1",
+    "doc": "annotated__sample-doc-015",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-015.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "medium"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-015-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 3.34,
+        "cost_usd": 0.001,
+        "score": 0.754,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-015-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 9.15,
+        "cost_usd": 0.01,
+        "score": 0.774,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.754
+    },
+    "oracle": {
+      "model": "r-1",
+      "cost_usd": 0.01,
+      "score": 0.774
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.187
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.234
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-016-p1",
+    "doc": "annotated__sample-doc-016",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-016.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "easy"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-016-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 3.71,
+        "cost_usd": 0.001,
+        "score": 0.782,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-016-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 6.74,
+        "cost_usd": 0.01,
+        "score": 0.782,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.782
+    },
+    "oracle": {
+      "model": "r-1-mini",
+      "cost_usd": 0.001,
+      "score": 0.782
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.171
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.251
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-017-p1",
+    "doc": "annotated__sample-doc-017",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-017.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "medium"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-017-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 2.34,
+        "cost_usd": 0.001,
+        "score": 0.767,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-017-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 11.6,
+        "cost_usd": 0.01,
+        "score": 0.767,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.767
+    },
+    "oracle": {
+      "model": "r-1-mini",
+      "cost_usd": 0.001,
+      "score": 0.767
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.103
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.295
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-018-p1",
+    "doc": "annotated__sample-doc-018",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-018.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "medium"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-018-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 2.57,
+        "cost_usd": 0.001,
+        "score": 0.984,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-018-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 7.69,
+        "cost_usd": 0.01,
+        "score": 0.984,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.984
+    },
+    "oracle": {
+      "model": "r-1-mini",
+      "cost_usd": 0.001,
+      "score": 0.984
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.152
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.223
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-019-p1",
+    "doc": "annotated__sample-doc-019",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-019.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "easy"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-019-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 3.97,
+        "cost_usd": 0.001,
+        "score": 0.805,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-019-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 9.08,
+        "cost_usd": 0.01,
+        "score": 0.805,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.805
+    },
+    "oracle": {
+      "model": "r-1-mini",
+      "cost_usd": 0.001,
+      "score": 0.805
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.123
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.27
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-020-p1",
+    "doc": "annotated__sample-doc-020",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-020.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "easy"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-020-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 1.19,
+        "cost_usd": 0.001,
+        "score": 0.795,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-020-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 8.37,
+        "cost_usd": 0.01,
+        "score": 0.822,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.795
+    },
+    "oracle": {
+      "model": "r-1",
+      "cost_usd": 0.01,
+      "score": 0.822
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.177
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.264
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-021-p1",
+    "doc": "annotated__sample-doc-021",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-021.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "easy"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-021-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n| 항목 | 2024 | 2025 |\n|---|---|---|\n| 매출 | 120 | 135 |\n| 영업이익 | 14 |  |\n",
+        "seconds": 1.1,
+        "cost_usd": 0.001,
+        "score": 0.525,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-021-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n<table>\n  <tr><th>항목</th><th>2024</th><th>2025</th></tr>\n  <tr><td>매출</td><td>120</td><td>135</td></tr>\n  <tr><td>영업이익</td><td>14</td><td>17</td></tr>\n</table>\n",
+        "seconds": 5.95,
+        "cost_usd": 0.01,
+        "score": 0.81,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1",
+      "reasons": [
+        "table"
+      ],
+      "cost_usd": 0.011,
+      "score": 0.81
+    },
+    "oracle": {
+      "model": "r-1",
+      "cost_usd": 0.01,
+      "score": 0.81
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.118
+        ]
+      },
+      {
+        "class": "Table",
+        "bbox": [
+          0.08,
+          0.4,
+          0.84,
+          0.245
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-022-p1",
+    "doc": "annotated__sample-doc-022",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-022.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "easy"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-022-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n| 항목 | 2024 | 2025 |\n|---|---|---|\n| 매출 | 120 | 135 |\n| 영업이익 | 14 |  |\n",
+        "seconds": 1.6,
+        "cost_usd": 0.001,
+        "score": 0.695,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-022-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n<table>\n  <tr><th>항목</th><th>2024</th><th>2025</th></tr>\n  <tr><td>매출</td><td>120</td><td>135</td></tr>\n  <tr><td>영업이익</td><td>14</td><td>17</td></tr>\n</table>\n",
+        "seconds": 6.74,
+        "cost_usd": 0.01,
+        "score": 0.81,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1",
+      "reasons": [
+        "table"
+      ],
+      "cost_usd": 0.011,
+      "score": 0.81
+    },
+    "oracle": {
+      "model": "r-1",
+      "cost_usd": 0.01,
+      "score": 0.81
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.104
+        ]
+      },
+      {
+        "class": "Table",
+        "bbox": [
+          0.08,
+          0.4,
+          0.84,
+          0.282
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-023-p1",
+    "doc": "annotated__sample-doc-023",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-023.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "hard"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-023-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n| 항목 | 2024 | 2025 |\n|---|---|---|\n| 매출 | 120 | 135 |\n| 영업이익 | 14 |  |\n",
+        "seconds": 1.58,
+        "cost_usd": 0.001,
+        "score": 0.684,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-023-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n<table>\n  <tr><th>항목</th><th>2024</th><th>2025</th></tr>\n  <tr><td>매출</td><td>120</td><td>135</td></tr>\n  <tr><td>영업이익</td><td>14</td><td>17</td></tr>\n</table>\n",
+        "seconds": 10.23,
+        "cost_usd": 0.01,
+        "score": 0.752,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1",
+      "reasons": [
+        "table"
+      ],
+      "cost_usd": 0.011,
+      "score": 0.752
+    },
+    "oracle": {
+      "model": "r-1",
+      "cost_usd": 0.01,
+      "score": 0.752
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.132
+        ]
+      },
+      {
+        "class": "Table",
+        "bbox": [
+          0.08,
+          0.4,
+          0.84,
+          0.238
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-024-p1",
+    "doc": "annotated__sample-doc-024",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-024.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "hard"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-024-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 3.16,
+        "cost_usd": 0.001,
+        "score": 0.887,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-024-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 9.37,
+        "cost_usd": 0.01,
+        "score": 0.887,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.887
+    },
+    "oracle": {
+      "model": "r-1-mini",
+      "cost_usd": 0.001,
+      "score": 0.887
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.141
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.231
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-025-p1",
+    "doc": "annotated__sample-doc-025",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-025.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "medium"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-025-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 1.16,
+        "cost_usd": 0.001,
+        "score": 0.874,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-025-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 4.58,
+        "cost_usd": 0.01,
+        "score": 0.901,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.874
+    },
+    "oracle": {
+      "model": "r-1",
+      "cost_usd": 0.01,
+      "score": 0.901
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.189
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.256
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-026-p1",
+    "doc": "annotated__sample-doc-026",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-026.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "hard"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-026-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 3.6,
+        "cost_usd": 0.001,
+        "score": 0.868,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-026-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 4.4,
+        "cost_usd": 0.01,
+        "score": 0.893,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.868
+    },
+    "oracle": {
+      "model": "r-1",
+      "cost_usd": 0.01,
+      "score": 0.893
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.139
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.24
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-027-p1",
+    "doc": "annotated__sample-doc-027",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-027.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "hard"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-027-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 2.84,
+        "cost_usd": 0.001,
+        "score": 0.759,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-027-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 10.75,
+        "cost_usd": 0.01,
+        "score": 0.759,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.759
+    },
+    "oracle": {
+      "model": "r-1-mini",
+      "cost_usd": 0.001,
+      "score": 0.759
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.167
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.266
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-028-p1",
+    "doc": "annotated__sample-doc-028",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-028.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "easy"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-028-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 1.49,
+        "cost_usd": 0.001,
+        "score": 0.739,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-028-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 5.34,
+        "cost_usd": 0.01,
+        "score": 0.756,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.739
+    },
+    "oracle": {
+      "model": "r-1",
+      "cost_usd": 0.01,
+      "score": 0.756
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.102
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.219
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-029-p1",
+    "doc": "annotated__sample-doc-029",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-029.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "easy"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-029-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 3.06,
+        "cost_usd": 0.001,
+        "score": 0.926,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-029-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 5.04,
+        "cost_usd": 0.01,
+        "score": 0.926,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.926
+    },
+    "oracle": {
+      "model": "r-1-mini",
+      "cost_usd": 0.001,
+      "score": 0.926
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.117
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.2
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-030-p1",
+    "doc": "annotated__sample-doc-030",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-030.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "medium"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-030-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 2.14,
+        "cost_usd": 0.001,
+        "score": 0.764,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-030-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 9.5,
+        "cost_usd": 0.01,
+        "score": 0.786,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.764
+    },
+    "oracle": {
+      "model": "r-1",
+      "cost_usd": 0.01,
+      "score": 0.786
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.138
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.263
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-031-p1",
+    "doc": "annotated__sample-doc-031",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-031.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "easy"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-031-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n| 항목 | 2024 | 2025 |\n|---|---|---|\n| 매출 | 120 | 135 |\n| 영업이익 | 14 |  |\n",
+        "seconds": 1.13,
+        "cost_usd": 0.001,
+        "score": 0.804,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-031-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n<table>\n  <tr><th>항목</th><th>2024</th><th>2025</th></tr>\n  <tr><td>매출</td><td>120</td><td>135</td></tr>\n  <tr><td>영업이익</td><td>14</td><td>17</td></tr>\n</table>\n",
+        "seconds": 4.29,
+        "cost_usd": 0.01,
+        "score": 0.956,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1",
+      "reasons": [
+        "table"
+      ],
+      "cost_usd": 0.011,
+      "score": 0.956
+    },
+    "oracle": {
+      "model": "r-1",
+      "cost_usd": 0.01,
+      "score": 0.956
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.135
+        ]
+      },
+      {
+        "class": "Table",
+        "bbox": [
+          0.08,
+          0.4,
+          0.84,
+          0.252
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-032-p1",
+    "doc": "annotated__sample-doc-032",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-032.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "medium"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-032-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n| 항목 | 2024 | 2025 |\n|---|---|---|\n| 매출 | 120 | 135 |\n| 영업이익 | 14 |  |\n",
+        "seconds": 1.28,
+        "cost_usd": 0.001,
+        "score": 0.573,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-032-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n<table>\n  <tr><th>항목</th><th>2024</th><th>2025</th></tr>\n  <tr><td>매출</td><td>120</td><td>135</td></tr>\n  <tr><td>영업이익</td><td>14</td><td>17</td></tr>\n</table>\n",
+        "seconds": 6.23,
+        "cost_usd": 0.01,
+        "score": 0.795,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1",
+      "reasons": [
+        "table"
+      ],
+      "cost_usd": 0.011,
+      "score": 0.795
+    },
+    "oracle": {
+      "model": "r-1",
+      "cost_usd": 0.01,
+      "score": 0.795
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.142
+        ]
+      },
+      {
+        "class": "Table",
+        "bbox": [
+          0.08,
+          0.4,
+          0.84,
+          0.272
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-033-p1",
+    "doc": "annotated__sample-doc-033",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-033.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "medium"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-033-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n| 항목 | 2024 | 2025 |\n|---|---|---|\n| 매출 | 120 | 135 |\n| 영업이익 | 14 |  |\n",
+        "seconds": 3.64,
+        "cost_usd": 0.001,
+        "score": 0.528,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-033-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n<table>\n  <tr><th>항목</th><th>2024</th><th>2025</th></tr>\n  <tr><td>매출</td><td>120</td><td>135</td></tr>\n  <tr><td>영업이익</td><td>14</td><td>17</td></tr>\n</table>\n",
+        "seconds": 5,
+        "cost_usd": 0.01,
+        "score": 0.791,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1",
+      "reasons": [
+        "table"
+      ],
+      "cost_usd": 0.011,
+      "score": 0.791
+    },
+    "oracle": {
+      "model": "r-1",
+      "cost_usd": 0.01,
+      "score": 0.791
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.17
+        ]
+      },
+      {
+        "class": "Table",
+        "bbox": [
+          0.08,
+          0.4,
+          0.84,
+          0.21
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-034-p1",
+    "doc": "annotated__sample-doc-034",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-034.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "hard"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-034-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 1.91,
+        "cost_usd": 0.001,
+        "score": 0.993,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-034-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 8.64,
+        "cost_usd": 0.01,
+        "score": 0.993,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.993
+    },
+    "oracle": {
+      "model": "r-1-mini",
+      "cost_usd": 0.001,
+      "score": 0.993
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.17
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.296
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-035-p1",
+    "doc": "annotated__sample-doc-035",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-035.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "medium"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-035-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 1.9,
+        "cost_usd": 0.001,
+        "score": 0.767,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-035-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 6.78,
+        "cost_usd": 0.01,
+        "score": 0.767,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.767
+    },
+    "oracle": {
+      "model": "r-1-mini",
+      "cost_usd": 0.001,
+      "score": 0.767
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.12
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.262
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-036-p1",
+    "doc": "annotated__sample-doc-036",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-036.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "medium"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-036-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 2.27,
+        "cost_usd": 0.001,
+        "score": 0.794,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-036-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 5.91,
+        "cost_usd": 0.01,
+        "score": 0.794,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.794
+    },
+    "oracle": {
+      "model": "r-1-mini",
+      "cost_usd": 0.001,
+      "score": 0.794
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.146
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.246
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-037-p1",
+    "doc": "annotated__sample-doc-037",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-037.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "hard"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-037-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 3.47,
+        "cost_usd": 0.001,
+        "score": 0.777,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-037-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 4.4,
+        "cost_usd": 0.01,
+        "score": 0.777,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.777
+    },
+    "oracle": {
+      "model": "r-1-mini",
+      "cost_usd": 0.001,
+      "score": 0.777
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.186
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.287
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-038-p1",
+    "doc": "annotated__sample-doc-038",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-038.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "medium"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-038-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 1.3,
+        "cost_usd": 0.001,
+        "score": 0.934,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-038-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 11.24,
+        "cost_usd": 0.01,
+        "score": 0.934,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.934
+    },
+    "oracle": {
+      "model": "r-1-mini",
+      "cost_usd": 0.001,
+      "score": 0.934
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.162
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.297
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-039-p1",
+    "doc": "annotated__sample-doc-039",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-039.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "medium"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-039-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 3.83,
+        "cost_usd": 0.001,
+        "score": 0.813,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-039-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 10.59,
+        "cost_usd": 0.01,
+        "score": 0.813,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.813
+    },
+    "oracle": {
+      "model": "r-1-mini",
+      "cost_usd": 0.001,
+      "score": 0.813
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.162
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.206
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-040-p1",
+    "doc": "annotated__sample-doc-040",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-040.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "easy"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-040-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 2.9,
+        "cost_usd": 0.001,
+        "score": 0.802,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-040-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 4.73,
+        "cost_usd": 0.01,
+        "score": 0.91,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.802
+    },
+    "oracle": {
+      "model": "r-1",
+      "cost_usd": 0.01,
+      "score": 0.91
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.193
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.227
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-041-p1",
+    "doc": "annotated__sample-doc-041",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-041.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "medium"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-041-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n| 항목 | 2024 | 2025 |\n|---|---|---|\n| 매출 | 120 | 135 |\n| 영업이익 | 14 |  |\n",
+        "seconds": 1.6,
+        "cost_usd": 0.001,
+        "score": 0.697,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-041-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n<table>\n  <tr><th>항목</th><th>2024</th><th>2025</th></tr>\n  <tr><td>매출</td><td>120</td><td>135</td></tr>\n  <tr><td>영업이익</td><td>14</td><td>17</td></tr>\n</table>\n",
+        "seconds": 5.52,
+        "cost_usd": 0.01,
+        "score": 0.915,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1",
+      "reasons": [
+        "table"
+      ],
+      "cost_usd": 0.011,
+      "score": 0.915
+    },
+    "oracle": {
+      "model": "r-1",
+      "cost_usd": 0.01,
+      "score": 0.915
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.163
+        ]
+      },
+      {
+        "class": "Table",
+        "bbox": [
+          0.08,
+          0.4,
+          0.84,
+          0.258
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-042-p1",
+    "doc": "annotated__sample-doc-042",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-042.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "hard"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-042-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n| 항목 | 2024 | 2025 |\n|---|---|---|\n| 매출 | 120 | 135 |\n| 영업이익 | 14 |  |\n",
+        "seconds": 3.87,
+        "cost_usd": 0.001,
+        "score": 0.674,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-042-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n<table>\n  <tr><th>항목</th><th>2024</th><th>2025</th></tr>\n  <tr><td>매출</td><td>120</td><td>135</td></tr>\n  <tr><td>영업이익</td><td>14</td><td>17</td></tr>\n</table>\n",
+        "seconds": 5.11,
+        "cost_usd": 0.01,
+        "score": 0.905,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1",
+      "reasons": [
+        "table"
+      ],
+      "cost_usd": 0.011,
+      "score": 0.905
+    },
+    "oracle": {
+      "model": "r-1",
+      "cost_usd": 0.01,
+      "score": 0.905
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.193
+        ]
+      },
+      {
+        "class": "Table",
+        "bbox": [
+          0.08,
+          0.4,
+          0.84,
+          0.218
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-043-p1",
+    "doc": "annotated__sample-doc-043",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-043.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "hard"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-043-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n| 항목 | 2024 | 2025 |\n|---|---|---|\n| 매출 | 120 | 135 |\n| 영업이익 | 14 |  |\n",
+        "seconds": 2.19,
+        "cost_usd": 0.001,
+        "score": 0.996,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-043-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n<table>\n  <tr><th>항목</th><th>2024</th><th>2025</th></tr>\n  <tr><td>매출</td><td>120</td><td>135</td></tr>\n  <tr><td>영업이익</td><td>14</td><td>17</td></tr>\n</table>\n",
+        "seconds": 6.01,
+        "cost_usd": 0.01,
+        "score": 0.996,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1",
+      "reasons": [
+        "table"
+      ],
+      "cost_usd": 0.011,
+      "score": 0.996
+    },
+    "oracle": {
+      "model": "r-1-mini",
+      "cost_usd": 0.001,
+      "score": 0.996
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.103
+        ]
+      },
+      {
+        "class": "Table",
+        "bbox": [
+          0.08,
+          0.4,
+          0.84,
+          0.23
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-044-p1",
+    "doc": "annotated__sample-doc-044",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-044.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "medium"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-044-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 1.93,
+        "cost_usd": 0.001,
+        "score": 0.72,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-044-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 7.31,
+        "cost_usd": 0.01,
+        "score": 0.885,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.72
+    },
+    "oracle": {
+      "model": "r-1",
+      "cost_usd": 0.01,
+      "score": 0.885
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.131
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.206
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-045-p1",
+    "doc": "annotated__sample-doc-045",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-045.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "hard"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-045-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 3.3,
+        "cost_usd": 0.001,
+        "score": 0.852,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-045-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 11.23,
+        "cost_usd": 0.01,
+        "score": 0.852,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.852
+    },
+    "oracle": {
+      "model": "r-1-mini",
+      "cost_usd": 0.001,
+      "score": 0.852
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.12
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.23
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-046-p1",
+    "doc": "annotated__sample-doc-046",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-046.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "hard"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-046-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 1.55,
+        "cost_usd": 0.001,
+        "score": 0.82,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-046-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 6.01,
+        "cost_usd": 0.01,
+        "score": 0.82,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.82
+    },
+    "oracle": {
+      "model": "r-1-mini",
+      "cost_usd": 0.001,
+      "score": 0.82
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.197
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.225
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-047-p1",
+    "doc": "annotated__sample-doc-047",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-047.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "medium"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-047-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 2.78,
+        "cost_usd": 0.001,
+        "score": 0.828,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-047-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 11.62,
+        "cost_usd": 0.01,
+        "score": 0.847,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.828
+    },
+    "oracle": {
+      "model": "r-1",
+      "cost_usd": 0.01,
+      "score": 0.847
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.124
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.267
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-048-p1",
+    "doc": "annotated__sample-doc-048",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-048.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "easy"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-048-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 3.45,
+        "cost_usd": 0.001,
+        "score": 0.765,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-048-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 4.9,
+        "cost_usd": 0.01,
+        "score": 0.782,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.765
+    },
+    "oracle": {
+      "model": "r-1",
+      "cost_usd": 0.01,
+      "score": 0.782
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.118
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.282
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-049-p1",
+    "doc": "annotated__sample-doc-049",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-049.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "hard"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-049-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 2.02,
+        "cost_usd": 0.001,
+        "score": 0.969,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-049-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 9.17,
+        "cost_usd": 0.01,
+        "score": 0.969,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.969
+    },
+    "oracle": {
+      "model": "r-1-mini",
+      "cost_usd": 0.001,
+      "score": 0.969
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.16
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.234
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-050-p1",
+    "doc": "annotated__sample-doc-050",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-050.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "easy"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-050-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 3.78,
+        "cost_usd": 0.001,
+        "score": 0.84,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-050-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 10.47,
+        "cost_usd": 0.01,
+        "score": 0.84,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.84
+    },
+    "oracle": {
+      "model": "r-1-mini",
+      "cost_usd": 0.001,
+      "score": 0.84
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.104
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.258
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-051-p1",
+    "doc": "annotated__sample-doc-051",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-051.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "hard"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-051-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n| 항목 | 2024 | 2025 |\n|---|---|---|\n| 매출 | 120 | 135 |\n| 영업이익 | 14 |  |\n",
+        "seconds": 2,
+        "cost_usd": 0.001,
+        "score": 0.83,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-051-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n<table>\n  <tr><th>항목</th><th>2024</th><th>2025</th></tr>\n  <tr><td>매출</td><td>120</td><td>135</td></tr>\n  <tr><td>영업이익</td><td>14</td><td>17</td></tr>\n</table>\n",
+        "seconds": 9.04,
+        "cost_usd": 0.01,
+        "score": 0.83,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1",
+      "reasons": [
+        "table"
+      ],
+      "cost_usd": 0.011,
+      "score": 0.83
+    },
+    "oracle": {
+      "model": "r-1-mini",
+      "cost_usd": 0.001,
+      "score": 0.83
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.175
+        ]
+      },
+      {
+        "class": "Table",
+        "bbox": [
+          0.08,
+          0.4,
+          0.84,
+          0.286
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-052-p1",
+    "doc": "annotated__sample-doc-052",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-052.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "medium"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-052-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n| 항목 | 2024 | 2025 |\n|---|---|---|\n| 매출 | 120 | 135 |\n| 영업이익 | 14 |  |\n",
+        "seconds": 3.66,
+        "cost_usd": 0.001,
+        "score": 0.615,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-052-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n<table>\n  <tr><th>항목</th><th>2024</th><th>2025</th></tr>\n  <tr><td>매출</td><td>120</td><td>135</td></tr>\n  <tr><td>영업이익</td><td>14</td><td>17</td></tr>\n</table>\n",
+        "seconds": 5.28,
+        "cost_usd": 0.01,
+        "score": 0.909,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1",
+      "reasons": [
+        "table"
+      ],
+      "cost_usd": 0.011,
+      "score": 0.909
+    },
+    "oracle": {
+      "model": "r-1",
+      "cost_usd": 0.01,
+      "score": 0.909
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.105
+        ]
+      },
+      {
+        "class": "Table",
+        "bbox": [
+          0.08,
+          0.4,
+          0.84,
+          0.231
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-053-p1",
+    "doc": "annotated__sample-doc-053",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-053.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "hard"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-053-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n| 항목 | 2024 | 2025 |\n|---|---|---|\n| 매출 | 120 | 135 |\n| 영업이익 | 14 |  |\n",
+        "seconds": 2.41,
+        "cost_usd": 0.001,
+        "score": 0.762,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-053-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n<table>\n  <tr><th>항목</th><th>2024</th><th>2025</th></tr>\n  <tr><td>매출</td><td>120</td><td>135</td></tr>\n  <tr><td>영업이익</td><td>14</td><td>17</td></tr>\n</table>\n",
+        "seconds": 10.88,
+        "cost_usd": 0.01,
+        "score": 0.831,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1",
+      "reasons": [
+        "table"
+      ],
+      "cost_usd": 0.011,
+      "score": 0.831
+    },
+    "oracle": {
+      "model": "r-1",
+      "cost_usd": 0.01,
+      "score": 0.831
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.186
+        ]
+      },
+      {
+        "class": "Table",
+        "bbox": [
+          0.08,
+          0.4,
+          0.84,
+          0.279
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-054-p1",
+    "doc": "annotated__sample-doc-054",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-054.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "medium"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-054-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 3.85,
+        "cost_usd": 0.001,
+        "score": 0.97,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-054-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 10.26,
+        "cost_usd": 0.01,
+        "score": 0.97,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.97
+    },
+    "oracle": {
+      "model": "r-1-mini",
+      "cost_usd": 0.001,
+      "score": 0.97
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.129
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.289
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-055-p1",
+    "doc": "annotated__sample-doc-055",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-055.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "medium"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-055-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 1.03,
+        "cost_usd": 0.001,
+        "score": 0.867,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-055-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 9.16,
+        "cost_usd": 0.01,
+        "score": 0.867,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.867
+    },
+    "oracle": {
+      "model": "r-1-mini",
+      "cost_usd": 0.001,
+      "score": 0.867
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.172
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.24
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-056-p1",
+    "doc": "annotated__sample-doc-056",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-056.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "easy"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-056-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 2.24,
+        "cost_usd": 0.001,
+        "score": 0.894,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-056-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 8.58,
+        "cost_usd": 0.01,
+        "score": 0.92,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.894
+    },
+    "oracle": {
+      "model": "r-1",
+      "cost_usd": 0.01,
+      "score": 0.92
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.187
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.23
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-057-p1",
+    "doc": "annotated__sample-doc-057",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-057.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "hard"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-057-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 3.03,
+        "cost_usd": 0.001,
+        "score": 0.479,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-057-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 4.75,
+        "cost_usd": 0.01,
+        "score": 0.771,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.479
+    },
+    "oracle": {
+      "model": "r-1",
+      "cost_usd": 0.01,
+      "score": 0.771
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.137
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.232
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-058-p1",
+    "doc": "annotated__sample-doc-058",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-058.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "hard"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-058-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 2.01,
+        "cost_usd": 0.001,
+        "score": 0.686,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-058-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 5.97,
+        "cost_usd": 0.01,
+        "score": 0.979,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.686
+    },
+    "oracle": {
+      "model": "r-1",
+      "cost_usd": 0.01,
+      "score": 0.979
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.134
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.211
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-059-p1",
+    "doc": "annotated__sample-doc-059",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-059.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "medium"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-059-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 1.15,
+        "cost_usd": 0.001,
+        "score": 0.87,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-059-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 11.21,
+        "cost_usd": 0.01,
+        "score": 0.9,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.87
+    },
+    "oracle": {
+      "model": "r-1",
+      "cost_usd": 0.01,
+      "score": 0.9
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.18
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.232
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-060-p1",
+    "doc": "annotated__sample-doc-060",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-060.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "medium"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-060-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 2.52,
+        "cost_usd": 0.001,
+        "score": 0.981,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-060-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 5.44,
+        "cost_usd": 0.01,
+        "score": 0.998,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.981
+    },
+    "oracle": {
+      "model": "r-1",
+      "cost_usd": 0.01,
+      "score": 0.998
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.117
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.296
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-061-p1",
+    "doc": "annotated__sample-doc-061",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-061.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "hard"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-061-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n| 항목 | 2024 | 2025 |\n|---|---|---|\n| 매출 | 120 | 135 |\n| 영업이익 | 14 |  |\n",
+        "seconds": 3.84,
+        "cost_usd": 0.001,
+        "score": 0.702,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-061-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n<table>\n  <tr><th>항목</th><th>2024</th><th>2025</th></tr>\n  <tr><td>매출</td><td>120</td><td>135</td></tr>\n  <tr><td>영업이익</td><td>14</td><td>17</td></tr>\n</table>\n",
+        "seconds": 9.56,
+        "cost_usd": 0.01,
+        "score": 0.823,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1",
+      "reasons": [
+        "table"
+      ],
+      "cost_usd": 0.011,
+      "score": 0.823
+    },
+    "oracle": {
+      "model": "r-1",
+      "cost_usd": 0.01,
+      "score": 0.823
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.162
+        ]
+      },
+      {
+        "class": "Table",
+        "bbox": [
+          0.08,
+          0.4,
+          0.84,
+          0.243
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-062-p1",
+    "doc": "annotated__sample-doc-062",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-062.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "easy"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-062-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n| 항목 | 2024 | 2025 |\n|---|---|---|\n| 매출 | 120 | 135 |\n| 영업이익 | 14 |  |\n",
+        "seconds": 2.37,
+        "cost_usd": 0.001,
+        "score": 0.742,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-062-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n<table>\n  <tr><th>항목</th><th>2024</th><th>2025</th></tr>\n  <tr><td>매출</td><td>120</td><td>135</td></tr>\n  <tr><td>영업이익</td><td>14</td><td>17</td></tr>\n</table>\n",
+        "seconds": 4.6,
+        "cost_usd": 0.01,
+        "score": 0.881,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1",
+      "reasons": [
+        "table"
+      ],
+      "cost_usd": 0.011,
+      "score": 0.881
+    },
+    "oracle": {
+      "model": "r-1",
+      "cost_usd": 0.01,
+      "score": 0.881
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.146
+        ]
+      },
+      {
+        "class": "Table",
+        "bbox": [
+          0.08,
+          0.4,
+          0.84,
+          0.243
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-063-p1",
+    "doc": "annotated__sample-doc-063",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-063.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "medium"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-063-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n| 항목 | 2024 | 2025 |\n|---|---|---|\n| 매출 | 120 | 135 |\n| 영업이익 | 14 |  |\n",
+        "seconds": 1.9,
+        "cost_usd": 0.001,
+        "score": 0.787,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-063-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n<table>\n  <tr><th>항목</th><th>2024</th><th>2025</th></tr>\n  <tr><td>매출</td><td>120</td><td>135</td></tr>\n  <tr><td>영업이익</td><td>14</td><td>17</td></tr>\n</table>\n",
+        "seconds": 5.89,
+        "cost_usd": 0.01,
+        "score": 0.787,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1",
+      "reasons": [
+        "table"
+      ],
+      "cost_usd": 0.011,
+      "score": 0.787
+    },
+    "oracle": {
+      "model": "r-1-mini",
+      "cost_usd": 0.001,
+      "score": 0.787
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.11
+        ]
+      },
+      {
+        "class": "Table",
+        "bbox": [
+          0.08,
+          0.4,
+          0.84,
+          0.219
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-064-p1",
+    "doc": "annotated__sample-doc-064",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-064.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "easy"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-064-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 3.8,
+        "cost_usd": 0.001,
+        "score": 0.961,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-064-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 7.38,
+        "cost_usd": 0.01,
+        "score": 0.961,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.961
+    },
+    "oracle": {
+      "model": "r-1-mini",
+      "cost_usd": 0.001,
+      "score": 0.961
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.184
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.245
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-065-p1",
+    "doc": "annotated__sample-doc-065",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-065.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "hard"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-065-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 3.48,
+        "cost_usd": 0.001,
+        "score": 0.93,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-065-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 10.05,
+        "cost_usd": 0.01,
+        "score": 0.938,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.93
+    },
+    "oracle": {
+      "model": "r-1",
+      "cost_usd": 0.01,
+      "score": 0.938
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.155
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.264
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-066-p1",
+    "doc": "annotated__sample-doc-066",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-066.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "hard"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-066-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 3.47,
+        "cost_usd": 0.001,
+        "score": 0.86,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-066-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 6.2,
+        "cost_usd": 0.01,
+        "score": 0.883,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.86
+    },
+    "oracle": {
+      "model": "r-1",
+      "cost_usd": 0.01,
+      "score": 0.883
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.118
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.227
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-067-p1",
+    "doc": "annotated__sample-doc-067",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-067.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "easy"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-067-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 2.63,
+        "cost_usd": 0.001,
+        "score": 0.505,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-067-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 4.19,
+        "cost_usd": 0.01,
+        "score": 0.79,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.505
+    },
+    "oracle": {
+      "model": "r-1",
+      "cost_usd": 0.01,
+      "score": 0.79
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.146
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.22
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-068-p1",
+    "doc": "annotated__sample-doc-068",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-068.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "hard"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-068-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 1.11,
+        "cost_usd": 0.001,
+        "score": 0.897,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-068-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 5.36,
+        "cost_usd": 0.01,
+        "score": 0.92,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.897
+    },
+    "oracle": {
+      "model": "r-1",
+      "cost_usd": 0.01,
+      "score": 0.92
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.108
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.291
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-069-p1",
+    "doc": "annotated__sample-doc-069",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-069.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "hard"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-069-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 3.61,
+        "cost_usd": 0.001,
+        "score": 0.939,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-069-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 8.53,
+        "cost_usd": 0.01,
+        "score": 0.939,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.939
+    },
+    "oracle": {
+      "model": "r-1-mini",
+      "cost_usd": 0.001,
+      "score": 0.939
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.135
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.29
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-070-p1",
+    "doc": "annotated__sample-doc-070",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-070.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "hard"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-070-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 3.46,
+        "cost_usd": 0.001,
+        "score": 0.729,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-070-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 8.23,
+        "cost_usd": 0.01,
+        "score": 0.752,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.729
+    },
+    "oracle": {
+      "model": "r-1",
+      "cost_usd": 0.01,
+      "score": 0.752
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.148
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.26
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-071-p1",
+    "doc": "annotated__sample-doc-071",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-071.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "hard"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-071-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n| 항목 | 2024 | 2025 |\n|---|---|---|\n| 매출 | 120 | 135 |\n| 영업이익 | 14 |  |\n",
+        "seconds": 3.32,
+        "cost_usd": 0.001,
+        "score": 0.688,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-071-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n<table>\n  <tr><th>항목</th><th>2024</th><th>2025</th></tr>\n  <tr><td>매출</td><td>120</td><td>135</td></tr>\n  <tr><td>영업이익</td><td>14</td><td>17</td></tr>\n</table>\n",
+        "seconds": 10.34,
+        "cost_usd": 0.01,
+        "score": 0.926,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1",
+      "reasons": [
+        "table"
+      ],
+      "cost_usd": 0.011,
+      "score": 0.926
+    },
+    "oracle": {
+      "model": "r-1",
+      "cost_usd": 0.01,
+      "score": 0.926
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.191
+        ]
+      },
+      {
+        "class": "Table",
+        "bbox": [
+          0.08,
+          0.4,
+          0.84,
+          0.284
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-072-p1",
+    "doc": "annotated__sample-doc-072",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-072.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "hard"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-072-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n| 항목 | 2024 | 2025 |\n|---|---|---|\n| 매출 | 120 | 135 |\n| 영업이익 | 14 |  |\n",
+        "seconds": 2.66,
+        "cost_usd": 0.001,
+        "score": 0.658,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-072-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n<table>\n  <tr><th>항목</th><th>2024</th><th>2025</th></tr>\n  <tr><td>매출</td><td>120</td><td>135</td></tr>\n  <tr><td>영업이익</td><td>14</td><td>17</td></tr>\n</table>\n",
+        "seconds": 11.93,
+        "cost_usd": 0.01,
+        "score": 0.797,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1",
+      "reasons": [
+        "table"
+      ],
+      "cost_usd": 0.011,
+      "score": 0.797
+    },
+    "oracle": {
+      "model": "r-1",
+      "cost_usd": 0.01,
+      "score": 0.797
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.109
+        ]
+      },
+      {
+        "class": "Table",
+        "bbox": [
+          0.08,
+          0.4,
+          0.84,
+          0.235
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-073-p1",
+    "doc": "annotated__sample-doc-073",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-073.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "easy"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-073-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n| 항목 | 2024 | 2025 |\n|---|---|---|\n| 매출 | 120 | 135 |\n| 영업이익 | 14 |  |\n",
+        "seconds": 1.6,
+        "cost_usd": 0.001,
+        "score": 0.776,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-073-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n<table>\n  <tr><th>항목</th><th>2024</th><th>2025</th></tr>\n  <tr><td>매출</td><td>120</td><td>135</td></tr>\n  <tr><td>영업이익</td><td>14</td><td>17</td></tr>\n</table>\n",
+        "seconds": 10.81,
+        "cost_usd": 0.01,
+        "score": 0.987,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1",
+      "reasons": [
+        "table"
+      ],
+      "cost_usd": 0.011,
+      "score": 0.987
+    },
+    "oracle": {
+      "model": "r-1",
+      "cost_usd": 0.01,
+      "score": 0.987
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.141
+        ]
+      },
+      {
+        "class": "Table",
+        "bbox": [
+          0.08,
+          0.4,
+          0.84,
+          0.297
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-074-p1",
+    "doc": "annotated__sample-doc-074",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-074.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "medium"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-074-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 1.77,
+        "cost_usd": 0.001,
+        "score": 0.904,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-074-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 7.94,
+        "cost_usd": 0.01,
+        "score": 0.904,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.904
+    },
+    "oracle": {
+      "model": "r-1-mini",
+      "cost_usd": 0.001,
+      "score": 0.904
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.178
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.214
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-075-p1",
+    "doc": "annotated__sample-doc-075",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-075.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "easy"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-075-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 3.47,
+        "cost_usd": 0.001,
+        "score": 0.858,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-075-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 8.98,
+        "cost_usd": 0.01,
+        "score": 0.858,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.858
+    },
+    "oracle": {
+      "model": "r-1-mini",
+      "cost_usd": 0.001,
+      "score": 0.858
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.161
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.288
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-076-p1",
+    "doc": "annotated__sample-doc-076",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-076.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "easy"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-076-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 3.03,
+        "cost_usd": 0.001,
+        "score": 0.882,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-076-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 10.02,
+        "cost_usd": 0.01,
+        "score": 0.885,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.882
+    },
+    "oracle": {
+      "model": "r-1",
+      "cost_usd": 0.01,
+      "score": 0.885
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.175
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.256
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-077-p1",
+    "doc": "annotated__sample-doc-077",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-077.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "medium"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-077-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 3.4,
+        "cost_usd": 0.001,
+        "score": 0.877,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-077-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 6.77,
+        "cost_usd": 0.01,
+        "score": 0.877,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.877
+    },
+    "oracle": {
+      "model": "r-1-mini",
+      "cost_usd": 0.001,
+      "score": 0.877
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.162
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.273
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-078-p1",
+    "doc": "annotated__sample-doc-078",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-078.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "easy"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-078-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 3.23,
+        "cost_usd": 0.001,
+        "score": 0.859,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-078-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 7.83,
+        "cost_usd": 0.01,
+        "score": 0.859,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.859
+    },
+    "oracle": {
+      "model": "r-1-mini",
+      "cost_usd": 0.001,
+      "score": 0.859
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.128
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.221
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-079-p1",
+    "doc": "annotated__sample-doc-079",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-079.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "medium"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-079-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 1.3,
+        "cost_usd": 0.001,
+        "score": 0.867,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-079-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 5.43,
+        "cost_usd": 0.01,
+        "score": 0.867,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.867
+    },
+    "oracle": {
+      "model": "r-1-mini",
+      "cost_usd": 0.001,
+      "score": 0.867
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.172
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.291
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-080-p1",
+    "doc": "annotated__sample-doc-080",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-080.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "hard"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-080-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 2.66,
+        "cost_usd": 0.001,
+        "score": 0.764,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-080-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 6.21,
+        "cost_usd": 0.01,
+        "score": 0.865,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.764
+    },
+    "oracle": {
+      "model": "r-1",
+      "cost_usd": 0.01,
+      "score": 0.865
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.141
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.279
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-081-p1",
+    "doc": "annotated__sample-doc-081",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-081.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "medium"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-081-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n| 항목 | 2024 | 2025 |\n|---|---|---|\n| 매출 | 120 | 135 |\n| 영업이익 | 14 |  |\n",
+        "seconds": 2.54,
+        "cost_usd": 0.001,
+        "score": 0.556,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-081-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n<table>\n  <tr><th>항목</th><th>2024</th><th>2025</th></tr>\n  <tr><td>매출</td><td>120</td><td>135</td></tr>\n  <tr><td>영업이익</td><td>14</td><td>17</td></tr>\n</table>\n",
+        "seconds": 9.52,
+        "cost_usd": 0.01,
+        "score": 0.832,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1",
+      "reasons": [
+        "table"
+      ],
+      "cost_usd": 0.011,
+      "score": 0.832
+    },
+    "oracle": {
+      "model": "r-1",
+      "cost_usd": 0.01,
+      "score": 0.832
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.159
+        ]
+      },
+      {
+        "class": "Table",
+        "bbox": [
+          0.08,
+          0.4,
+          0.84,
+          0.274
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-082-p1",
+    "doc": "annotated__sample-doc-082",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-082.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "easy"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-082-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n| 항목 | 2024 | 2025 |\n|---|---|---|\n| 매출 | 120 | 135 |\n| 영업이익 | 14 |  |\n",
+        "seconds": 3.97,
+        "cost_usd": 0.001,
+        "score": 0.882,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-082-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n<table>\n  <tr><th>항목</th><th>2024</th><th>2025</th></tr>\n  <tr><td>매출</td><td>120</td><td>135</td></tr>\n  <tr><td>영업이익</td><td>14</td><td>17</td></tr>\n</table>\n",
+        "seconds": 5.14,
+        "cost_usd": 0.01,
+        "score": 0.882,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1",
+      "reasons": [
+        "table"
+      ],
+      "cost_usd": 0.011,
+      "score": 0.882
+    },
+    "oracle": {
+      "model": "r-1-mini",
+      "cost_usd": 0.001,
+      "score": 0.882
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.17
+        ]
+      },
+      {
+        "class": "Table",
+        "bbox": [
+          0.08,
+          0.4,
+          0.84,
+          0.246
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-083-p1",
+    "doc": "annotated__sample-doc-083",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-083.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "medium"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-083-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n| 항목 | 2024 | 2025 |\n|---|---|---|\n| 매출 | 120 | 135 |\n| 영업이익 | 14 |  |\n",
+        "seconds": 1.38,
+        "cost_usd": 0.001,
+        "score": 0.888,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-083-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n<table>\n  <tr><th>항목</th><th>2024</th><th>2025</th></tr>\n  <tr><td>매출</td><td>120</td><td>135</td></tr>\n  <tr><td>영업이익</td><td>14</td><td>17</td></tr>\n</table>\n",
+        "seconds": 8.33,
+        "cost_usd": 0.01,
+        "score": 0.954,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1",
+      "reasons": [
+        "table"
+      ],
+      "cost_usd": 0.011,
+      "score": 0.954
+    },
+    "oracle": {
+      "model": "r-1",
+      "cost_usd": 0.01,
+      "score": 0.954
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.153
+        ]
+      },
+      {
+        "class": "Table",
+        "bbox": [
+          0.08,
+          0.4,
+          0.84,
+          0.289
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-084-p1",
+    "doc": "annotated__sample-doc-084",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-084.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "medium"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-084-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 1.05,
+        "cost_usd": 0.001,
+        "score": 0.864,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-084-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 9.19,
+        "cost_usd": 0.01,
+        "score": 0.864,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.864
+    },
+    "oracle": {
+      "model": "r-1-mini",
+      "cost_usd": 0.001,
+      "score": 0.864
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.179
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.223
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-085-p1",
+    "doc": "annotated__sample-doc-085",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-085.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "hard"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-085-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 3.72,
+        "cost_usd": 0.001,
+        "score": 0.957,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-085-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 6.25,
+        "cost_usd": 0.01,
+        "score": 0.957,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.957
+    },
+    "oracle": {
+      "model": "r-1-mini",
+      "cost_usd": 0.001,
+      "score": 0.957
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.126
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.268
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-086-p1",
+    "doc": "annotated__sample-doc-086",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-086.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "easy"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-086-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 3.04,
+        "cost_usd": 0.001,
+        "score": 0.989,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-086-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 4.26,
+        "cost_usd": 0.01,
+        "score": 0.989,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.989
+    },
+    "oracle": {
+      "model": "r-1-mini",
+      "cost_usd": 0.001,
+      "score": 0.989
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.106
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.263
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-087-p1",
+    "doc": "annotated__sample-doc-087",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-087.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "medium"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-087-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 1.95,
+        "cost_usd": 0.001,
+        "score": 0.757,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-087-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 4.94,
+        "cost_usd": 0.01,
+        "score": 0.757,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.757
+    },
+    "oracle": {
+      "model": "r-1-mini",
+      "cost_usd": 0.001,
+      "score": 0.757
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.147
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.299
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-088-p1",
+    "doc": "annotated__sample-doc-088",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-088.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "hard"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-088-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 3.4,
+        "cost_usd": 0.001,
+        "score": 0.933,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-088-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 7.79,
+        "cost_usd": 0.01,
+        "score": 0.933,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.933
+    },
+    "oracle": {
+      "model": "r-1-mini",
+      "cost_usd": 0.001,
+      "score": 0.933
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.126
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.274
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-089-p1",
+    "doc": "annotated__sample-doc-089",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-089.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "hard"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-089-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 1.55,
+        "cost_usd": 0.001,
+        "score": 0.873,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-089-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 5.01,
+        "cost_usd": 0.01,
+        "score": 0.873,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.873
+    },
+    "oracle": {
+      "model": "r-1-mini",
+      "cost_usd": 0.001,
+      "score": 0.873
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.108
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.261
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-090-p1",
+    "doc": "annotated__sample-doc-090",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-090.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "hard"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-090-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 2,
+        "cost_usd": 0.001,
+        "score": 0.864,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-090-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 8.39,
+        "cost_usd": 0.01,
+        "score": 0.864,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.864
+    },
+    "oracle": {
+      "model": "r-1-mini",
+      "cost_usd": 0.001,
+      "score": 0.864
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.189
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.292
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-091-p1",
+    "doc": "annotated__sample-doc-091",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-091.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "hard"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-091-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n| 항목 | 2024 | 2025 |\n|---|---|---|\n| 매출 | 120 | 135 |\n| 영업이익 | 14 |  |\n",
+        "seconds": 1.83,
+        "cost_usd": 0.001,
+        "score": 0.993,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-091-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n<table>\n  <tr><th>항목</th><th>2024</th><th>2025</th></tr>\n  <tr><td>매출</td><td>120</td><td>135</td></tr>\n  <tr><td>영업이익</td><td>14</td><td>17</td></tr>\n</table>\n",
+        "seconds": 7.51,
+        "cost_usd": 0.01,
+        "score": 0.993,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1",
+      "reasons": [
+        "table"
+      ],
+      "cost_usd": 0.011,
+      "score": 0.993
+    },
+    "oracle": {
+      "model": "r-1-mini",
+      "cost_usd": 0.001,
+      "score": 0.993
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.103
+        ]
+      },
+      {
+        "class": "Table",
+        "bbox": [
+          0.08,
+          0.4,
+          0.84,
+          0.271
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-092-p1",
+    "doc": "annotated__sample-doc-092",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-092.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "easy"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-092-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n| 항목 | 2024 | 2025 |\n|---|---|---|\n| 매출 | 120 | 135 |\n| 영업이익 | 14 |  |\n",
+        "seconds": 2.78,
+        "cost_usd": 0.001,
+        "score": 0.632,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-092-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n<table>\n  <tr><th>항목</th><th>2024</th><th>2025</th></tr>\n  <tr><td>매출</td><td>120</td><td>135</td></tr>\n  <tr><td>영업이익</td><td>14</td><td>17</td></tr>\n</table>\n",
+        "seconds": 7.5,
+        "cost_usd": 0.01,
+        "score": 0.872,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1",
+      "reasons": [
+        "table"
+      ],
+      "cost_usd": 0.011,
+      "score": 0.872
+    },
+    "oracle": {
+      "model": "r-1",
+      "cost_usd": 0.01,
+      "score": 0.872
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.192
+        ]
+      },
+      {
+        "class": "Table",
+        "bbox": [
+          0.08,
+          0.4,
+          0.84,
+          0.246
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-093-p1",
+    "doc": "annotated__sample-doc-093",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-093.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "hard"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-093-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n| 항목 | 2024 | 2025 |\n|---|---|---|\n| 매출 | 120 | 135 |\n| 영업이익 | 14 |  |\n",
+        "seconds": 3.91,
+        "cost_usd": 0.001,
+        "score": 0.675,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-093-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n\n<table>\n  <tr><th>항목</th><th>2024</th><th>2025</th></tr>\n  <tr><td>매출</td><td>120</td><td>135</td></tr>\n  <tr><td>영업이익</td><td>14</td><td>17</td></tr>\n</table>\n",
+        "seconds": 6.78,
+        "cost_usd": 0.01,
+        "score": 0.775,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1",
+      "reasons": [
+        "table"
+      ],
+      "cost_usd": 0.011,
+      "score": 0.775
+    },
+    "oracle": {
+      "model": "r-1",
+      "cost_usd": 0.01,
+      "score": 0.775
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.195
+        ]
+      },
+      {
+        "class": "Table",
+        "bbox": [
+          0.08,
+          0.4,
+          0.84,
+          0.248
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-094-p1",
+    "doc": "annotated__sample-doc-094",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-094.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "medium"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-094-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 3.9,
+        "cost_usd": 0.001,
+        "score": 0.968,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-094-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 5.48,
+        "cost_usd": 0.01,
+        "score": 0.968,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.968
+    },
+    "oracle": {
+      "model": "r-1-mini",
+      "cost_usd": 0.001,
+      "score": 0.968
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.136
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.211
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-095-p1",
+    "doc": "annotated__sample-doc-095",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-095.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "medium"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-095-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 3.15,
+        "cost_usd": 0.001,
+        "score": 0.943,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-095-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 5.11,
+        "cost_usd": 0.01,
+        "score": 0.943,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.943
+    },
+    "oracle": {
+      "model": "r-1-mini",
+      "cost_usd": 0.001,
+      "score": 0.943
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.175
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.288
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-096-p1",
+    "doc": "annotated__sample-doc-096",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-096.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "easy"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-096-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 2.24,
+        "cost_usd": 0.001,
+        "score": 0.792,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-096-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 8.23,
+        "cost_usd": 0.01,
+        "score": 0.792,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.792
+    },
+    "oracle": {
+      "model": "r-1-mini",
+      "cost_usd": 0.001,
+      "score": 0.792
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.157
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.277
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-097-p1",
+    "doc": "annotated__sample-doc-097",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-097.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "easy"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-097-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 1.21,
+        "cost_usd": 0.001,
+        "score": 0.72,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-097-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 8.09,
+        "cost_usd": 0.01,
+        "score": 0.831,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.72
+    },
+    "oracle": {
+      "model": "r-1",
+      "cost_usd": 0.01,
+      "score": 0.831
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.138
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.262
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-098-p1",
+    "doc": "annotated__sample-doc-098",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-098.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "easy"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-098-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 1.88,
+        "cost_usd": 0.001,
+        "score": 0.752,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-098-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 7.14,
+        "cost_usd": 0.01,
+        "score": 0.752,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.752
+    },
+    "oracle": {
+      "model": "r-1-mini",
+      "cost_usd": 0.001,
+      "score": 0.752
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.177
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.233
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-099-p1",
+    "doc": "annotated__sample-doc-099",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-099.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "hard"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-099-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 1.97,
+        "cost_usd": 0.001,
+        "score": 0.967,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-099-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 4.91,
+        "cost_usd": 0.01,
+        "score": 0.967,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.967
+    },
+    "oracle": {
+      "model": "r-1-mini",
+      "cost_usd": 0.001,
+      "score": 0.967
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.18
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.22
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  },
+  {
+    "id": "annotated__sample-doc-100-p1",
+    "doc": "annotated__sample-doc-100",
+    "page": 1,
+    "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-100.pdf",
+    "image": "pages/sample-page.png",
+    "tags": [
+      "easy"
+    ],
+    "results": {
+      "r-1-mini": {
+        "md": "# annotated__sample-doc-100-p1\n\n(가짜 데이터) r-1-mini가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 1.21,
+        "cost_usd": 0.001,
+        "score": 0.851,
+        "origin": "public"
+      },
+      "r-1": {
+        "md": "# annotated__sample-doc-100-p1\n\n(가짜 데이터) r-1가 파싱한 본문 예시입니다. 실제 결과가 아닙니다.\n",
+        "seconds": 7.95,
+        "cost_usd": 0.01,
+        "score": 0.851,
+        "origin": "public"
+      }
+    },
+    "routed": {
+      "model": "r-1-mini",
+      "reasons": [
+        "no_table"
+      ],
+      "cost_usd": 0.001,
+      "score": 0.851
+    },
+    "oracle": {
+      "model": "r-1-mini",
+      "cost_usd": 0.001,
+      "score": 0.851
+    },
+    "gt": [
+      {
+        "class": "Title",
+        "bbox": [
+          0.08,
+          0.06,
+          0.6,
+          0.05
+        ]
+      },
+      {
+        "class": "Text",
+        "bbox": [
+          0.08,
+          0.14,
+          0.84,
+          0.2
+        ]
+      },
+      {
+        "class": "Picture",
+        "bbox": [
+          0.2,
+          0.42,
+          0.6,
+          0.207
+        ]
+      },
+      {
+        "class": "Page-footer",
+        "bbox": [
+          0.4,
+          0.94,
+          0.2,
+          0.02
+        ]
+      }
+    ]
+  }
+]

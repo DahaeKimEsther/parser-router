@@ -1,0 +1,54 @@
+// 평가 결과 파일의 형식. 정식 정의는 docs/output-format.md(pipeline 탭 작성)에 있다.
+
+/** 표시 순서를 정한 모델 이름. 결과 파일에는 다른 이름이 올 수도 있어 키는 string으로 둔다. */
+export const MODELS = ['r-1-mini', 'r-1'] as const
+
+export interface ModelResult {
+  md: string
+  seconds: number
+  cost_usd: number
+  /** 채점 전이면 null. */
+  score: number | null
+  /** public: ParseBench-2 공개 결과, api: 직접 호출 */
+  origin: string
+}
+
+export interface GroundTruthRegion {
+  class: string
+  /** [x, y, w, h], 페이지 크기 대비 0~1, 왼쪽 위 기준 */
+  bbox: [number, number, number, number]
+}
+
+export interface PageRecord {
+  /** <doc>-p<page>. 이미지 파일 이름과 화면 주소에 쓴다. */
+  id: string
+  doc: string
+  page: number
+  source: string
+  /** data/output/eval/ 기준 상대 경로. render 전이면 null. */
+  image: string | null
+  tags: string[]
+  /** 저장본이 있는 모델만 들어 있다. */
+  results: Record<string, ModelResult | undefined>
+  routed: { model: string; reasons: string[]; cost_usd: number | null; score: number | null }
+  /** 정답 점수를 안다고 가정한 비교용 상한. 라우터가 아니다. */
+  oracle: { model: string | null; cost_usd: number | null; score: number | null }
+  gt: GroundTruthRegion[]
+}
+
+export interface Strategy {
+  name: string
+  cost_usd: number
+  score: number | null
+  counts: Record<string, number>
+}
+
+export interface Summary {
+  generated_at: string
+  metric: string
+  dataset: string
+  pages: number
+  scored_pages: number
+  oracle_tolerance: number
+  strategies: Strategy[]
+}
