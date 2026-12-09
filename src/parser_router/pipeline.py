@@ -79,6 +79,9 @@ def run(
     try:
         mini_path = md_path.with_name(f"{md_path.stem}.r-1-mini.md")
         mini_path.write_text(markdown, encoding="utf-8")
+        # 재파싱이 실패해도 표를 감지해 재시도했다는 이유는 기록에 남긴다.
+        record["reasons"] = list(final_decision.reasons)
+        _save(md_path, markdown, record)
         reparse_started = time.perf_counter()
         markdown = parser(page_pdf, final_decision.model, api_key)
     except RouterError as error:

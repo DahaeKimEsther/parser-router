@@ -116,4 +116,6 @@ def test_mini_result_is_kept_when_r1_fails(tmp_path):
 
     (md,) = (path for path in (tmp_path / "out").glob("*.md") if ".r-1-mini.md" not in path.name)
     assert md.read_text(encoding="utf-8").startswith("r-1-mini\n")
-    assert json.loads(md.with_suffix(".json").read_text(encoding="utf-8"))["model"] == "r-1-mini"
+    record = json.loads(md.with_suffix(".json").read_text(encoding="utf-8"))
+    assert record["model"] == "r-1-mini"
+    assert record["reasons"] == ["table"]
