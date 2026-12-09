@@ -32,9 +32,10 @@ export function PageDetailView({ pages, id, base }: { pages: PageRecord[]; id: s
       <div className="detail-head">
         <div>
           <h1>
-            {current.doc} · {current.page}쪽
+            {current.title ?? `${current.doc} · ${current.page}쪽`}
           </h1>
           <p className="note">
+            {current.title && `${current.doc} · ${current.page}쪽 · `}
             {current.tags.length > 0 && `${current.tags.join(', ')} · `}
             {current.source}
           </p>

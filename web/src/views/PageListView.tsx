@@ -1,4 +1,4 @@
-import { scoreDelta, score, seconds, usd } from '../format'
+import { pageTitle, scoreDelta, score, seconds, shortDoc, usd } from '../format'
 import { filterPages, GROUPS, type GroupId, isMissed, reasonLabel, scoreGap } from '../groups'
 import { pageHref, pagesHref } from '../route'
 import { MODELS, type PageRecord } from '../types'
@@ -48,9 +48,11 @@ export function PageListView({ pages, group }: { pages: PageRecord[]; group: Gro
           {shown.map((p) => (
             <tr key={p.id} className={isMissed(p) ? 'missed' : undefined}>
               <td>
-                <a href={pageHref(p.id)}>{p.doc}</a>
+                <a href={pageHref(p.id)}>{pageTitle(p)}</a>
                 <div className="note">
-                  {p.page}쪽{p.tags.length > 0 && ` · ${p.tags.join(', ')}`}
+                  {/* title에는 원본 쪽 번호가 들어 있어 page 대신 doc을 줄여 보여 준다. */}
+                  {p.title ? <span title={p.doc}>{shortDoc(p.doc)}</span> : `${p.page}쪽`}
+                  {p.tags.length > 0 && ` · ${p.tags.join(', ')}`}
                 </div>
               </td>
               <td>

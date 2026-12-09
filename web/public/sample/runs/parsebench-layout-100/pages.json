@@ -3,6 +3,7 @@
     "id": "annotated__sample-doc-001-p1",
     "doc": "annotated__sample-doc-001",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-001.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -80,6 +81,7 @@
     "id": "annotated__sample-doc-002-p1",
     "doc": "annotated__sample-doc-002",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-002.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -157,6 +159,7 @@
     "id": "annotated__sample-doc-003-p1",
     "doc": "annotated__sample-doc-003",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-003.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -234,6 +237,7 @@
     "id": "annotated__sample-doc-004-p1",
     "doc": "annotated__sample-doc-004",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-004.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -311,6 +315,7 @@
     "id": "annotated__sample-doc-005-p1",
     "doc": "annotated__sample-doc-005",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-005.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -388,6 +393,7 @@
     "id": "annotated__sample-doc-006-p1",
     "doc": "annotated__sample-doc-006",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-006.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -465,6 +471,7 @@
     "id": "annotated__sample-doc-007-p1",
     "doc": "annotated__sample-doc-007",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-007.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -542,6 +549,7 @@
     "id": "annotated__sample-doc-008-p1",
     "doc": "annotated__sample-doc-008",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-008.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -619,6 +627,7 @@
     "id": "annotated__sample-doc-009-p1",
     "doc": "annotated__sample-doc-009",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-009.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -696,6 +705,7 @@
     "id": "annotated__sample-doc-010-p1",
     "doc": "annotated__sample-doc-010",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-010.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -773,6 +783,7 @@
     "id": "annotated__sample-doc-011-p1",
     "doc": "annotated__sample-doc-011",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-011.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -850,6 +861,7 @@
     "id": "annotated__sample-doc-012-p1",
     "doc": "annotated__sample-doc-012",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-012.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -927,6 +939,7 @@
     "id": "annotated__sample-doc-013-p1",
     "doc": "annotated__sample-doc-013",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-013.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -1004,6 +1017,7 @@
     "id": "annotated__sample-doc-014-p1",
     "doc": "annotated__sample-doc-014",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-014.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -1081,6 +1095,7 @@
     "id": "annotated__sample-doc-015-p1",
     "doc": "annotated__sample-doc-015",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-015.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -1158,6 +1173,7 @@
     "id": "annotated__sample-doc-016-p1",
     "doc": "annotated__sample-doc-016",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-016.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -1235,6 +1251,7 @@
     "id": "annotated__sample-doc-017-p1",
     "doc": "annotated__sample-doc-017",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-017.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -1312,6 +1329,7 @@
     "id": "annotated__sample-doc-018-p1",
     "doc": "annotated__sample-doc-018",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-018.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -1389,6 +1407,7 @@
     "id": "annotated__sample-doc-019-p1",
     "doc": "annotated__sample-doc-019",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-019.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -1466,6 +1485,7 @@
     "id": "annotated__sample-doc-020-p1",
     "doc": "annotated__sample-doc-020",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-020.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -1543,6 +1563,7 @@
     "id": "annotated__sample-doc-021-p1",
     "doc": "annotated__sample-doc-021",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-021.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -1620,6 +1641,7 @@
     "id": "annotated__sample-doc-022-p1",
     "doc": "annotated__sample-doc-022",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-022.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -1697,6 +1719,7 @@
     "id": "annotated__sample-doc-023-p1",
     "doc": "annotated__sample-doc-023",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-023.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -1774,6 +1797,7 @@
     "id": "annotated__sample-doc-024-p1",
     "doc": "annotated__sample-doc-024",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-024.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -1851,6 +1875,7 @@
     "id": "annotated__sample-doc-025-p1",
     "doc": "annotated__sample-doc-025",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-025.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -1928,6 +1953,7 @@
     "id": "annotated__sample-doc-026-p1",
     "doc": "annotated__sample-doc-026",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-026.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -2005,6 +2031,7 @@
     "id": "annotated__sample-doc-027-p1",
     "doc": "annotated__sample-doc-027",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-027.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -2082,6 +2109,7 @@
     "id": "annotated__sample-doc-028-p1",
     "doc": "annotated__sample-doc-028",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-028.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -2159,6 +2187,7 @@
     "id": "annotated__sample-doc-029-p1",
     "doc": "annotated__sample-doc-029",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-029.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -2236,6 +2265,7 @@
     "id": "annotated__sample-doc-030-p1",
     "doc": "annotated__sample-doc-030",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-030.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -2313,6 +2343,7 @@
     "id": "annotated__sample-doc-031-p1",
     "doc": "annotated__sample-doc-031",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-031.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -2390,6 +2421,7 @@
     "id": "annotated__sample-doc-032-p1",
     "doc": "annotated__sample-doc-032",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-032.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -2467,6 +2499,7 @@
     "id": "annotated__sample-doc-033-p1",
     "doc": "annotated__sample-doc-033",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-033.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -2544,6 +2577,7 @@
     "id": "annotated__sample-doc-034-p1",
     "doc": "annotated__sample-doc-034",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-034.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -2621,6 +2655,7 @@
     "id": "annotated__sample-doc-035-p1",
     "doc": "annotated__sample-doc-035",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-035.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -2698,6 +2733,7 @@
     "id": "annotated__sample-doc-036-p1",
     "doc": "annotated__sample-doc-036",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-036.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -2775,6 +2811,7 @@
     "id": "annotated__sample-doc-037-p1",
     "doc": "annotated__sample-doc-037",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-037.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -2852,6 +2889,7 @@
     "id": "annotated__sample-doc-038-p1",
     "doc": "annotated__sample-doc-038",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-038.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -2929,6 +2967,7 @@
     "id": "annotated__sample-doc-039-p1",
     "doc": "annotated__sample-doc-039",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-039.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -3006,6 +3045,7 @@
     "id": "annotated__sample-doc-040-p1",
     "doc": "annotated__sample-doc-040",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-040.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -3083,6 +3123,7 @@
     "id": "annotated__sample-doc-041-p1",
     "doc": "annotated__sample-doc-041",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-041.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -3160,6 +3201,7 @@
     "id": "annotated__sample-doc-042-p1",
     "doc": "annotated__sample-doc-042",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-042.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -3237,6 +3279,7 @@
     "id": "annotated__sample-doc-043-p1",
     "doc": "annotated__sample-doc-043",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-043.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -3314,6 +3357,7 @@
     "id": "annotated__sample-doc-044-p1",
     "doc": "annotated__sample-doc-044",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-044.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -3391,6 +3435,7 @@
     "id": "annotated__sample-doc-045-p1",
     "doc": "annotated__sample-doc-045",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-045.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -3468,6 +3513,7 @@
     "id": "annotated__sample-doc-046-p1",
     "doc": "annotated__sample-doc-046",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-046.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -3545,6 +3591,7 @@
     "id": "annotated__sample-doc-047-p1",
     "doc": "annotated__sample-doc-047",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-047.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -3622,6 +3669,7 @@
     "id": "annotated__sample-doc-048-p1",
     "doc": "annotated__sample-doc-048",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-048.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -3699,6 +3747,7 @@
     "id": "annotated__sample-doc-049-p1",
     "doc": "annotated__sample-doc-049",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-049.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -3776,6 +3825,7 @@
     "id": "annotated__sample-doc-050-p1",
     "doc": "annotated__sample-doc-050",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-050.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -3853,6 +3903,7 @@
     "id": "annotated__sample-doc-051-p1",
     "doc": "annotated__sample-doc-051",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-051.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -3930,6 +3981,7 @@
     "id": "annotated__sample-doc-052-p1",
     "doc": "annotated__sample-doc-052",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-052.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -4007,6 +4059,7 @@
     "id": "annotated__sample-doc-053-p1",
     "doc": "annotated__sample-doc-053",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-053.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -4084,6 +4137,7 @@
     "id": "annotated__sample-doc-054-p1",
     "doc": "annotated__sample-doc-054",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-054.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -4161,6 +4215,7 @@
     "id": "annotated__sample-doc-055-p1",
     "doc": "annotated__sample-doc-055",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-055.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -4238,6 +4293,7 @@
     "id": "annotated__sample-doc-056-p1",
     "doc": "annotated__sample-doc-056",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-056.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -4315,6 +4371,7 @@
     "id": "annotated__sample-doc-057-p1",
     "doc": "annotated__sample-doc-057",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-057.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -4392,6 +4449,7 @@
     "id": "annotated__sample-doc-058-p1",
     "doc": "annotated__sample-doc-058",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-058.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -4469,6 +4527,7 @@
     "id": "annotated__sample-doc-059-p1",
     "doc": "annotated__sample-doc-059",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-059.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -4546,6 +4605,7 @@
     "id": "annotated__sample-doc-060-p1",
     "doc": "annotated__sample-doc-060",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-060.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -4623,6 +4683,7 @@
     "id": "annotated__sample-doc-061-p1",
     "doc": "annotated__sample-doc-061",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-061.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -4700,6 +4761,7 @@
     "id": "annotated__sample-doc-062-p1",
     "doc": "annotated__sample-doc-062",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-062.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -4777,6 +4839,7 @@
     "id": "annotated__sample-doc-063-p1",
     "doc": "annotated__sample-doc-063",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-063.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -4854,6 +4917,7 @@
     "id": "annotated__sample-doc-064-p1",
     "doc": "annotated__sample-doc-064",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-064.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -4931,6 +4995,7 @@
     "id": "annotated__sample-doc-065-p1",
     "doc": "annotated__sample-doc-065",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-065.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -5008,6 +5073,7 @@
     "id": "annotated__sample-doc-066-p1",
     "doc": "annotated__sample-doc-066",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-066.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -5085,6 +5151,7 @@
     "id": "annotated__sample-doc-067-p1",
     "doc": "annotated__sample-doc-067",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-067.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -5162,6 +5229,7 @@
     "id": "annotated__sample-doc-068-p1",
     "doc": "annotated__sample-doc-068",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-068.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -5239,6 +5307,7 @@
     "id": "annotated__sample-doc-069-p1",
     "doc": "annotated__sample-doc-069",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-069.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -5316,6 +5385,7 @@
     "id": "annotated__sample-doc-070-p1",
     "doc": "annotated__sample-doc-070",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-070.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -5393,6 +5463,7 @@
     "id": "annotated__sample-doc-071-p1",
     "doc": "annotated__sample-doc-071",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-071.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -5470,6 +5541,7 @@
     "id": "annotated__sample-doc-072-p1",
     "doc": "annotated__sample-doc-072",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-072.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -5547,6 +5619,7 @@
     "id": "annotated__sample-doc-073-p1",
     "doc": "annotated__sample-doc-073",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-073.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -5624,6 +5697,7 @@
     "id": "annotated__sample-doc-074-p1",
     "doc": "annotated__sample-doc-074",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-074.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -5701,6 +5775,7 @@
     "id": "annotated__sample-doc-075-p1",
     "doc": "annotated__sample-doc-075",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-075.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -5778,6 +5853,7 @@
     "id": "annotated__sample-doc-076-p1",
     "doc": "annotated__sample-doc-076",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-076.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -5855,6 +5931,7 @@
     "id": "annotated__sample-doc-077-p1",
     "doc": "annotated__sample-doc-077",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-077.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -5932,6 +6009,7 @@
     "id": "annotated__sample-doc-078-p1",
     "doc": "annotated__sample-doc-078",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-078.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -6009,6 +6087,7 @@
     "id": "annotated__sample-doc-079-p1",
     "doc": "annotated__sample-doc-079",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-079.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -6086,6 +6165,7 @@
     "id": "annotated__sample-doc-080-p1",
     "doc": "annotated__sample-doc-080",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-080.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -6163,6 +6243,7 @@
     "id": "annotated__sample-doc-081-p1",
     "doc": "annotated__sample-doc-081",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-081.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -6240,6 +6321,7 @@
     "id": "annotated__sample-doc-082-p1",
     "doc": "annotated__sample-doc-082",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-082.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -6317,6 +6399,7 @@
     "id": "annotated__sample-doc-083-p1",
     "doc": "annotated__sample-doc-083",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-083.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -6394,6 +6477,7 @@
     "id": "annotated__sample-doc-084-p1",
     "doc": "annotated__sample-doc-084",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-084.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -6471,6 +6555,7 @@
     "id": "annotated__sample-doc-085-p1",
     "doc": "annotated__sample-doc-085",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-085.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -6548,6 +6633,7 @@
     "id": "annotated__sample-doc-086-p1",
     "doc": "annotated__sample-doc-086",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-086.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -6625,6 +6711,7 @@
     "id": "annotated__sample-doc-087-p1",
     "doc": "annotated__sample-doc-087",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-087.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -6702,6 +6789,7 @@
     "id": "annotated__sample-doc-088-p1",
     "doc": "annotated__sample-doc-088",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-088.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -6779,6 +6867,7 @@
     "id": "annotated__sample-doc-089-p1",
     "doc": "annotated__sample-doc-089",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-089.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -6856,6 +6945,7 @@
     "id": "annotated__sample-doc-090-p1",
     "doc": "annotated__sample-doc-090",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-090.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -6933,6 +7023,7 @@
     "id": "annotated__sample-doc-091-p1",
     "doc": "annotated__sample-doc-091",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-091.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -7010,6 +7101,7 @@
     "id": "annotated__sample-doc-092-p1",
     "doc": "annotated__sample-doc-092",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-092.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -7087,6 +7179,7 @@
     "id": "annotated__sample-doc-093-p1",
     "doc": "annotated__sample-doc-093",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-093.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -7164,6 +7257,7 @@
     "id": "annotated__sample-doc-094-p1",
     "doc": "annotated__sample-doc-094",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-094.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -7241,6 +7335,7 @@
     "id": "annotated__sample-doc-095-p1",
     "doc": "annotated__sample-doc-095",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-095.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -7318,6 +7413,7 @@
     "id": "annotated__sample-doc-096-p1",
     "doc": "annotated__sample-doc-096",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-096.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -7395,6 +7491,7 @@
     "id": "annotated__sample-doc-097-p1",
     "doc": "annotated__sample-doc-097",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-097.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -7472,6 +7569,7 @@
     "id": "annotated__sample-doc-098-p1",
     "doc": "annotated__sample-doc-098",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-098.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -7549,6 +7647,7 @@
     "id": "annotated__sample-doc-099-p1",
     "doc": "annotated__sample-doc-099",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-099.pdf",
     "image": "pages/sample-page.png",
     "tags": [
@@ -7626,6 +7725,7 @@
     "id": "annotated__sample-doc-100-p1",
     "doc": "annotated__sample-doc-100",
     "page": 1,
+    "title": null,
     "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__sample-doc-100.pdf",
     "image": "pages/sample-page.png",
     "tags": [

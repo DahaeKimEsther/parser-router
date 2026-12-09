@@ -44,7 +44,7 @@ function groundTruth(hasTable) {
 
 
 // 실행 하나의 가짜 결과. unscored만큼 마지막 쪽들은 r-1 점수가 없다(채점 안 된 쪽).
-function makeRun({ id, label, datasetId, dataset, source, gtNote, docName, tagChoices, pageCount, unscored, generatedAt, pagesListSha }) {
+function makeRun({ id, label, datasetId, dataset, source, gtNote, docName, titleName, tagChoices, pageCount, unscored, generatedAt, pagesListSha }) {
   const pages = []
   for (let i = 0; i < pageCount; i++) {
     const doc = docName(i)
@@ -78,6 +78,7 @@ function makeRun({ id, label, datasetId, dataset, source, gtNote, docName, tagCh
       id: pageId,
       doc,
       page: 1,
+      title: titleName(i),
       source: `${source}/${doc}.pdf`,
       // 가짜 데이터는 모든 쪽이 그 실행 폴더의 같은 빈 이미지를 쓴다(실행 폴더 기준 경로).
       image: 'pages/sample-page.png',
@@ -157,6 +158,8 @@ const runs = [
     source: PARSEBENCH_SOURCE,
     gtNote: '(가짜) ParseBench-2 정답(test.json) 그대로',
     docName: (i) => `annotated__sample-doc-${String(i + 1).padStart(3, '0')}`,
+    // ParseBench 정답에는 원본 문서명이 없어 title은 null이다.
+    titleName: () => null,
     tagChoices: ['easy', 'medium', 'hard'],
     pageCount: 100,
     unscored: 0,
@@ -171,6 +174,8 @@ const runs = [
     source: '../../../../datasets/doclaynet-test/layout',
     gtNote: '(가짜) DocLayNet 상자 + PDF 글자 조각. 단어 규칙 없음',
     docName: () => `doclaynet__${hex(64)}`,
+    // 난수를 쓰지 않아 다른 가짜 값은 그대로다. 10쪽마다 한 번은 원본 문서명이 없는 경우(null)로 둔다.
+    titleName: (i) => (i % 10 === 9 ? null : `sample-report-${String(Math.floor(i / 5) + 1).padStart(2, '0')}.pdf · 원본 ${(i % 5) * 7 + 3}쪽`),
     tagChoices: ['financial_reports', 'scientific_articles', 'laws_and_regulations', 'government_tenders', 'manuals', 'patents'],
     pageCount: 100,
     unscored: 2,

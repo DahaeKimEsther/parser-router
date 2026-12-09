@@ -261,6 +261,12 @@ table.pages tr.missed {
   gap: 16px;
 }
 
+/* doc 값(sha 64자)처럼 띄어쓰기 없는 긴 글자도 줄을 바꾼다. */
+.detail-head > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .pager {
   display: flex;
   gap: 16px;

@@ -24,6 +24,8 @@ export interface PageRecord {
   id: string
   doc: string
   page: number
+  /** 표시용 이름(예: "IBM-i-s5445349.pdf · 원본 122쪽"). 정답에 원본 문서명이 없으면 null. 2026-12-09 전 파일에는 키가 없다. */
+  title?: string | null
   source: string
   /** 실행 폴더 기준 상대 경로. render 전이면 null. */
   image: string | null

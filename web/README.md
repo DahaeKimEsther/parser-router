@@ -27,6 +27,8 @@ npm run sample       # 가짜 데이터 다시 만들기 (public/sample/)
 | `#/pages?group=all\|routed-mini\|routed-r1\|missed` | 페이지 목록 |
 | `#/page/<id>` | 페이지 상세: 원본 페이지 + 정답 영역 · r-1-mini .md · r-1 .md |
 
+페이지 이름은 pages.json의 `title`(예: `IBM-i-s5445349.pdf · 원본 122쪽`)이 있으면 그것을 보이고 `doc`은 작은 글씨로 같이 둔다(목록은 앞 28자만, 마우스를 올리면 전체). `title`이 null이거나 키가 없는 옛 파일이면 예전처럼 `doc · <page>쪽`을 보인다. 주소와 이미지 파일 이름은 계속 `id`를 쓴다.
+
 ## 확인하지 않은 것
 
 - 실제 결과(514쪽)는 개발 서버가 `/eval/`로 내보내는 것까지 확인했다(2026-12-08). 브라우저에서 bbox가 맞게 겹치는지는 아직 눈으로 보지 않았다.

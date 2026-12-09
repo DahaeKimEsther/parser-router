@@ -20,3 +20,13 @@ export function seconds(value: number): string {
 export function percent(value: number): string {
   return `${Math.round(value * 100)}%`
 }
+
+/** 화면에 보일 페이지 이름. title이 있으면 그것, 없으면 doc. */
+export function pageTitle(page: { title?: string | null; doc: string }): string {
+  return page.title ?? page.doc
+}
+
+/** 긴 doc 값(예: doclaynet__<sha 64자>)을 앞부분만 남겨 줄인다. 전체 값은 title 속성 등으로 따로 보인다. */
+export function shortDoc(doc: string, max = 28): string {
+  return doc.length > max ? `${doc.slice(0, max)}…` : doc
+}
