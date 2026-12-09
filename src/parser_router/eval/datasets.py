@@ -18,6 +18,8 @@ class Dataset:
     source: dict[str, str | None]
     gt_note: str
     default_samples: Path | None = None
+    # 외부 유료 API(Reducto)로 페이지를 보내도 되는지. 사용자가 확인한 데이터셋만 True.
+    external_api_ok: bool = False
     extra: dict[str, str] = field(default_factory=dict)
 
 
@@ -28,6 +30,7 @@ PARSEBENCH = Dataset(
     source={"name": "llamaindex/ParseBench-2 (layout)", "revision": None, "split": None},
     gt_note="ParseBench-2 정답(test.json) 그대로",
     default_samples=Path("samples/parsebench-layout-514.txt"),
+    external_api_ok=True,
 )
 
 DOCLAYNET_REVISION = "0daf93102e2efce76c3e11a274a5e0d0969391d3"
@@ -38,6 +41,7 @@ DOCLAYNET = Dataset(
     data_dir=Path("data/datasets/doclaynet-test/layout"),
     source={"name": "docling-project/DocLayNet-v1.2", "revision": DOCLAYNET_REVISION, "split": "test"},
     gt_note="DocLayNet 영역 상자 + PDF 글자 조각(pdf_cells)으로 만든 정답. 단어·줄 규칙 없음. ParseBench-2와 겹치는 47쪽 제외",
+    external_api_ok=True,
     extra={"raw_dir": "data/raw/doclaynet-v1.2"},
 )
 

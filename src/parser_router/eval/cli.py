@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 from parser_router.errors import RouterError
-from parser_router.eval.collect import from_api, from_public
+from parser_router.eval.collect import from_api, from_parse_bench, from_public
 from parser_router.eval.datasets import DOCLAYNET, PARSEBENCH, get_dataset
 from parser_router.eval.render import render_pages
 from parser_router.eval.report import run_dir, write_report
@@ -64,7 +64,14 @@ def _run(args) -> int:
         if args.from_public:
             count = from_public(args.from_public, args.model, data_dir, samples, args.cache_dir, args.force)
         else:
-            count = from_api(args.model, data_dir, samples, args.cache_dir, args.limit)
+            if not dataset.external_api_ok:
+                raise RouterError(f"{dataset.id}는 외부 API로 보내도 된다는 확인이 없습니다.")
+            from parser_router.cli import load_api_key
+
+            if args.direct:
+                count = from_api(args.model, data_dir, samples, args.cache_dir, args.limit, api_key=load_api_key())
+            else:
+                count = from_parse_bench(args.model, data_dir, samples, args.cache_dir, load_api_key(), args.limit, args.parse_bench)
         print(count)
     elif args.command == "score":
         models = [args.model] if args.model else ["r-1-mini", "r-1"]
@@ -94,6 +101,8 @@ def main(argv: list[str] | None = None) -> int:
     collect.add_argument("--from-public", type=Path)
     collect.add_argument("--limit", type=int)
     collect.add_argument("--force", action="store_true")
+    collect.add_argument("--direct", action="store_true", help="parse-bench 대신 reducto.py로 호출(layout 채점 안 됨)")
+    collect.add_argument("--parse-bench", default="parse-bench")
     score = commands.add_parser("score")
     _common(score)
     score.add_argument("--model")

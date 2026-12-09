@@ -1,10 +1,12 @@
 import json
+import subprocess
 from pathlib import Path
 
 import pytest
 
 from parser_router.errors import RouterError
 from parser_router.eval import cli
+from parser_router.eval.collect import from_parse_bench
 from parser_router.eval.datasets import DATASETS, PARSEBENCH, get_dataset, run_id
 from parser_router.eval.doclaynet import (
     frame_mismatch,
@@ -14,6 +16,7 @@ from parser_router.eval.doclaynet import (
 )
 from parser_router.eval.report import update_runs_index
 from parser_router.eval.sampling import next_sample, read_list, sample_files
+from parser_router.eval.store import load
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -125,6 +128,77 @@ def test_repository_samples_do_not_overlap():
     union = set().union(*lists) if lists else set()
     assert sum(len(items) for items in lists) == len(union)
     assert not union & parsebench
+
+
+def test_from_parse_bench_saves_results_with_raw(tmp_path):
+    data = tmp_path / "layout"
+    _docs(data, ["one", "two"])
+    samples = tmp_path / "doclaynet-test-2.txt"
+    samples.write_text("one\ntwo\n", encoding="utf-8")
+    cache = tmp_path / "cache"
+    calls = []
+
+    def fake_runner(command, check, env):
+        calls.append(command)
+        assert command[:4] == ["parse-bench", "inference", "run", "reducto_r1"]
+        assert env["REDUCTO_API_KEY"] == "key"
+        inputs = Path(command[command.index("--input_dir") + 1]) / "layout"
+        assert sorted(path.name for path in inputs.iterdir()) == ["one.pdf", "one.test.json"]
+        out = Path(command[command.index("--output_dir") + 1]) / "reducto_r1/layout"
+        out.mkdir(parents=True)
+        raw = {"request": {"example_id": "layout/one"}, "output": {"markdown": "# one"}, "latency_in_ms": 500, "raw_output": {"cost_usd": 0.01}}
+        (out / "one.result.json").write_text(json.dumps(raw), encoding="utf-8")
+
+    assert from_parse_bench("r-1", data, samples, cache, "key", limit=1, runner=fake_runner) == 1
+    saved = load(cache, "r-1", data / "one.pdf")
+    assert saved["origin"] == "api" and saved["cost_usd"] == 0.01 and saved["raw"]["output"]["markdown"] == "# one"
+    assert len(calls) == 1
+
+
+def test_from_parse_bench_reports_missing_results_and_failures(tmp_path):
+    data = tmp_path / "layout"
+    _docs(data, ["one"])
+    samples = tmp_path / "s.txt"
+    samples.write_text("one\n", encoding="utf-8")
+    with pytest.raises(RouterError, match="결과가 없습니다"):
+        from_parse_bench("r-1-mini", data, samples, tmp_path / "cache", "key", runner=lambda command, check, env: None)
+
+    def failed(command, check, env):
+        raise subprocess.CalledProcessError(1, command)
+
+    with pytest.raises(RouterError, match="추론 실행 실패"):
+        from_parse_bench("r-1-mini", data, samples, tmp_path / "cache", "key", runner=failed)
+    with pytest.raises(RouterError, match="파이프라인이 없는"):
+        from_parse_bench("r-2", data, samples, tmp_path / "cache", "key")
+
+
+def test_from_parse_bench_keeps_partial_results_when_run_fails(tmp_path):
+    data = tmp_path / "layout"
+    _docs(data, ["one", "two"])
+    samples = tmp_path / "s.txt"
+    samples.write_text("one\ntwo\n", encoding="utf-8")
+    cache = tmp_path / "cache"
+
+    def partly_failed(command, check, env):
+        out = Path(command[command.index("--output_dir") + 1]) / "reducto_r1_mini/layout"
+        out.mkdir(parents=True)
+        raw = {"output": {"markdown": "# one"}, "latency_in_ms": 100, "raw_output": {"cost_usd": 0.001}}
+        (out / "one.result.json").write_text(json.dumps(raw), encoding="utf-8")
+        raise subprocess.CalledProcessError(1, command)
+
+    with pytest.raises(RouterError, match="이미 나온 1쪽은 저장"):
+        from_parse_bench("r-1-mini", data, samples, cache, "key", runner=partly_failed)
+    assert load(cache, "r-1-mini", data / "one.pdf")["raw"]["output"]["markdown"] == "# one"
+    assert load(cache, "r-1-mini", data / "two.pdf") is None
+    sent = []
+
+    def record(command, check, env):
+        sent.extend(path.name for path in (Path(command[command.index("--input_dir") + 1]) / "layout").iterdir())
+        raise subprocess.CalledProcessError(1, command)
+
+    with pytest.raises(RouterError):
+        from_parse_bench("r-1-mini", data, samples, cache, "key", runner=record)
+    assert sorted(sent) == ["two.pdf", "two.test.json"]  # 다시 실행하면 저장된 쪽은 보내지 않는다
 
 
 def test_runs_index_upserts_and_sorts(tmp_path):
