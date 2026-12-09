@@ -86,6 +86,16 @@ def test_strategy_costs_tolerance_and_missing_scores():
     assert aggregate([{"results": {"r-1-mini": {"score": 0.7}, "r-1": {"score": None}}}])["r-1-only"]["score"] is None
 
 
+def test_routed_strategy_sums_both_costs_and_counts_r1():
+    results = {
+        "r-1-mini": {"md": "| a |\n|---|\n| 1 |", "cost_usd": 0.001, "score": 0.7},
+        "r-1": {"cost_usd": 0.01, "score": 0.8},
+    }
+    aggregate_result = aggregate([{"results": results}])["routed"]
+    assert aggregate_result["cost_usd"] == 0.011
+    assert aggregate_result["counts"] == {"r-1": 1}
+
+
 def test_failed_rescore_removes_old_score_and_report_uses_null(tmp_path):
     data, samples, source, _ = _fixture(tmp_path)
     cache = tmp_path / "cache"
