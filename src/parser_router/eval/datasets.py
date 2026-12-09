@@ -1,0 +1,45 @@
+"""평가 데이터셋 목록.
+
+데이터셋마다 정답 폴더(`<doc>.pdf`, `<doc>.test.json`)와 출처를 적는다.
+실행(run)은 데이터셋 하나의 페이지 목록 파일 하나이고, 실행 이름은 그 파일 이름(확장자 없음)이다.
+"""
+
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from parser_router.errors import RouterError
+
+
+@dataclass(frozen=True)
+class Dataset:
+    id: str
+    label: str
+    data_dir: Path
+    source: dict[str, str | None]
+    gt_note: str
+    default_samples: Path | None = None
+    extra: dict[str, str] = field(default_factory=dict)
+
+
+PARSEBENCH = Dataset(
+    id="parsebench-layout",
+    label="ParseBench-2 layout",
+    data_dir=Path("../parser-assess/data/parsebench-2/data_parsebench-2/layout"),
+    source={"name": "llamaindex/ParseBench-2 (layout)", "revision": None, "split": None},
+    gt_note="ParseBench-2 정답(test.json) 그대로",
+    default_samples=Path("samples/parsebench-layout-514.txt"),
+)
+
+DATASETS = {dataset.id: dataset for dataset in (PARSEBENCH,)}
+
+
+def get_dataset(name: str) -> Dataset:
+    try:
+        return DATASETS[name]
+    except KeyError as error:
+        raise RouterError(f"모르는 데이터셋입니다: {name} (가능: {', '.join(DATASETS)})") from error
+
+
+def run_id(samples: Path) -> str:
+    """실행 이름은 페이지 목록 파일 이름이다(예: doclaynet-test-100)."""
+    return samples.stem

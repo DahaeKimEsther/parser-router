@@ -69,7 +69,7 @@ def test_score_reads_csv_and_stores_scores(tmp_path):
         (report_dir / "_evaluation_results.csv").write_text("example_id,layout_grounding_pass_rate\nlayout/one,0.75\n", encoding="utf-8")
 
     assert score_model("r-1-mini", data, samples, cache, runner=fake_runner) == {"one": 0.75}
-    assert json.loads((cache / "scores/r-1-mini.json").read_text()) == {"one": 0.75}
+    assert json.loads((cache / "scores/samples/r-1-mini.json").read_text()) == {"one": 0.75}
     csv_path = tmp_path / "scores.csv"
     csv_path.write_text("example_id,layout_grounding_pass_rate\nlayout/one,0.5\n", encoding="utf-8")
     assert read_scores(csv_path) == {"one": 0.5}
@@ -101,8 +101,8 @@ def test_failed_rescore_removes_old_score_and_report_uses_null(tmp_path):
     cache = tmp_path / "cache"
     save(cache, "r-1-mini", source, 1, "mini", 1, 0.001, "public", {"raw": True})
     save(cache, "r-1", source, 1, "r1", 1, 0.01, "public", {"raw": True})
-    score_dir = cache / "scores"
-    score_dir.mkdir()
+    score_dir = cache / "scores/samples"
+    score_dir.mkdir(parents=True)
     for model in ("r-1-mini", "r-1"):
         (score_dir / f"{model}.json").write_text('{"one":0.8}', encoding="utf-8")
     assert build_report(data, samples, cache, tmp_path / "out")[0]["scored_pages"] == 1
@@ -133,15 +133,23 @@ def test_report_keys_and_ground_truth_filter(tmp_path):
     cache = tmp_path / "cache"
     save(cache, "r-1-mini", source, 1, "body", 1, 0.001, "public", {"raw": True})
     save(cache, "r-1", source, 1, "body2", 2, 0.01, "public", {"raw": True})
-    score_dir = cache / "scores"
+    score_dir = cache / "scores/samples"
     score_dir.mkdir(parents=True)
     for model in ("r-1-mini", "r-1"):
         (score_dir / f"{model}.json").write_text('{"one":0.8}', encoding="utf-8")
     summary, pages = build_report(data, samples, cache, tmp_path / "out")
-    assert set(summary) == {"generated_at", "metric", "dataset", "pages", "scored_pages", "oracle_tolerance", "strategies"}
+    assert set(summary) == {
+        "generated_at", "metric", "dataset", "run_id", "dataset_id", "dataset_source", "pages_list", "gt_note",
+        "pages", "scored_pages", "oracle_tolerance", "strategies",
+    }
+    assert summary["run_id"] == "samples"
+    assert summary["pages_list"]["path"].endswith("samples.txt")
     assert len(pages[0]["gt"]) == 1
     assert pages[0]["routed"]["reasons"] == ["no_table"]
     summary_path, pages_path = write_report(data, samples, cache, tmp_path / "written")
+    assert summary_path == tmp_path / "written/runs/samples/summary.json"
     assert json.loads(summary_path.read_text(encoding="utf-8"))["pages"] == 1
     assert json.loads(pages_path.read_text(encoding="utf-8"))[0]["id"] == "one-p1"
+    runs = json.loads((tmp_path / "written/runs.json").read_text(encoding="utf-8"))["runs"]
+    assert [run["path"] for run in runs] == ["runs/samples"]
 

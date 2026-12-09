@@ -1,5 +1,9 @@
-"""화면 계약에 맞는 평가 JSON을 생성한다."""
+"""화면 계약(docs/output-format.md)에 맞는 평가 JSON을 생성한다.
 
+실행 하나의 결과는 `<eval_dir>/runs/<run_id>/`에 쓰고, `<eval_dir>/runs.json`의 목록을 갱신한다.
+"""
+
+import hashlib
 import json
 import os
 from datetime import datetime
@@ -7,6 +11,8 @@ from pathlib import Path
 from typing import Any
 
 from parser_router.eval.collect import read_samples
+from parser_router.eval.datasets import PARSEBENCH, Dataset, run_id
+from parser_router.eval.score import score_path
 from parser_router.eval.store import load
 from parser_router.eval.strategies import aggregate, page_strategies
 
@@ -23,18 +29,22 @@ def _ground_truth(test_path: Path) -> list[dict[str, Any]]:
     return result
 
 
+def run_dir(eval_dir: Path, samples: Path) -> Path:
+    return eval_dir / "runs" / run_id(samples)
+
+
 def build_report(
     data_dir: Path,
     samples: Path,
     cache_dir: Path,
     out_dir: Path,
-    scores_dir: Path | None = None,
+    dataset: Dataset = PARSEBENCH,
     oracle_tolerance: float = 0,
 ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
-    score_root = scores_dir or cache_dir / "scores"
+    """`out_dir`는 실행 폴더다. 파일 안의 경로는 이 폴더 기준 상대 경로로 쓴다."""
     score_maps = {}
     for model in ("r-1-mini", "r-1"):
-        path = score_root / f"{model}.json"
+        path = score_path(cache_dir, samples, model)
         score_maps[model] = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
     pages = []
     for source in read_samples(samples, data_dir):
@@ -78,7 +88,12 @@ def build_report(
     summary = {
         "generated_at": datetime.now().astimezone().isoformat(),
         "metric": "layout_grounding_pass_rate",
-        "dataset": "ParseBench-2 layout (PDF 514쪽)",
+        "dataset": f"{dataset.label} (PDF {len(pages)}쪽)",
+        "run_id": run_id(samples),
+        "dataset_id": dataset.id,
+        "dataset_source": dict(dataset.source),
+        "pages_list": {"path": samples.as_posix(), "sha256": hashlib.sha256(samples.read_bytes()).hexdigest()},
+        "gt_note": dataset.gt_note,
         "pages": len(pages),
         "scored_pages": sum(all(page["results"].get(model, {}).get("score") is not None for model in ("r-1-mini", "r-1")) for page in pages),
         "oracle_tolerance": oracle_tolerance,
@@ -91,13 +106,39 @@ def write_report(
     data_dir: Path,
     samples: Path,
     cache_dir: Path,
-    out_dir: Path,
-    scores_dir: Path | None = None,
+    eval_dir: Path,
+    dataset: Dataset = PARSEBENCH,
     oracle_tolerance: float = 0,
 ) -> tuple[Path, Path]:
-    summary, pages = build_report(data_dir, samples, cache_dir, out_dir, scores_dir, oracle_tolerance)
+    out_dir = run_dir(eval_dir, samples)
+    summary, pages = build_report(data_dir, samples, cache_dir, out_dir, dataset, oracle_tolerance)
     out_dir.mkdir(parents=True, exist_ok=True)
     summary_path, pages_path = out_dir / "summary.json", out_dir / "pages.json"
     summary_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     pages_path.write_text(json.dumps(pages, ensure_ascii=False, indent=2), encoding="utf-8")
+    update_runs_index(eval_dir, summary, dataset)
     return summary_path, pages_path
+
+
+def update_runs_index(eval_dir: Path, summary: dict[str, Any], dataset: Dataset) -> Path:
+    """`runs.json`에서 이 실행의 항목을 더하거나 바꾼다. 순서는 id 순."""
+    index_path = eval_dir / "runs.json"
+    runs = json.loads(index_path.read_text(encoding="utf-8")).get("runs", []) if index_path.is_file() else []
+    identifier = summary["run_id"]
+    label = f"{dataset.label} {summary['pages']}쪽"
+    if identifier != f"{dataset.id}-{summary['pages']}":
+        label += f" ({identifier})"
+    entry = {
+        "id": identifier,
+        "label": label,
+        "dataset_id": dataset.id,
+        "pages": summary["pages"],
+        "scored_pages": summary["scored_pages"],
+        "path": f"runs/{identifier}",
+        "generated_at": summary["generated_at"],
+    }
+    runs = sorted([run for run in runs if run.get("id") != identifier] + [entry], key=lambda run: run["id"])
+    index = {"generated_at": datetime.now().astimezone().isoformat(), "runs": runs}
+    eval_dir.mkdir(parents=True, exist_ok=True)
+    index_path.write_text(json.dumps(index, ensure_ascii=False, indent=2), encoding="utf-8")
+    return index_path

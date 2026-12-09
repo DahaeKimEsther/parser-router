@@ -9,6 +9,7 @@ from pathlib import Path
 
 from parser_router.errors import RouterError
 from parser_router.eval.collect import read_samples
+from parser_router.eval.datasets import run_id
 from parser_router.eval.store import load
 
 
@@ -23,6 +24,11 @@ def read_scores(csv_path: Path) -> dict[str, float]:
     return scores
 
 
+def score_path(cache_dir: Path, samples: Path, model: str) -> Path:
+    """점수 파일은 실행(페이지 목록)마다 따로 둔다: `scores/<run_id>/<model>.json`."""
+    return cache_dir / "scores" / run_id(samples) / f"{model}.json"
+
+
 def score_model(
     model: str,
     data_dir: Path,
@@ -31,10 +37,10 @@ def score_model(
     command: str = "parse-bench",
     runner=subprocess.run,
 ) -> dict[str, float]:
-    score_dir = cache_dir / "scores"
+    target = score_path(cache_dir, samples, model)
+    score_dir = target.parent
     score_dir.mkdir(parents=True, exist_ok=True)
-    score_path = score_dir / f"{model}.json"
-    score_path.unlink(missing_ok=True)
+    target.unlink(missing_ok=True)
     paths = read_samples(samples, data_dir)
     with tempfile.TemporaryDirectory(prefix="parser-router-score-") as temporary:
         root = Path(temporary)
@@ -70,7 +76,7 @@ def score_model(
     temporary_path = score_dir / f".{model}.json.tmp"
     try:
         temporary_path.write_text(json.dumps(scored, ensure_ascii=False, indent=2), encoding="utf-8")
-        temporary_path.replace(score_path)
+        temporary_path.replace(target)
     finally:
         temporary_path.unlink(missing_ok=True)
     return scored

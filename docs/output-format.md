@@ -1,17 +1,21 @@
 # 평가 결과 파일 형식
 
-작성: 2026-12-08. 평가 길(`parser-router-eval report`)이 쓰고, 화면(`web/`)이 읽는 두 파일의 약속이다. 화면은 이 두 파일과 페이지 이미지만 읽고 `src/`의 코드는 쓰지 않는다.
+작성: 2026-12-08, 실행별 폴더와 `runs.json` 추가: 2026-12-09. 평가 길(`parser-router-eval report`)이 쓰고, 화면(`web/`)이 읽는 파일의 약속이다. 화면은 `runs.json`과 실행마다의 `summary.json`, `pages.json`, 페이지 이미지만 읽고 `src/`의 코드는 쓰지 않는다.
 
 ## 위치
 
 ```
 data/output/eval/
-  summary.json      전략별 합계
-  pages.json        페이지별 결과 (배열)
-  pages/<id>.png    원본 페이지 이미지 (parser-router-eval render로 만든다. 없을 수 있다)
+  runs.json           실행 목록. 화면의 실험 고르기(드롭다운)가 읽는다
+  runs/<run_id>/      실행 하나. 예: parsebench-layout-514, doclaynet-test-100
+    summary.json      전략별 합계
+    pages.json        페이지별 결과 (배열)
+    pages/<id>.png    원본 페이지 이미지 (parser-router-eval render로 만든다. 없을 수 있다)
 ```
 
-- 파일 안의 경로는 모두 `data/output/eval/` 기준 상대 경로다. 화면은 이 폴더를 그대로 서빙하면 된다.
+- **실행(run)** 은 데이터셋 하나의 페이지 목록 하나를 채점한 결과 묶음이다. 이름은 `<dataset_id>-<쪽수>`이고, 같은 데이터셋·쪽수를 또 만들면 `-2`, `-3`을 붙인다.
+- ParseBench-2 layout 514쪽도 실행 하나(`runs/parsebench-layout-514/`)다. `data/output/eval/` 바로 아래에는 `runs.json`만 둔다(2026-12-09 이전의 `summary.json`, `pages.json`, `pages/`는 이 폴더로 옮겼다).
+- `summary.json`, `pages.json` 안의 경로는 모두 **그 실행 폴더 기준** 상대 경로다. 화면은 `data/output/eval/` 폴더를 그대로 서빙하고, 고른 실행의 `path`를 앞에 붙여 읽으면 된다.
 - 인코딩은 UTF-8, 숫자는 JSON 숫자다. 금액 단위는 미국 달러, 시간 단위는 초다.
 - 값이 아직 없으면(채점 전 등) 키를 빼지 않고 `null`을 넣는다.
 
@@ -33,7 +37,7 @@ data/output/eval/
   "id": "annotated__2023-Sustainability-Report_p12-p1",
   "doc": "annotated__2023-Sustainability-Report_p12",
   "page": 1,
-  "source": "../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__2023-Sustainability-Report_p12.pdf",
+  "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__2023-Sustainability-Report_p12.pdf",
   "image": "pages/annotated__2023-Sustainability-Report_p12-p1.png",
   "tags": ["medium"],
   "results": {
@@ -54,9 +58,9 @@ data/output/eval/
 | `id` | 문자열 | `<doc>-p<page>`. 이미지 파일 이름과 화면 주소에 쓴다 |
 | `doc` | 문자열 | 원본 파일 이름(확장자 없음) |
 | `page` | 정수 | 원본 문서 안의 쪽 번호(1부터). layout 데이터는 모두 1 |
-| `source` | 문자열 | 원본 PDF 경로(이 폴더 기준 상대 경로). 표시용이며 화면이 읽을 수 있다고 보장하지 않는다 |
+| `source` | 문자열 | 원본 PDF 경로(실행 폴더 기준 상대 경로). 표시용이며 화면이 읽을 수 있다고 보장하지 않는다 |
 | `image` | 문자열 또는 `null` | 페이지 이미지 경로. `render`를 돌리기 전에는 `null` |
-| `tags` | 문자열 배열 | 정답 데이터의 난이도 태그(`easy`, `medium`, `hard` 등) |
+| `tags` | 문자열 배열 | 정답 데이터의 태그. ParseBench는 난이도(`easy`, `medium`, `hard` 등), DocLayNet은 문서 종류(`financial_reports` 등) |
 | `results.<모델>.md` | 문자열 | 그 모델의 마크다운 본문 |
 | `results.<모델>.seconds` | 숫자 | 파싱에 걸린 시간 |
 | `results.<모델>.cost_usd` | 숫자 | 그 모델로 이 쪽을 한 번 파싱한 비용 |
@@ -85,6 +89,11 @@ data/output/eval/
   "generated_at": "2026-12-08T17:20:00+09:00",
   "metric": "layout_grounding_pass_rate",
   "dataset": "ParseBench-2 layout (PDF 514쪽)",
+  "run_id": "parsebench-layout-514",
+  "dataset_id": "parsebench-layout",
+  "dataset_source": {"name": "llamaindex/ParseBench-2 (layout)", "revision": null, "split": null},
+  "pages_list": {"path": "samples/parsebench-layout-514.txt", "sha256": "3f1c…"},
+  "gt_note": "ParseBench-2 정답(test.json) 그대로",
   "pages": 514,
   "scored_pages": 514,
   "oracle_tolerance": 0.0,
@@ -103,7 +112,15 @@ data/output/eval/
 |---|---|
 | `generated_at` | 파일을 만든 시각(ISO 8601, 시간대 포함) |
 | `metric` | `score`의 지표 이름 |
-| `dataset` | 평가 대상 설명 |
+| `dataset` | 평가 대상 설명(사람이 읽는 문구) |
+| `run_id` | 실행 이름. `runs.json`의 `id`, 실행 폴더 이름과 같다 |
+| `dataset_id` | 데이터셋 이름. `parsebench-layout`, `doclaynet-test` 등 |
+| `dataset_source.name` | 원본 데이터 출처(저장소 이름 등) |
+| `dataset_source.revision` | 원본의 버전(커밋 등). 모르면 `null` |
+| `dataset_source.split` | 원본에서 쓴 부분(`test` 등). 없으면 `null` |
+| `pages_list.path` | 이 실행의 페이지 목록 파일(저장소 루트 기준 경로) |
+| `pages_list.sha256` | 그 파일 내용의 sha256 |
+| `gt_note` | 정답을 어떻게 만들었는지 한 줄. 예: DocLayNet은 "DocLayNet 상자 + PDF 글자 조각. 단어 규칙 없음" |
 | `pages` | `pages.json`의 페이지 수 |
 | `scored_pages` | 두 모델 점수가 모두 있는 페이지 수. 전략 합계는 이 페이지들로만 계산한다 |
 | `oracle_tolerance` | oracle 기준. mini 점수가 `r-1 점수 - 이 값` 이상이면 mini를 고른다. 기본 0 |
@@ -113,6 +130,33 @@ data/output/eval/
 | `strategies[].counts` | 최종으로 고른 모델별 쪽수. 비용·점수와 같은 범위, 즉 **채점된 쪽(`scored_pages`)만** 센다. 그래서 모든 전략에서 `counts` 값의 합은 `scored_pages`와 같다. 0쪽인 모델은 키를 뺀다 |
 
 채점 안 된 쪽(`pages - scored_pages`)은 전략 합계에 들어가지 않는다. 화면은 요약표에 "채점된 N쪽 기준"을 함께 보여 주는 것을 권한다. 그런 쪽은 `pages.json`에는 그대로 있고, 해당 `score`와 `oracle` 값이 `null`이다.
+
+## runs.json
+
+실행 목록이다. `parser-router-eval report`가 실행을 쓸 때마다 그 항목을 더하거나 바꾼다. 데이터셋끼리 점수를 한 표에 섞지 않도록, 화면은 실행 하나를 골라 그 실행의 파일만 보여 준다.
+
+```json
+{
+  "generated_at": "2026-12-09T18:00:00+09:00",
+  "runs": [
+    {"id": "parsebench-layout-514", "label": "ParseBench-2 layout 514쪽", "dataset_id": "parsebench-layout", "pages": 514, "scored_pages": 514, "path": "runs/parsebench-layout-514", "generated_at": "2026-12-08T17:20:00+09:00"},
+    {"id": "doclaynet-test-100", "label": "DocLayNet test 100쪽 (1차)", "dataset_id": "doclaynet-test", "pages": 100, "scored_pages": 98, "path": "runs/doclaynet-test-100", "generated_at": "2026-12-09T18:00:00+09:00"}
+  ]
+}
+```
+
+| 키 | 뜻 |
+|---|---|
+| `generated_at` | 이 파일을 마지막으로 쓴 시각 |
+| `runs[].id` | 실행 이름. 그 실행 `summary.json`의 `run_id`와 같다 |
+| `runs[].label` | 드롭다운에 보일 이름 |
+| `runs[].dataset_id` | 데이터셋 이름 |
+| `runs[].pages`, `runs[].scored_pages` | 그 실행 `summary.json`의 같은 키 값 |
+| `runs[].path` | 실행 폴더(`data/output/eval/` 기준). `runs/<id>` |
+| `runs[].generated_at` | 그 실행 `summary.json`의 `generated_at` |
+
+- 순서: `id` 순서. 위 숫자는 형식 예시다.
+- 같은 데이터셋의 실행들은 서로 다른 페이지를 쓴다(겹치지 않는 표본). 그래서 실행끼리 점수를 더하거나 평균 내지 않는다.
 
 ## 바뀌면
 
