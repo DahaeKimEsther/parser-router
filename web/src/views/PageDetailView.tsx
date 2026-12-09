@@ -9,7 +9,8 @@ const ORIGIN_LABELS: Record<string, string> = {
   api: '직접 호출',
 }
 
-export function PageDetailView({ pages, id }: { pages: PageRecord[]; id: string }) {
+/** base: 고른 실행 폴더의 주소. pages.json 안의 이미지 경로는 이 폴더 기준이다. */
+export function PageDetailView({ pages, id, base }: { pages: PageRecord[]; id: string; base: string }) {
   const index = pages.findIndex((p) => p.id === id)
   const current = pages[index]
   if (!current) {
@@ -17,7 +18,7 @@ export function PageDetailView({ pages, id }: { pages: PageRecord[]; id: string 
       <section>
         <h1>페이지를 찾지 못했습니다</h1>
         <p>
-          {id}는 결과 파일에 없습니다. <a href={pagesHref('all')}>페이지 목록</a>으로 돌아가세요.
+          {id}는 이 실행의 결과 파일에 없습니다. <a href={pagesHref('all')}>페이지 목록</a>으로 돌아가세요.
         </p>
       </section>
     )
@@ -78,7 +79,7 @@ export function PageDetailView({ pages, id }: { pages: PageRecord[]; id: string 
       <div className="compare">
         <div className="pane">
           <h2>원본 페이지</h2>
-          <PageImage key={current.id} image={current.image} gt={current.gt} />
+          <PageImage key={current.id} base={base} image={current.image} gt={current.gt} />
         </div>
         {MODELS.map((m) => (
           <div className="pane" key={m}>

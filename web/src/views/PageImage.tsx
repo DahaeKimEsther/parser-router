@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { dataUrl } from '../data'
+import { safeDataUrl } from '../data'
 import type { GroundTruthRegion } from '../types'
 
 // 정답 영역 class별 색. 모르는 class는 회색.
@@ -26,14 +26,18 @@ const CLASS_COLORS: Record<string, string> = {
 const colorOf = (cls: string) => CLASS_COLORS[cls] ?? '#888'
 
 /** 페이지 이미지 위에 정답 bbox([x, y, w, h], 0~1)를 겹쳐 그린다. */
-export function PageImage({ image, gt }: { image: string | null; gt: GroundTruthRegion[] }) {
+export function PageImage({ base, image, gt }: { base: string; image: string | null; gt: GroundTruthRegion[] }) {
   const [showGt, setShowGt] = useState(true)
   const [failed, setFailed] = useState(false)
+  // 실행 폴더 밖을 가리키는 경로('..' 등)는 열지 않는다.
+  const src = image ? safeDataUrl(base, image) : null
 
-  if (!image || failed) {
+  if (!image || !src || failed) {
     return (
       <div className="placeholder">
-        {image
+        {image && !src
+          ? `페이지 이미지 경로(${image})가 실행 폴더 밖을 가리켜 열지 않았습니다.`
+          : image
           ? `페이지 이미지(${image})를 읽지 못했습니다.`
           : '페이지 이미지가 아직 없습니다. pipeline에서 parser-router-eval render를 돌리면 표시됩니다.'}
       </div>
@@ -49,7 +53,7 @@ export function PageImage({ image, gt }: { image: string | null; gt: GroundTruth
         표시
       </label>
       <div className="page-image">
-        <img src={dataUrl(image)} alt="원본 페이지" onError={() => setFailed(true)} />
+        <img src={src} alt="원본 페이지" onError={() => setFailed(true)} />
         {showGt && (
           <svg viewBox="0 0 1 1" preserveAspectRatio="none">
             {gt.map((r, i) => (

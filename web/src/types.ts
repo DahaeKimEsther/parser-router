@@ -25,7 +25,7 @@ export interface PageRecord {
   doc: string
   page: number
   source: string
-  /** data/output/eval/ 기준 상대 경로. render 전이면 null. */
+  /** 실행 폴더 기준 상대 경로. render 전이면 null. */
   image: string | null
   tags: string[]
   /** 저장본이 있는 모델만 들어 있다. */
@@ -43,12 +43,41 @@ export interface Strategy {
   counts: Record<string, number>
 }
 
+export interface DatasetSource {
+  name: string
+  revision: string | null
+  split: string | null
+}
+
 export interface Summary {
   generated_at: string
   metric: string
   dataset: string
+  // 아래 다섯 키는 2026-12-09에 더해졌다. 그 전에 만든 파일에는 없을 수 있다.
+  run_id?: string
+  dataset_id?: string
+  dataset_source?: DatasetSource
+  pages_list?: { path: string; sha256: string }
+  gt_note?: string
   pages: number
   scored_pages: number
   oracle_tolerance: number
   strategies: Strategy[]
+}
+
+/** runs.json의 실행 하나. */
+export interface RunEntry {
+  id: string
+  label: string
+  dataset_id: string
+  pages: number
+  scored_pages: number
+  /** 실행 폴더. data/output/eval/ 기준 상대 경로(runs/<id>). */
+  path: string
+  generated_at: string
+}
+
+export interface RunsFile {
+  generated_at: string
+  runs: RunEntry[]
 }

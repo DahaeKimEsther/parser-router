@@ -1,0 +1,56 @@
+{
+  "generated_at": "2026-12-09T09:00:00.000Z",
+  "metric": "layout_grounding_pass_rate",
+  "dataset": "가짜 데이터: DocLayNet test (100쪽)",
+  "run_id": "doclaynet-test-100",
+  "dataset_id": "doclaynet-test",
+  "dataset_source": {
+    "name": "docling-project/DocLayNet-v1.2",
+    "revision": "0daf93102e2efce76c3e11a274a5e0d0969391d3",
+    "split": "test"
+  },
+  "pages_list": {
+    "path": "samples/doclaynet-test-100.txt",
+    "sha256": "707ccf9ff1c5ff540c9e1627eece892efd8fdafc1c815eab634ea2c304346204"
+  },
+  "gt_note": "(가짜) DocLayNet 상자 + PDF 글자 조각. 단어 규칙 없음",
+  "pages": 100,
+  "scored_pages": 98,
+  "oracle_tolerance": 0,
+  "strategies": [
+    {
+      "name": "r-1-only",
+      "cost_usd": 0.98,
+      "score": 0.875,
+      "counts": {
+        "r-1": 98
+      }
+    },
+    {
+      "name": "mini-only",
+      "cost_usd": 0.098,
+      "score": 0.814,
+      "counts": {
+        "r-1-mini": 98
+      }
+    },
+    {
+      "name": "routed",
+      "cost_usd": 0.398,
+      "score": 0.855,
+      "counts": {
+        "r-1": 30,
+        "r-1-mini": 68
+      }
+    },
+    {
+      "name": "oracle",
+      "cost_usd": 0.449,
+      "score": 0.875,
+      "counts": {
+        "r-1": 39,
+        "r-1-mini": 59
+      }
+    }
+  ]
+}

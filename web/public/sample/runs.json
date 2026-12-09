@@ -1,0 +1,23 @@
+{
+  "generated_at": "2026-12-09T09:00:00.000Z",
+  "runs": [
+    {
+      "id": "doclaynet-test-100",
+      "label": "가짜 DocLayNet test 100쪽",
+      "dataset_id": "doclaynet-test",
+      "pages": 100,
+      "scored_pages": 98,
+      "path": "runs/doclaynet-test-100",
+      "generated_at": "2026-12-09T09:00:00.000Z"
+    },
+    {
+      "id": "parsebench-layout-100",
+      "label": "가짜 ParseBench-2 layout 100쪽",
+      "dataset_id": "parsebench-layout",
+      "pages": 100,
+      "scored_pages": 100,
+      "path": "runs/parsebench-layout-100",
+      "generated_at": "2026-12-08T08:20:00.000Z"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 import { percent, scoreDelta, score, usd } from '../format'
 import { pagesHref } from '../route'
-import type { Strategy, Summary } from '../types'
+import type { RunEntry, Strategy, Summary } from '../types'
 
 const LABELS: Record<string, string> = {
   'r-1-only': 'r-1만 사용',
@@ -42,7 +42,64 @@ function formatTime(iso: string): string {
   return Number.isNaN(d.getTime()) ? iso : d.toLocaleString('ko-KR')
 }
 
-export function SummaryView({ summary }: { summary: Summary }) {
+function sourceText(summary: Summary): string | null {
+  const src = summary.dataset_source
+  if (!src) return null
+  const parts = [src.name]
+  if (src.split) parts.push(src.split)
+  if (src.revision) parts.push(`@${src.revision.slice(0, 7)}`)
+  return parts.join(' · ')
+}
+
+/** 요약표 위에 이 실행이 어떤 데이터셋·정답으로 채점됐는지 보여 준다. */
+function RunInfo({ summary, run }: { summary: Summary; run: RunEntry }) {
+  const source = sourceText(summary)
+  return (
+    <div className="run-info">
+      <dl>
+        <div>
+          <dt>데이터셋</dt>
+          <dd>
+            {summary.dataset} <span className="note">({summary.dataset_id ?? run.dataset_id})</span>
+          </dd>
+        </div>
+        <div>
+          <dt>쪽수</dt>
+          <dd>
+            {summary.pages}쪽 (채점된 {summary.scored_pages}쪽)
+          </dd>
+        </div>
+        {source && (
+          <div>
+            <dt>출처</dt>
+            <dd>{source}</dd>
+          </div>
+        )}
+        <div>
+          <dt>정답</dt>
+          <dd>{summary.gt_note ?? '정답 메모 없음 (summary.json에 gt_note가 없습니다)'}</dd>
+        </div>
+        {summary.pages_list && (
+          <div>
+            <dt>페이지 목록</dt>
+            <dd>
+              {summary.pages_list.path} <span className="note">sha256 {summary.pages_list.sha256.slice(0, 12)}</span>
+            </dd>
+          </div>
+        )}
+        <div>
+          <dt>실행</dt>
+          <dd>
+            {run.id} <span className="note">· 만든 시각 {formatTime(summary.generated_at)}</span>
+          </dd>
+        </div>
+      </dl>
+      <p className="note">데이터셋마다 정답을 만든 방식이 달라, 실행끼리 점수를 비교하거나 합치지 않습니다.</p>
+    </div>
+  )
+}
+
+export function SummaryView({ summary, run }: { summary: Summary; run: RunEntry }) {
   // 합계는 summary.json 값을 그대로 쓴다. "r-1 대비" 열만 두 값의 차를 화면에서 구한다.
   const base = summary.strategies.find((s) => s.name === 'r-1-only')
   const unscored = summary.pages - summary.scored_pages
@@ -50,8 +107,9 @@ export function SummaryView({ summary }: { summary: Summary }) {
   return (
     <section>
       <h1>전략별 비용과 정답률</h1>
+      <RunInfo summary={summary} run={run} />
       <p className="lead">
-        {summary.dataset} · 지표 {summary.metric} · 채점된 {summary.scored_pages}쪽 기준
+        지표 {summary.metric} · 채점된 {summary.scored_pages}쪽 기준
         {unscored > 0 && ` (채점 안 된 ${unscored}쪽 제외)`}
       </p>
 
@@ -89,7 +147,7 @@ export function SummaryView({ summary }: { summary: Summary }) {
       </table>
 
       <p className="foot">
-        만든 시각 {formatTime(summary.generated_at)}. 페이지별로 보려면{' '}
+        페이지별로 보려면{' '}
         <a href={pagesHref('missed')}>라우터가 oracle과 다르게 고른 페이지</a>부터 보세요.
       </p>
     </section>

@@ -1,8 +1,8 @@
 // 화면 틀을 잡기 위한 가짜 평가 결과를 만든다. 실제 측정값이 아니다.
-// 형식은 docs/output-format.md를 따른다.
-// 실행: npm run sample  →  public/sample/pages.json, summary.json, pages/sample-page.png
+// 형식은 docs/output-format.md를 따른다(runs.json + 실행마다 runs/<id>/ 폴더).
+// 실행: npm run sample  →  public/sample/runs.json, runs/<id>/{summary.json, pages.json, pages/sample-page.png}
 
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { deflateSync } from 'node:zlib'
@@ -10,7 +10,6 @@ import { deflateSync } from 'node:zlib'
 const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'sample')
 const COST = { 'r-1-mini': 0.001, 'r-1': 0.01 }
 const ORACLE_TOLERANCE = 0
-const PAGE_COUNT = 100
 
 // 실행할 때마다 같은 값이 나오도록 고정 시드 난수를 쓴다.
 let seed = 42
@@ -32,6 +31,7 @@ function markdown(id, hasTable, model) {
 }
 
 function groundTruth(hasTable) {
+  // ParseBench와 DocLayNet 모두 같은 class 이름 체계로 둔다(가짜 데이터라 구분하지 않는다).
   const regions = [
     { class: 'Title', bbox: [0.08, 0.06, 0.6, 0.05] },
     { class: 'Text', bbox: [0.08, 0.14, 0.84, round(between(0.1, 0.2))] },
@@ -42,82 +42,142 @@ function groundTruth(hasTable) {
   return regions
 }
 
-const pages = []
-for (let i = 0; i < PAGE_COUNT; i++) {
-  const doc = `annotated__sample-doc-${String(i + 1).padStart(3, '0')}`
-  const id = `${doc}-p1`
-  const hasTable = i % 10 < 3 // 30쪽: 라우터가 r-1로 보낸다
-  const r1 = round(between(0.75, 1))
-  // 표가 없으면 대체로 같고, 일부는 크게 떨어진다(라우터가 놓침). 표가 있으면 대체로 떨어진다.
-  const roll = rand()
-  const drop = hasTable
-    ? roll < 0.2
-      ? 0
-      : between(0.05, 0.3)
-    : roll < 0.7
-      ? 0
-      : roll < 0.9
-        ? between(0, 0.03)
-        : between(0.1, 0.3)
-  const mini = round(Math.max(0, r1 - drop))
-  const scores = { 'r-1-mini': mini, 'r-1': r1 }
-  const result = (model, secs) => ({
-    md: markdown(id, hasTable, model),
-    seconds: round(secs, 2),
-    cost_usd: COST[model],
-    score: scores[model],
-    origin: 'public',
+
+// 실행 하나의 가짜 결과. unscored만큼 마지막 쪽들은 r-1 점수가 없다(채점 안 된 쪽).
+function makeRun({ id, label, datasetId, dataset, source, gtNote, docName, tagChoices, pageCount, unscored, generatedAt, pagesListSha }) {
+  const pages = []
+  for (let i = 0; i < pageCount; i++) {
+    const doc = docName(i)
+    const pageId = `${doc}-p1`
+    const hasTable = i % 10 < 3 // 30%: 라우터가 r-1로 보낸다
+    const scored = i < pageCount - unscored
+    const r1 = round(between(0.75, 1))
+    // 표가 없으면 대체로 같고, 일부는 크게 떨어진다(라우터가 놓침). 표가 있으면 대체로 떨어진다.
+    const roll = rand()
+    const drop = hasTable
+      ? roll < 0.2
+        ? 0
+        : between(0.05, 0.3)
+      : roll < 0.7
+        ? 0
+        : roll < 0.9
+          ? between(0, 0.03)
+          : between(0.1, 0.3)
+    const mini = round(Math.max(0, r1 - drop))
+    const scores = { 'r-1-mini': mini, 'r-1': scored ? r1 : null }
+    const result = (model, secs) => ({
+      md: markdown(pageId, hasTable, model),
+      seconds: round(secs, 2),
+      cost_usd: COST[model],
+      score: scores[model],
+      origin: datasetId === 'parsebench-layout' ? 'public' : 'api',
+    })
+    const routedModel = hasTable ? 'r-1' : 'r-1-mini'
+    const oracleModel = scored ? (mini >= r1 - ORACLE_TOLERANCE ? 'r-1-mini' : 'r-1') : null
+    pages.push({
+      id: pageId,
+      doc,
+      page: 1,
+      source: `${source}/${doc}.pdf`,
+      // 가짜 데이터는 모든 쪽이 그 실행 폴더의 같은 빈 이미지를 쓴다(실행 폴더 기준 경로).
+      image: 'pages/sample-page.png',
+      tags: [pick(tagChoices)],
+      results: { 'r-1-mini': result('r-1-mini', between(1, 4)), 'r-1': result('r-1', between(4, 12)) },
+      routed: {
+        model: routedModel,
+        reasons: hasTable ? ['table'] : ['no_table'],
+        cost_usd: round(COST['r-1-mini'] + (hasTable ? COST['r-1'] : 0), 4),
+        score: scores[routedModel],
+      },
+      oracle: oracleModel
+        ? { model: oracleModel, cost_usd: COST[oracleModel], score: scores[oracleModel] }
+        : { model: null, cost_usd: null, score: null },
+      gt: groundTruth(hasTable),
+    })
+  }
+
+  // 전략 합계는 채점된 쪽만으로 계산한다(docs/output-format.md).
+  const scoredPages = pages.filter((p) => p.oracle.model != null)
+  const mean = (xs) => round(xs.reduce((a, b) => a + b, 0) / xs.length)
+  const sum = (xs) => round(xs.reduce((a, b) => a + b, 0), 4)
+  const countBy = (models) => {
+    const counts = {}
+    for (const m of models) counts[m] = (counts[m] ?? 0) + 1
+    return counts
+  }
+  const strategy = (name, choose, cost) => ({
+    name,
+    cost_usd: sum(scoredPages.map(cost)),
+    score: mean(scoredPages.map((p) => p.results[choose(p)].score)),
+    counts: countBy(scoredPages.map(choose)),
   })
-  const routedModel = hasTable ? 'r-1' : 'r-1-mini'
-  const oracleModel = mini >= r1 - ORACLE_TOLERANCE ? 'r-1-mini' : 'r-1'
-  pages.push({
+
+  const summary = {
+    generated_at: generatedAt,
+    metric: 'layout_grounding_pass_rate',
+    dataset,
+    run_id: id,
+    dataset_id: datasetId,
+    dataset_source: source === PARSEBENCH_SOURCE
+      ? { name: 'llamaindex/ParseBench-2 (layout)', revision: null, split: null }
+      : { name: 'docling-project/DocLayNet-v1.2', revision: '0daf93102e2efce76c3e11a274a5e0d0969391d3', split: 'test' },
+    pages_list: { path: `samples/${id}.txt`, sha256: pagesListSha },
+    gt_note: gtNote,
+    pages: pages.length,
+    scored_pages: scoredPages.length,
+    oracle_tolerance: ORACLE_TOLERANCE,
+    strategies: [
+      strategy('r-1-only', () => 'r-1', () => COST['r-1']),
+      strategy('mini-only', () => 'r-1-mini', () => COST['r-1-mini']),
+      strategy('routed', (p) => p.routed.model, (p) => p.routed.cost_usd),
+      strategy('oracle', (p) => p.oracle.model, (p) => p.oracle.cost_usd),
+    ],
+  }
+  const entry = {
     id,
-    doc,
-    page: 1,
-    source: `../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/${doc}.pdf`,
-    // 가짜 데이터는 모든 쪽이 같은 빈 이미지를 쓴다.
-    image: 'pages/sample-page.png',
-    tags: [pick(['easy', 'medium', 'hard'])],
-    results: { 'r-1-mini': result('r-1-mini', between(1, 4)), 'r-1': result('r-1', between(4, 12)) },
-    routed: {
-      model: routedModel,
-      reasons: hasTable ? ['table'] : ['no_table'],
-      cost_usd: round(COST['r-1-mini'] + (hasTable ? COST['r-1'] : 0), 4),
-      score: scores[routedModel],
-    },
-    oracle: { model: oracleModel, cost_usd: COST[oracleModel], score: scores[oracleModel] },
-    gt: groundTruth(hasTable),
-  })
+    label,
+    dataset_id: datasetId,
+    pages: summary.pages,
+    scored_pages: summary.scored_pages,
+    path: `runs/${id}`,
+    generated_at: generatedAt,
+  }
+  return { entry, summary, pages }
 }
 
-const mean = (xs) => round(xs.reduce((a, b) => a + b, 0) / xs.length)
-const sum = (xs) => round(xs.reduce((a, b) => a + b, 0), 4)
-const countBy = (models) => {
-  const counts = {}
-  for (const m of models) counts[m] = (counts[m] ?? 0) + 1
-  return counts
-}
-const strategy = (name, choose, cost) => ({
-  name,
-  cost_usd: sum(pages.map(cost)),
-  score: mean(pages.map((p) => p.results[choose(p)].score)),
-  counts: countBy(pages.map(choose)),
-})
+const PARSEBENCH_SOURCE = '../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout'
+const hex = (n) => Array.from({ length: n }, () => Math.floor(rand() * 16).toString(16)).join('')
 
-const summary = {
-  generated_at: new Date('2026-12-08T17:20:00+09:00').toISOString(),
-  metric: 'layout_grounding_pass_rate',
-  dataset: `가짜 데이터 (${PAGE_COUNT}쪽)`,
-  pages: pages.length,
-  scored_pages: pages.length,
-  oracle_tolerance: ORACLE_TOLERANCE,
-  strategies: [
-    strategy('r-1-only', () => 'r-1', () => COST['r-1']),
-    strategy('mini-only', () => 'r-1-mini', () => COST['r-1-mini']),
-    strategy('routed', (p) => p.routed.model, (p) => p.routed.cost_usd),
-    strategy('oracle', (p) => p.oracle.model, (p) => p.oracle.cost_usd),
-  ],
-}
+const runs = [
+  makeRun({
+    id: 'parsebench-layout-100',
+    label: '가짜 ParseBench-2 layout 100쪽',
+    datasetId: 'parsebench-layout',
+    dataset: '가짜 데이터: ParseBench-2 layout (100쪽)',
+    source: PARSEBENCH_SOURCE,
+    gtNote: '(가짜) ParseBench-2 정답(test.json) 그대로',
+    docName: (i) => `annotated__sample-doc-${String(i + 1).padStart(3, '0')}`,
+    tagChoices: ['easy', 'medium', 'hard'],
+    pageCount: 100,
+    unscored: 0,
+    generatedAt: new Date('2026-12-08T17:20:00+09:00').toISOString(),
+    pagesListSha: hex(64),
+  }),
+  makeRun({
+    id: 'doclaynet-test-100',
+    label: '가짜 DocLayNet test 100쪽',
+    datasetId: 'doclaynet-test',
+    dataset: '가짜 데이터: DocLayNet test (100쪽)',
+    source: '../../../../datasets/doclaynet-test/layout',
+    gtNote: '(가짜) DocLayNet 상자 + PDF 글자 조각. 단어 규칙 없음',
+    docName: () => `doclaynet__${hex(64)}`,
+    tagChoices: ['financial_reports', 'scientific_articles', 'laws_and_regulations', 'government_tenders', 'manuals', 'patents'],
+    pageCount: 100,
+    unscored: 2,
+    generatedAt: new Date('2026-12-09T18:00:00+09:00').toISOString(),
+    pagesListSha: hex(64),
+  }),
+]
 
 // 612x792 흰 바탕에 회색 테두리를 두른 PNG. 외부 라이브러리 없이 만든다.
 function blankPagePng(width = 612, height = 792) {
@@ -159,9 +219,24 @@ function blankPagePng(width = 612, height = 792) {
   ])
 }
 
-mkdirSync(join(OUT, 'pages'), { recursive: true })
-writeFileSync(join(OUT, 'pages.json'), `${JSON.stringify(pages, null, 2)}\n`)
-writeFileSync(join(OUT, 'summary.json'), `${JSON.stringify(summary, null, 2)}\n`)
-writeFileSync(join(OUT, 'pages', 'sample-page.png'), blankPagePng())
-console.log(`가짜 데이터 ${pages.length}쪽을 ${OUT}에 썼습니다`)
-console.log(JSON.stringify(summary.strategies))
+
+// 예전 구조(루트의 summary.json, pages.json, pages/)와 옛 실행 폴더를 지우고 새로 쓴다.
+for (const name of ['summary.json', 'pages.json', 'pages', 'runs', 'runs.json']) {
+  rmSync(join(OUT, name), { recursive: true, force: true })
+}
+const png = blankPagePng()
+for (const { entry, summary, pages } of runs) {
+  const dir = join(OUT, entry.path)
+  mkdirSync(join(dir, 'pages'), { recursive: true })
+  pages.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+  writeFileSync(join(dir, 'pages.json'), `${JSON.stringify(pages, null, 2)}\n`)
+  writeFileSync(join(dir, 'summary.json'), `${JSON.stringify(summary, null, 2)}\n`)
+  writeFileSync(join(dir, 'pages', 'sample-page.png'), png)
+  console.log(`가짜 실행 ${entry.id}: ${pages.length}쪽 (채점 ${summary.scored_pages}쪽) → ${dir}`)
+}
+const runsFile = {
+  generated_at: runs.map((r) => r.entry.generated_at).sort().at(-1),
+  runs: runs.map((r) => r.entry).sort((a, b) => (a.id < b.id ? -1 : 1)),
+}
+writeFileSync(join(OUT, 'runs.json'), `${JSON.stringify(runsFile, null, 2)}\n`)
+console.log(`실행 목록 ${runsFile.runs.length}개를 ${join(OUT, 'runs.json')}에 썼습니다`)

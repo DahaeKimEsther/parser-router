@@ -4,6 +4,8 @@
 
 **진행 상태 (2026-12-08):** `web/`에 세 화면을 만들었다(Vite + React + TypeScript). `docs/output-format.md` 형식에 맞췄고, 지금은 그 형식으로 만든 가짜 데이터(`web/public/sample/`)를 읽는다. 실제 결과(`data/output/eval/`)는 아직 생기지 않아 연결을 확인하지 못했다. 실행 방법은 `web/README.md`를 본다.
 
+**2026-12-09:** 화면 위쪽에 실험(실행)을 고르는 드롭다운을 더했다. 실행마다 데이터셋이 다르므로(ParseBench-2 layout, DocLayNet test 등) 한 번에 실행 하나만 보여 주고, 요약표 위에 데이터셋·쪽수·출처·정답 메모(`gt_note`)를 함께 보여 준다. 쪽수별 추이 그래프는 아직 만들지 않았다.
+
 ## 목적
 
 - **누가:** 본인의 실험 도구. 채용 담당자를 위한 소개 화면이나 서비스처럼 보이는 화면이 아니다.
@@ -56,7 +58,9 @@
 화면은 파이프라인이 만든 파일을 읽기만 한다. 형식은 `docs/output-format.md`(pipeline 탭 작성)가 정식이다.
 
 - 평가 대상은 ParseBench-2 layout PDF 514쪽이고, 점수는 `layout_grounding_pass_rate`(0~1)다. 두 모델 결과를 모든 쪽에 저장해 두고 채점과 전략 계산은 저장본에서 API 없이 한다.
-- 화면은 `data/output/eval/`의 `summary.json`, `pages.json`, `pages/<id>.png`만 읽는다.
+- 화면은 `data/output/eval/runs.json`(실행 목록)과, 고른 실행 폴더 `runs/<id>/`의 `summary.json`, `pages.json`, `pages/<id>.png`만 읽는다. 실행 폴더 안의 경로는 그 폴더 기준이다.
+- runs.json이 없으면 빈 상태와 안내를 보여 준다. 예전 구조(루트의 summary.json)는 읽지 않는다.
+- 고른 실행은 주소 쿼리 `?run=<id>`에 남는다. 없으면 `parsebench-layout` 실행을 먼저 고른다.
 - 합계 숫자는 화면에서 계산하지 않고 summary.json 값을 보여 준다. 다만 "r-1 대비" 열은 summary.json의 두 값의 차를 화면에서 구한다.
 
 ## 폴더 구조 (제안)

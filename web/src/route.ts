@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { type GroupId, isGroupId } from './groups'
 
 // 화면 주소. 라이브러리 없이 해시로 나눈다.
+// 고른 실행은 해시 앞 쿼리(?run=<id>)에 둔다. 해시 화면 주소와 따로 움직이고 새로고침해도 남는다.
 //   #/                      요약표
 //   #/pages?group=<그룹>     페이지 목록
 //   #/page/<id>             페이지 상세 (id는 pages.json의 id)
@@ -43,4 +44,50 @@ export function useRoute(): Route {
     return () => window.removeEventListener('hashchange', onChange)
   }, [])
   return route
+}
+
+/** 주소 쿼리(location.search)에서 고른 실행 id를 읽는다. */
+export function readRunParam(search: string): string | null {
+  return new URLSearchParams(search).get('run') || null
+}
+
+/** 쿼리의 run 값만 바꾼 쿼리 문자열. 다른 쿼리 값은 그대로 둔다. */
+export function withRunParam(search: string, runId: string): string {
+  const params = new URLSearchParams(search)
+  params.set('run', runId)
+  return `?${params.toString()}`
+}
+
+/** 실행을 바꿀 때 머물 화면. 페이지 상세는 같은 id가 다른 실행에 없으므로 목록으로 보낸다. */
+export function hashAfterRunChange(route: Route, currentHash: string): string {
+  return route.view === 'page' ? pagesHref('all') : currentHash || '#/'
+}
+
+/** 주소의 run 값. 드롭다운으로 바꾸면 기록을 남겨 뒤로 가기로 돌아갈 수 있다. */
+/**
+ * 주소의 run 값을 히스토리를 늘리지 않고 바꾼다. run 없이 열었거나 목록에 없는 id여서
+ * 기본 실행을 골랐을 때, 주소에도 실제로 보고 있는 실행을 남긴다.
+ */
+export function replaceRunParam(runId: string): void {
+  const { pathname, search, hash } = window.location
+  if (readRunParam(search) === runId) return
+  window.history.replaceState(window.history.state, '', `${pathname}${withRunParam(search, runId)}${hash}`)
+}
+
+export function useRunParam(): [string | null, (runId: string, route: Route) => void] {
+  const [run, setRun] = useState(() => readRunParam(window.location.search))
+  useEffect(() => {
+    const onPop = () => setRun(readRunParam(window.location.search))
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
+  const select = (runId: string, route: Route) => {
+    const { pathname, search, hash } = window.location
+    const nextHash = hashAfterRunChange(route, hash)
+    window.history.pushState(null, '', `${pathname}${withRunParam(search, runId)}${nextHash}`)
+    setRun(runId)
+    // pushState는 hashchange를 일으키지 않으므로 화면 주소도 직접 알린다.
+    if (nextHash !== hash) window.dispatchEvent(new HashChangeEvent('hashchange'))
+  }
+  return [run, select]
 }

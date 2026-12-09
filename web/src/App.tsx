@@ -1,21 +1,88 @@
 import { useEffect, useState } from 'react'
-import { DATA_BASE, type EvalData, IS_SAMPLE, loadEvalData } from './data'
-import { pagesHref, useRoute } from './route'
+import { DATA_ROOT, type EvalData, IS_SAMPLE, latestOnly, loadRunData, loadRuns, pickRun, runBase } from './data'
+import { pagesHref, replaceRunParam, useRoute, useRunParam } from './route'
+import type { RunEntry } from './types'
 import { PageDetailView } from './views/PageDetailView'
 import { PageListView } from './views/PageListView'
 import { SummaryView } from './views/SummaryView'
 
-type LoadState = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; data: EvalData }
+type RunsState =
+  | { status: 'loading' }
+  | { status: 'error'; message: string }
+  | { status: 'missing' }
+  | { status: 'ready'; runs: RunEntry[]; skipped: string[] }
+
+/** 실행 하나의 파일. runId로 지금 고른 실행의 것인지 가린다. 고른 실행과 다르면 읽는 중으로 본다. */
+type DataState =
+  | { status: 'error'; runId: string; message: string }
+  | { status: 'ready'; runId: string; data: EvalData }
+
+// 실행 파일 읽기. 마지막으로 고른 실행의 응답만 받는다.
+const loadLatestRun = latestOnly(loadRunData)
+
+const errorMessage = (e: unknown) => (e instanceof Error ? e.message : String(e))
+
+function RunSelect({ runs, selected, onSelect }: { runs: RunEntry[]; selected: RunEntry; onSelect: (id: string) => void }) {
+  return (
+    <label className="run-select">
+      <span className="note">실험</span>
+      <select value={selected.id} onChange={(e) => onSelect(e.target.value)}>
+        {runs.map((r) => (
+          <option key={r.id} value={r.id}>
+            {r.label} ({r.id})
+          </option>
+        ))}
+      </select>
+    </label>
+  )
+}
+
+function MissingRuns() {
+  return (
+    <section>
+      <h1>실행 결과가 없습니다</h1>
+      <p>
+        {DATA_ROOT}/runs.json이 없습니다. pipeline에서 <code>parser-router-eval report</code>를 실행하면{' '}
+        <code>data/output/eval/runs.json</code>과 <code>runs/&lt;실행&gt;/</code> 폴더가 생깁니다.
+      </p>
+      <p className="note">형식은 docs/output-format.md를 보세요.</p>
+    </section>
+  )
+}
 
 export default function App() {
   const route = useRoute()
-  const [state, setState] = useState<LoadState>({ status: 'loading' })
+  const [runParam, selectRun] = useRunParam()
+  const [runsState, setRunsState] = useState<RunsState>({ status: 'loading' })
+  const [dataState, setDataState] = useState<DataState | null>(null)
 
   useEffect(() => {
-    loadEvalData()
-      .then((data) => setState({ status: 'ready', data }))
-      .catch((e: unknown) => setState({ status: 'error', message: e instanceof Error ? e.message : String(e) }))
+    loadRuns()
+      .then((loaded) => setRunsState(loaded ? { status: 'ready', ...loaded } : { status: 'missing' }))
+      .catch((e: unknown) => setRunsState({ status: 'error', message: errorMessage(e) }))
   }, [])
+
+  const runs = runsState.status === 'ready' ? runsState.runs : []
+  const selected = pickRun(runs, runParam)
+
+  useEffect(() => {
+    if (!selected) return
+    // 기본 실행을 골랐으면 주소에도 남긴다(새로고침·공유해도 같은 실행).
+    replaceRunParam(selected.id)
+    loadLatestRun(selected, (r) =>
+      setDataState(
+        r.ok
+          ? { status: 'ready', runId: selected.id, data: r.value }
+          : { status: 'error', runId: selected.id, message: errorMessage(r.error) },
+      ),
+    )
+    // selected는 같은 runs 배열의 같은 객체라 실행을 바꿀 때만 달라진다.
+  }, [selected])
+
+  // 고른 실행의 파일만 보여 준다. 실행을 바꾼 직후 옛 실행의 데이터가 섞여 보이지 않게 한다.
+  const current = selected && dataState?.runId === selected.id ? dataState : null
+  const ready = selected && current?.status === 'ready' ? { run: selected, ...current.data } : null
+  const base = selected ? runBase(selected) : DATA_ROOT
 
   return (
     <>
@@ -31,6 +98,7 @@ export default function App() {
             페이지
           </a>
         </nav>
+        {selected && <RunSelect runs={runs} selected={selected} onSelect={(id) => selectRun(id, route)} />}
         {IS_SAMPLE && (
           <span className="sample-badge" title="web/public/sample/의 가짜 데이터입니다">
             가짜 데이터
@@ -39,15 +107,20 @@ export default function App() {
       </header>
 
       <main>
-        {state.status === 'loading' && <p className="muted">{DATA_BASE}에서 결과를 읽는 중…</p>}
-        {state.status === 'error' && <p className="error">{state.message}</p>}
-        {state.status === 'ready' && route.view === 'summary' && <SummaryView summary={state.data.summary} />}
-        {state.status === 'ready' && route.view === 'pages' && (
-          <PageListView pages={state.data.pages} group={route.group} />
+        {runsState.status === 'loading' && <p className="muted">{DATA_ROOT}/runs.json을 읽는 중…</p>}
+        {runsState.status === 'error' && <p className="error">{runsState.message}</p>}
+        {runsState.status === 'missing' && <MissingRuns />}
+        {runsState.status === 'ready' && runsState.skipped.length > 0 && (
+          <p className="error">
+            runs.json에서 path가 runs/&lt;id&gt; 형식이 아닌 실행을 뺐습니다: {runsState.skipped.join(', ')}
+          </p>
         )}
-        {state.status === 'ready' && route.view === 'page' && (
-          <PageDetailView pages={state.data.pages} id={route.id} />
-        )}
+        {runsState.status === 'ready' && !selected && <p className="muted">runs.json에 쓸 수 있는 실행이 없습니다.</p>}
+        {selected && !current && <p className="muted">{base}에서 결과를 읽는 중…</p>}
+        {current?.status === 'error' && <p className="error">{current.message}</p>}
+        {ready && route.view === 'summary' && <SummaryView summary={ready.summary} run={ready.run} />}
+        {ready && route.view === 'pages' && <PageListView pages={ready.pages} group={route.group} />}
+        {ready && route.view === 'page' && <PageDetailView pages={ready.pages} id={route.id} base={base} />}
       </main>
     </>
   )

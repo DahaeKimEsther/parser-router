@@ -1,7 +1,19 @@
 {
   "generated_at": "2026-12-08T08:20:00.000Z",
   "metric": "layout_grounding_pass_rate",
-  "dataset": "가짜 데이터 (100쪽)",
+  "dataset": "가짜 데이터: ParseBench-2 layout (100쪽)",
+  "run_id": "parsebench-layout-100",
+  "dataset_id": "parsebench-layout",
+  "dataset_source": {
+    "name": "llamaindex/ParseBench-2 (layout)",
+    "revision": null,
+    "split": null
+  },
+  "pages_list": {
+    "path": "samples/parsebench-layout-100.txt",
+    "sha256": "98ebcb82034fba541edd74d0cfc15a048c48098abdd3d6e2d40702e359b9c991"
+  },
+  "gt_note": "(가짜) ParseBench-2 정답(test.json) 그대로",
   "pages": 100,
   "scored_pages": 100,
   "oracle_tolerance": 0,
@@ -17,7 +29,7 @@
     {
       "name": "mini-only",
       "cost_usd": 0.1,
-      "score": 0.805,
+      "score": 0.81,
       "counts": {
         "r-1-mini": 100
       }
@@ -25,7 +37,7 @@
     {
       "name": "routed",
       "cost_usd": 0.4,
-      "score": 0.852,
+      "score": 0.854,
       "counts": {
         "r-1": 30,
         "r-1-mini": 70
@@ -33,11 +45,11 @@
     },
     {
       "name": "oracle",
-      "cost_usd": 0.559,
+      "cost_usd": 0.532,
       "score": 0.871,
       "counts": {
-        "r-1": 51,
-        "r-1-mini": 49
+        "r-1-mini": 52,
+        "r-1": 48
       }
     }
   ]
