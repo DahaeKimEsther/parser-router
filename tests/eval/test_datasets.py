@@ -13,6 +13,7 @@ from parser_router.eval.doclaynet import (
     row_to_test_case,
 )
 from parser_router.eval.report import update_runs_index
+from parser_router.eval.sampling import next_sample, read_list, sample_files
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -90,6 +91,40 @@ def test_frame_check_uses_visible_page_with_cropbox_and_rotation():
     assert frame_mismatch(pdf, meta) is None
     wrong = frame_mismatch(pdf, {**meta, "original_width": 612.0, "original_height": 792.0})
     assert wrong == {"doc": "doclaynet__x", "pdf_size": [700.0, 500.0], "original_size": [612.0, 792.0]}
+
+
+def _docs(data, names):
+    data.mkdir(parents=True, exist_ok=True)
+    for name in names:
+        (data / f"{name}.pdf").write_bytes(name.encode())
+        (data / f"{name}.test.json").write_text("{}", encoding="utf-8")
+
+
+def test_samples_do_not_overlap_and_follow_fixed_order(tmp_path):
+    data = tmp_path / "layout"
+    _docs(data, [f"doclaynet__{index:03d}" for index in range(30)])
+    samples = tmp_path / "samples"
+    first = next_sample("doclaynet-test", data, samples, 10, exclude={"doclaynet__000"})
+    second = next_sample("doclaynet-test", data, samples, 10, exclude={"doclaynet__000"})
+    third = next_sample("doclaynet-test", data, samples, 5, exclude={"doclaynet__000"})
+    assert [path.name for path in (first, second, third)] == ["doclaynet-test-10.txt", "doclaynet-test-10-2.txt", "doclaynet-test-5.txt"]
+    lists = [set(read_list(path)) for path in sample_files(samples, "doclaynet-test")]
+    assert sum(len(items) for items in lists) == len(set().union(*lists)) == 25
+    assert "doclaynet__000" not in set().union(*lists)
+    # 같은 시드면 처음부터 다시 만들어도 같은 첫 표본이 나온다.
+    again = next_sample("doclaynet-test", data, tmp_path / "other", 10, exclude={"doclaynet__000"})
+    assert read_list(again) == read_list(first)
+    with pytest.raises(RouterError, match="남은 쪽"):
+        next_sample("doclaynet-test", data, samples, 10, exclude={"doclaynet__000"})
+
+
+def test_repository_samples_do_not_overlap():
+    """커밋된 DocLayNet 목록끼리, 그리고 ParseBench 목록과 겹치지 않는다."""
+    parsebench = set(read_list(ROOT / PARSEBENCH.default_samples))
+    lists = [set(read_list(path)) for path in sample_files(ROOT / "samples", "doclaynet-test")]
+    union = set().union(*lists) if lists else set()
+    assert sum(len(items) for items in lists) == len(union)
+    assert not union & parsebench
 
 
 def test_runs_index_upserts_and_sorts(tmp_path):
