@@ -29,6 +29,16 @@ def _ground_truth(test_path: Path) -> list[dict[str, Any]]:
     return result
 
 
+def _title(test: dict[str, Any]) -> str | None:
+    """화면에 보일 이름. 정답의 metadata에 원본 문서명이 있으면 `<문서명> · 원본 <쪽>쪽`, 없으면 None."""
+    metadata = test.get("metadata")
+    name = metadata.get("original_filename") if isinstance(metadata, dict) else None
+    if not isinstance(name, str) or not name:
+        return None
+    page_no = metadata.get("page_no")
+    return f"{name} · 원본 {page_no}쪽" if isinstance(page_no, int) else name
+
+
 def run_dir(eval_dir: Path, samples: Path) -> Path:
     return eval_dir / "runs" / run_id(samples)
 
@@ -70,6 +80,7 @@ def build_report(
             "id": f"{doc}-p1",
             "doc": doc,
             "page": 1,
+            "title": _title(test),
             "source": os.path.relpath(source, out_dir),
             "image": f"pages/{doc}-p1.png" if image_path.is_file() else None,
             "tags": test.get("tags", []),

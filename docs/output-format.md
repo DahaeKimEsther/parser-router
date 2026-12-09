@@ -37,6 +37,7 @@ data/output/eval/
   "id": "annotated__2023-Sustainability-Report_p12-p1",
   "doc": "annotated__2023-Sustainability-Report_p12",
   "page": 1,
+  "title": null,
   "source": "../../../../../../parser-assess/data/parsebench-2/data_parsebench-2/layout/annotated__2023-Sustainability-Report_p12.pdf",
   "image": "pages/annotated__2023-Sustainability-Report_p12-p1.png",
   "tags": ["medium"],
@@ -58,6 +59,7 @@ data/output/eval/
 | `id` | 문자열 | `<doc>-p<page>`. 이미지 파일 이름과 화면 주소에 쓴다 |
 | `doc` | 문자열 | 원본 파일 이름(확장자 없음) |
 | `page` | 정수 | 원본 문서 안의 쪽 번호(1부터). layout 데이터는 모두 1 |
+| `title` | 문자열 또는 `null` | 화면에 보일 이름. 정답의 `metadata.original_filename`이 있으면 `<문서명> · 원본 <쪽>쪽`(예: `IBM-i-s5445349.pdf · 원본 122쪽`). 없으면 `null`이고, 화면은 `doc`을 쓴다. DocLayNet의 `doc`은 해시(`doclaynet__<page_hash>`)라 알아보기 어려워 따로 둔다. 주소와 이미지 파일 이름은 계속 `id`를 쓴다 |
 | `source` | 문자열 | 원본 PDF 경로(실행 폴더 기준 상대 경로). 표시용이며 화면이 읽을 수 있다고 보장하지 않는다 |
 | `image` | 문자열 또는 `null` | 페이지 이미지 경로. `render`를 돌리기 전에는 `null` |
 | `tags` | 문자열 배열 | 정답 데이터의 태그. ParseBench는 난이도(`easy`, `medium`, `hard` 등), DocLayNet은 문서 종류(`financial_reports` 등) |

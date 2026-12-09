@@ -146,6 +146,7 @@ def test_report_keys_and_ground_truth_filter(tmp_path):
     assert summary["pages_list"]["path"].endswith("samples.txt")
     assert len(pages[0]["gt"]) == 1
     assert pages[0]["routed"]["reasons"] == ["no_table"]
+    assert pages[0]["title"] is None
     summary_path, pages_path = write_report(data, samples, cache, tmp_path / "written")
     assert summary_path == tmp_path / "written/runs/samples/summary.json"
     assert json.loads(summary_path.read_text(encoding="utf-8"))["pages"] == 1
@@ -153,3 +154,17 @@ def test_report_keys_and_ground_truth_filter(tmp_path):
     runs = json.loads((tmp_path / "written/runs.json").read_text(encoding="utf-8"))["runs"]
     assert [run["path"] for run in runs] == ["runs/samples"]
 
+
+
+def test_report_title_from_ground_truth_metadata(tmp_path):
+    data, samples, _first, _second = _fixture(tmp_path)
+    test_path = data / "one.test.json"
+    test = json.loads(test_path.read_text(encoding="utf-8"))
+    test["metadata"] = {"original_filename": "IBM-i-s5445349.pdf", "page_no": 122}
+    test_path.write_text(json.dumps(test), encoding="utf-8")
+    _, pages = build_report(data, samples, tmp_path / "cache", tmp_path / "out")
+    assert pages[0]["title"] == "IBM-i-s5445349.pdf · 원본 122쪽"
+    test["metadata"] = {"original_filename": "only-name.pdf"}
+    test_path.write_text(json.dumps(test), encoding="utf-8")
+    _, pages = build_report(data, samples, tmp_path / "cache", tmp_path / "out")
+    assert pages[0]["title"] == "only-name.pdf"
