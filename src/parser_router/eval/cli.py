@@ -10,7 +10,7 @@ from pathlib import Path
 
 from parser_router.errors import RouterError
 from parser_router.eval.collect import from_api, from_public
-from parser_router.eval.datasets import PARSEBENCH, get_dataset
+from parser_router.eval.datasets import DOCLAYNET, PARSEBENCH, get_dataset
 from parser_router.eval.render import render_pages
 from parser_router.eval.report import run_dir, write_report
 from parser_router.eval.score import score_model
@@ -31,9 +31,29 @@ def _samples(args, dataset) -> Path:
     return samples
 
 
+def _parsebench_overlap() -> set[str]:
+    """ParseBench-2 layout에 이미 들어 있는 DocLayNet 쪽(`doclaynet__<page_hash>`)."""
+    samples = PARSEBENCH.default_samples
+    return {doc for doc in samples.read_text(encoding="utf-8").split() if doc.startswith("doclaynet__")} if samples and samples.is_file() else set()
+
+
 def _run(args) -> int:
     dataset = get_dataset(args.dataset)
     data_dir = args.data_dir or dataset.data_dir
+    if args.command == "prepare":
+        if dataset.id != DOCLAYNET.id:
+            raise RouterError(f"prepare는 {DOCLAYNET.id}만 지원합니다.")
+        from parser_router.eval import doclaynet
+
+        raw_dir = Path(dataset.extra["raw_dir"])
+        if args.download:
+            doclaynet.download(raw_dir)
+        overlap = _parsebench_overlap()
+        if not overlap:
+            raise RouterError("ParseBench 페이지 목록에서 겹치는 DocLayNet 쪽을 찾지 못했습니다(제외 기준이 없음).")
+        manifest = doclaynet.prepare(raw_dir, data_dir, overlap)
+        print(f"행 {manifest['rows']}, 씀 {manifest['written']}, 제외 {len(manifest['excluded_parsebench_overlap'])}, 글자 정답 없는 쪽 {len(manifest['no_text_pages'])}, 좌표계 어긋난 쪽 {len(manifest['frame_mismatch_pages'])}")
+        return 0
     samples = _samples(args, dataset)
     if args.command == "collect":
         if args.from_public:
@@ -56,6 +76,9 @@ def _run(args) -> int:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="parser-router-eval")
     commands = parser.add_subparsers(dest="command", required=True)
+    prepare = commands.add_parser("prepare", help="원본을 정답 형식(test.json + PDF)으로 바꾼다. 무료")
+    _common(prepare)
+    prepare.add_argument("--download", action="store_true", help="원본을 먼저 내려받는다")
     collect = commands.add_parser("collect", help="결과를 모은다. --from-public 말고는 유료")
     _common(collect)
     collect.add_argument("--model", required=True)

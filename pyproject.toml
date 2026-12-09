@@ -13,7 +13,12 @@ parser-router = "parser_router.cli:main"
 parser-router-eval = "parser_router.eval.cli:main"
 
 [project.optional-dependencies]
-eval = ["pypdfium2>=4.30.0", "pillow>=11"]
+eval = [
+    "pypdfium2>=4.30.0",
+    "pillow>=11",
+    "pyarrow>=18",
+    "huggingface-hub>=0.26",
+]
 
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.17.6"]

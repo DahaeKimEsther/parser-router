@@ -30,7 +30,18 @@ PARSEBENCH = Dataset(
     default_samples=Path("samples/parsebench-layout-514.txt"),
 )
 
-DATASETS = {dataset.id: dataset for dataset in (PARSEBENCH,)}
+DOCLAYNET_REVISION = "0daf93102e2efce76c3e11a274a5e0d0969391d3"
+
+DOCLAYNET = Dataset(
+    id="doclaynet-test",
+    label="DocLayNet test",
+    data_dir=Path("data/datasets/doclaynet-test/layout"),
+    source={"name": "docling-project/DocLayNet-v1.2", "revision": DOCLAYNET_REVISION, "split": "test"},
+    gt_note="DocLayNet 영역 상자 + PDF 글자 조각(pdf_cells)으로 만든 정답. 단어·줄 규칙 없음. ParseBench-2와 겹치는 47쪽 제외",
+    extra={"raw_dir": "data/raw/doclaynet-v1.2"},
+)
+
+DATASETS = {dataset.id: dataset for dataset in (PARSEBENCH, DOCLAYNET)}
 
 
 def get_dataset(name: str) -> Dataset:
