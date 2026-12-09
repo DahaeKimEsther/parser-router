@@ -1,6 +1,10 @@
 import json
+import subprocess
 from pathlib import Path
 
+import pytest
+
+from parser_router.errors import RouterError
 from parser_router.eval.collect import from_public
 from parser_router.eval.report import build_report, write_report
 from parser_router.eval.score import read_scores, score_model
@@ -80,6 +84,38 @@ def test_strategy_costs_tolerance_and_missing_scores():
     assert page_strategies(results, tolerance=0.11)["oracle"]["model"] == "r-1-mini"
     assert page_strategies(results)["oracle"]["model"] == "r-1"
     assert aggregate([{"results": {"r-1-mini": {"score": 0.7}, "r-1": {"score": None}}}])["r-1-only"]["score"] is None
+
+
+def test_failed_rescore_removes_old_score_and_report_uses_null(tmp_path):
+    data, samples, source, _ = _fixture(tmp_path)
+    cache = tmp_path / "cache"
+    save(cache, "r-1-mini", source, 1, "mini", 1, 0.001, "public", {"raw": True})
+    save(cache, "r-1", source, 1, "r1", 1, 0.01, "public", {"raw": True})
+    score_dir = cache / "scores"
+    score_dir.mkdir()
+    for model in ("r-1-mini", "r-1"):
+        (score_dir / f"{model}.json").write_text('{"one":0.8}', encoding="utf-8")
+    assert build_report(data, samples, cache, tmp_path / "out")[0]["scored_pages"] == 1
+
+    def failed_runner(command, check, env):
+        raise subprocess.CalledProcessError(1, command)
+
+    with pytest.raises(RouterError, match="채점 실행 실패"):
+        score_model("r-1", data, samples, cache, runner=failed_runner)
+    assert not (score_dir / "r-1.json").exists()
+    summary, pages = build_report(data, samples, cache, tmp_path / "out")
+    assert summary["scored_pages"] == 0
+    assert pages[0]["results"]["r-1"]["score"] is None
+
+
+def test_score_missing_csv_raises_router_error(tmp_path):
+    data, samples, _source, _ = _fixture(tmp_path)
+
+    def no_csv_runner(command, check, env):
+        (Path(command[command.index("--report_dir") + 1])).mkdir()
+
+    with pytest.raises(RouterError, match="결과 CSV가 없습니다"):
+        score_model("r-1-mini", data, samples, tmp_path / "cache", runner=no_csv_runner)
 
 
 def test_report_keys_and_ground_truth_filter(tmp_path):

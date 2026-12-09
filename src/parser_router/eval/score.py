@@ -31,6 +31,10 @@ def score_model(
     command: str = "parse-bench",
     runner=subprocess.run,
 ) -> dict[str, float]:
+    score_dir = cache_dir / "scores"
+    score_dir.mkdir(parents=True, exist_ok=True)
+    score_path = score_dir / f"{model}.json"
+    score_path.unlink(missing_ok=True)
     paths = read_samples(samples, data_dir)
     with tempfile.TemporaryDirectory(prefix="parser-router-score-") as temporary:
         root = Path(temporary)
@@ -51,13 +55,22 @@ def score_model(
             (gt / source.name).symlink_to(source.resolve())
         env = os.environ.copy()
         env["PYTHONUTF8"] = "1"
-        runner(
-            [command, "evaluation", "run", str(root / "out"), "--test_cases_dir", str(root / "gt"), "--report_dir", str(report), "--export_html=False", "--next=True", "--next_only=True"],
-            check=True,
-            env=env,
-        )
-        scored = read_scores(report / "_evaluation_results.csv")
-    score_dir = cache_dir / "scores"
-    score_dir.mkdir(parents=True, exist_ok=True)
-    (score_dir / f"{model}.json").write_text(json.dumps(scored, ensure_ascii=False, indent=2), encoding="utf-8")
+        try:
+            runner(
+                [command, "evaluation", "run", str(root / "out"), "--test_cases_dir", str(root / "gt"), "--report_dir", str(report), "--export_html=False", "--next=True", "--next_only=True"],
+                check=True,
+                env=env,
+            )
+        except (subprocess.CalledProcessError, FileNotFoundError, OSError) as error:
+            raise RouterError(f"parse-bench 채점 실행 실패 ({command}): {error}") from error
+        csv_path = report / "_evaluation_results.csv"
+        if not csv_path.is_file():
+            raise RouterError(f"parse-bench 결과 CSV가 없습니다: {csv_path}")
+        scored = read_scores(csv_path)
+    temporary_path = score_dir / f".{model}.json.tmp"
+    try:
+        temporary_path.write_text(json.dumps(scored, ensure_ascii=False, indent=2), encoding="utf-8")
+        temporary_path.replace(score_path)
+    finally:
+        temporary_path.unlink(missing_ok=True)
     return scored
