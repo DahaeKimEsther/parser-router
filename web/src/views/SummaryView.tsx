@@ -1,6 +1,8 @@
 import { percent, scoreDelta, score, usd } from '../format'
+import { RUN_INFO_HELP } from '../help'
 import { pagesHref } from '../route'
 import type { RunEntry, Strategy, Summary } from '../types'
+import { HelpTip } from './HelpTip'
 
 const LABELS: Record<string, string> = {
   'r-1-only': 'r-1만 사용',
@@ -58,37 +60,49 @@ function RunInfo({ summary, run }: { summary: Summary; run: RunEntry }) {
     <div className="run-info">
       <dl>
         <div>
-          <dt>데이터셋</dt>
+          <dt>
+            데이터셋 <HelpTip label="데이터셋" text={RUN_INFO_HELP.dataset} />
+          </dt>
           <dd>
             {summary.dataset} <span className="note">({summary.dataset_id ?? run.dataset_id})</span>
           </dd>
         </div>
         <div>
-          <dt>쪽수</dt>
+          <dt>
+            쪽수 <HelpTip label="쪽수" text={RUN_INFO_HELP.pages} />
+          </dt>
           <dd>
             {summary.pages}쪽 (채점된 {summary.scored_pages}쪽)
           </dd>
         </div>
         {source && (
           <div>
-            <dt>출처</dt>
+            <dt>
+            출처 <HelpTip label="출처" text={RUN_INFO_HELP.source} />
+          </dt>
             <dd>{source}</dd>
           </div>
         )}
         <div>
-          <dt>정답</dt>
+          <dt>
+            정답 <HelpTip label="정답" text={RUN_INFO_HELP.groundTruth} />
+          </dt>
           <dd>{summary.gt_note ?? '정답 메모 없음 (summary.json에 gt_note가 없습니다)'}</dd>
         </div>
         {summary.pages_list && (
           <div>
-            <dt>페이지 목록</dt>
+            <dt>
+            페이지 목록 <HelpTip label="페이지 목록" text={RUN_INFO_HELP.pagesList} />
+          </dt>
             <dd>
               {summary.pages_list.path} <span className="note">sha256 {summary.pages_list.sha256.slice(0, 12)}</span>
             </dd>
           </div>
         )}
         <div>
-          <dt>실행</dt>
+          <dt>
+            실행 <HelpTip label="실행" text={RUN_INFO_HELP.run} />
+          </dt>
           <dd>
             {run.id} <span className="note">· 만든 시각 {formatTime(summary.generated_at)}</span>
           </dd>
