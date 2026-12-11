@@ -39,6 +39,15 @@ def _title(test: dict[str, Any]) -> str | None:
     return f"{name} · 원본 {page_no}쪽" if isinstance(page_no, int) else name
 
 
+def _boxes(raw: dict[str, Any] | None) -> list[dict[str, Any]]:
+    """저장본 raw의 레이아웃 상자(읽는 순서 그대로). 상자가 없는 형식이면 빈 목록."""
+    layout_pages = ((raw or {}).get("output") or {}).get("layout_pages") or [{}]
+    return [
+        {"label": item["bbox"]["label"], "bbox": [item["bbox"][key] for key in ("x", "y", "w", "h")], "text": item["value"]}
+        for item in layout_pages[0].get("items") or []
+    ]
+
+
 def run_dir(eval_dir: Path, samples: Path) -> Path:
     return eval_dir / "runs" / run_id(samples)
 
@@ -72,6 +81,8 @@ def build_report(
                     "score": score_maps[model].get(doc),
                     "origin": record["origin"],
                 }
+                if boxes := _boxes(record["raw"]):
+                    results[model]["boxes"] = boxes
         decisions = page_strategies(results, oracle_tolerance)
         routed_choice = decisions["routed"]
         oracle_choice = decisions["oracle"]

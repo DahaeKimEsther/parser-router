@@ -17,7 +17,7 @@ data/output/eval/
 - ParseBench-2 layout 514쪽도 실행 하나(`runs/parsebench-layout-514/`)다. `data/output/eval/` 바로 아래에는 `runs.json`만 둔다(2026-12-09 이전의 `summary.json`, `pages.json`, `pages/`는 이 폴더로 옮겼다).
 - `summary.json`, `pages.json` 안의 경로는 모두 **그 실행 폴더 기준** 상대 경로다. 화면은 `data/output/eval/` 폴더를 그대로 서빙하고, 고른 실행의 `path`를 앞에 붙여 읽으면 된다.
 - 인코딩은 UTF-8, 숫자는 JSON 숫자다. 금액 단위는 미국 달러, 시간 단위는 초다.
-- 값이 아직 없으면(채점 전 등) 키를 빼지 않고 `null`을 넣는다.
+- 값이 아직 없으면(채점 전 등) 키를 빼지 않고 `null`을 넣는다. 예외는 `results.<모델>.boxes`로, 상자가 없으면 키를 뺀다.
 
 ## 용어
 
@@ -68,6 +68,10 @@ data/output/eval/
 | `results.<모델>.cost_usd` | 숫자 | 그 모델로 이 쪽을 한 번 파싱한 비용 |
 | `results.<모델>.score` | 숫자 또는 `null` | 그 모델 결과의 정답률 |
 | `results.<모델>.origin` | 문자열 | 결과 출처. `public`(ParseBench-2 공개 결과) 또는 `api`(직접 호출) |
+| `results.<모델>.boxes` | 배열(없을 수 있음) | 모델이 낸 레이아웃 상자. 읽는 순서 그대로다. 저장본 `raw.json`의 `output.layout_pages[0].items[]`에서 온다. `raw.json`이 없거나 그 안에 상자가 없으면 **키를 뺀다**(`null`을 넣지 않는다). 화면은 키가 없으면 글자만 비교한다 |
+| `results.<모델>.boxes[].label` | 문자열 | 상자 종류(`item.bbox.label`). 예: `Text`, `Section-header`, `Table` |
+| `results.<모델>.boxes[].bbox` | 숫자 4개 | `[x, y, w, h]`. `gt`의 `bbox`와 같은 기준이다 |
+| `results.<모델>.boxes[].text` | 문자열 | 상자 안 글자(`item.value`) |
 | `routed.model` | 문자열 | 라우터가 최종으로 고른 모델 |
 | `routed.reasons` | 문자열 배열 | 판정 이유. 표가 있어 r-1로 보냈으면 `["table"]`, mini로 끝났으면 `["no_table"]` |
 | `routed.cost_usd` | 숫자 | 이 쪽의 라우터 비용. r-1로 갔으면 mini와 r-1을 모두 낸 값(두 번 과금) |

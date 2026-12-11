@@ -168,3 +168,24 @@ def test_report_title_from_ground_truth_metadata(tmp_path):
     test_path.write_text(json.dumps(test), encoding="utf-8")
     _, pages = build_report(data, samples, tmp_path / "cache", tmp_path / "out")
     assert pages[0]["title"] == "only-name.pdf"
+
+
+def test_report_boxes_from_raw_in_reading_order(tmp_path):
+    data, samples, source, _ = _fixture(tmp_path)
+    cache = tmp_path / "cache"
+    items = [
+        {"value": "아래", "bbox": {"label": "Text", "x": 0.1, "y": 0.5, "w": 0.2, "h": 0.05}},
+        {"value": "위", "bbox": {"label": "Title", "x": 0.1, "y": 0.1, "w": 0.3, "h": 0.04}},
+    ]
+    save(cache, "r-1-mini", source, 1, "body", 1, 0.001, "api", {"output": {"layout_pages": [{"items": items}]}})
+    save(cache, "r-1", source, 1, "body2", 2, 0.01, "api")  # raw.json 없음
+    _, pages = build_report(data, samples, cache, tmp_path / "out")
+    assert pages[0]["results"]["r-1-mini"]["boxes"] == [
+        {"label": "Text", "bbox": [0.1, 0.5, 0.2, 0.05], "text": "아래"},
+        {"label": "Title", "bbox": [0.1, 0.1, 0.3, 0.04], "text": "위"},
+    ]
+    assert "boxes" not in pages[0]["results"]["r-1"]
+    # 상자가 없는 raw도 키를 뺀다.
+    save(cache, "r-1", source, 1, "body2", 2, 0.01, "api", {"output": {"markdown": "body2"}}, force=True)
+    _, pages = build_report(data, samples, cache, tmp_path / "out")
+    assert "boxes" not in pages[0]["results"]["r-1"]
