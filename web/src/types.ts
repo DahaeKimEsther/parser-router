@@ -11,6 +11,18 @@ export interface ModelResult {
   score: number | null
   /** public: ParseBench-2 공개 결과, api: 직접 호출 */
   origin: string
+  /** 모델이 낸 상자, 읽는 순서. 파이프라인이 아직 넣지 않아 없을 수 있다(그때는 상자 비교를 하지 않는다). */
+  boxes?: ModelBox[]
+}
+
+/** 모델이 낸 레이아웃 상자. 저장본 raw.json의 output.layout_pages[0].items[]에서 온다. */
+export interface ModelBox {
+  /** item.bbox.label. 예: Text, Section-header, List-item */
+  label: string
+  /** [x, y, w, h], 정답 bbox와 같은 기준(페이지 크기 대비 0~1, 왼쪽 위) */
+  bbox: [number, number, number, number]
+  /** item.value. 상자 안 글자 */
+  text: string
 }
 
 export interface GroundTruthRegion {

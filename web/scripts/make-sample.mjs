@@ -42,6 +42,32 @@ function groundTruth(hasTable) {
   return regions
 }
 
+// 모델 상자(results.<모델>.boxes). 난수를 쓰지 않아 다른 가짜 값은 그대로다.
+// mini는 정답 상자 그대로, r-1은 쪽마다 다르게 어긋나게 해 비교 화면의 칩이 생기게 한다.
+function addBoxes(page, i) {
+  const textOf = (model, cls) => {
+    const lines = page.results[model].md.split('\n')
+    if (cls === 'Title') return lines[0].replace(/^# /, '')
+    if (cls === 'Text') return lines[2]
+    if (cls === 'Table') return lines[4]
+    return ''
+  }
+  const boxesOf = (model) => page.gt.map((g) => ({ label: g.class, bbox: [...g.bbox], text: textOf(model, g.class) }))
+  const mini = boxesOf('r-1-mini')
+  let r1 = boxesOf('r-1')
+  if (i % 5 === 0) {
+    // r-1이 제목과 본문을 목록 하나로 합친 경우
+    const [title, text] = r1
+    const merged = [title.bbox[0], title.bbox[1], Math.max(title.bbox[2], text.bbox[2]), text.bbox[1] + text.bbox[3] - title.bbox[1]]
+    r1 = [{ label: 'List-item', bbox: merged.map((v) => round(v, 4)), text: `${title.text}\n${text.text}` }, ...r1.slice(2)]
+  } else if (i % 5 === 1) {
+    r1[0].label = 'Section-header' // 같은 자리, 종류만 다름
+  } else if (i % 5 === 2) {
+    r1[r1.length - 1].bbox[0] = round(r1[r1.length - 1].bbox[0] + 0.03, 4) // 위치만 조금 다름
+  }
+  page.results['r-1-mini'].boxes = mini
+  page.results['r-1'].boxes = r1
+}
 
 // 실행 하나의 가짜 결과. unscored만큼 마지막 쪽들은 r-1 점수가 없다(채점 안 된 쪽).
 function makeRun({ id, label, datasetId, dataset, source, gtNote, docName, titleName, tagChoices, pageCount, unscored, generatedAt, pagesListSha }) {
@@ -96,6 +122,8 @@ function makeRun({ id, label, datasetId, dataset, source, gtNote, docName, title
       gt: groundTruth(hasTable),
     })
   }
+
+  pages.forEach(addBoxes)
 
   // 전략 합계는 채점된 쪽만으로 계산한다(docs/output-format.md).
   const scoredPages = pages.filter((p) => p.oracle.model != null)

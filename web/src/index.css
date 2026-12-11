@@ -444,6 +444,206 @@ table.summary tr.reference {
   vector-effect: non-scaling-stroke;
 }
 
+/* ---- 쪽 상세: 두 모델 비교 (시안 E) ---- */
+.box-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+}
+
+.line-swatch {
+  display: inline-block;
+  width: 20px;
+  border-top: 2.5px solid;
+  vertical-align: middle;
+}
+
+.line-swatch.gt {
+  border-top: 2px dotted #8a8a8f;
+}
+
+.line-swatch.box-mini {
+  border-color: var(--mini);
+}
+
+.line-swatch.box-r1 {
+  border-top-style: dashed;
+  border-color: var(--r1);
+}
+
+.page-image rect.box-gt {
+  stroke: #8a8a8f;
+  stroke-dasharray: 2 4;
+  fill: none;
+}
+
+.page-image rect.pick {
+  fill: transparent;
+  pointer-events: visible;
+  cursor: pointer;
+}
+
+.page-image rect.box-mini {
+  stroke: var(--mini);
+}
+
+.page-image rect.box-r1 {
+  stroke: var(--r1);
+  stroke-dasharray: 10 5;
+}
+
+.page-image rect.hot {
+  stroke-width: 4px;
+  fill: var(--accent);
+  fill-opacity: 0.1;
+}
+
+.page-image rect.sel {
+  stroke-width: 5px;
+  fill: var(--accent);
+  fill-opacity: 0.12;
+}
+
+.diff-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg-soft);
+}
+
+.diff-summary.same {
+  background: #eef7f1;
+  border-color: #cfe7d8;
+}
+
+.diff-summary .sel-desc {
+  flex-basis: 100%;
+}
+
+.chip {
+  font: inherit;
+  font-size: 12px;
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  cursor: pointer;
+}
+
+.chip:hover {
+  border-color: var(--accent);
+}
+
+.chip.active {
+  border-color: var(--accent);
+  background: rgb(47 91 211 / 9%);
+  color: var(--accent);
+}
+
+.chip-merge,
+.chip-split {
+  border-left: 3px solid #c0392b;
+}
+
+.chip-label {
+  border-left: 3px solid #6c5ce7;
+}
+
+.chip-onlyA {
+  border-left: 3px solid var(--mini);
+}
+
+.chip-onlyB {
+  border-left: 3px solid var(--r1);
+}
+
+.diff-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 12px;
+}
+
+.diff-toolbar .nav {
+  font: inherit;
+  font-size: 12px;
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  cursor: pointer;
+}
+
+.md-lines {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  max-height: 70vh;
+  overflow: auto;
+  padding: 6px 0;
+}
+
+.md-lines .ln {
+  display: flex;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.md-lines .no {
+  flex: none;
+  width: 34px;
+  padding-right: 8px;
+  text-align: right;
+  color: #b0b0b5;
+  user-select: none;
+}
+
+.md-lines .tx {
+  flex: 1;
+  padding-right: 8px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.md-lines .ln.blank {
+  min-height: 0.8em;
+}
+
+.md-lines .ln.chg {
+  background: #fff6d6;
+}
+
+.md-lines .ln.cur {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.md-lines .ln.sel,
+.md-lines .ln.hot {
+  background: rgb(47 91 211 / 12%);
+}
+
+mark.w-mini,
+mark.w-r1 {
+  color: inherit;
+  border-radius: 2px;
+}
+
+mark.w-mini {
+  background: rgb(31 122 77 / 18%);
+}
+
+mark.w-r1 {
+  background: rgb(138 75 15 / 18%);
+}
+
 .legend {
   list-style: none;
   padding: 0;

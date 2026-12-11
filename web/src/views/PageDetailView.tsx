@@ -2,7 +2,7 @@ import { score, seconds, usd } from '../format'
 import { isMissed, reasonLabel } from '../groups'
 import { pageHref, pagesHref } from '../route'
 import { MODELS, type PageRecord } from '../types'
-import { PageImage } from './PageImage'
+import { ModelCompare } from './ModelCompare'
 
 const ORIGIN_LABELS: Record<string, string> = {
   public: 'ParseBench-2 공개 결과',
@@ -77,18 +77,7 @@ export function PageDetailView({ pages, id, base }: { pages: PageRecord[]; id: s
         })}
       </dl>
 
-      <div className="compare">
-        <div className="pane">
-          <h2>원본 페이지</h2>
-          <PageImage key={current.id} base={base} image={current.image} gt={current.gt} />
-        </div>
-        {MODELS.map((m) => (
-          <div className="pane" key={m}>
-            <h2>{m} 결과 (.md 원문)</h2>
-            <pre className="md">{current.results[m]?.md ?? '결과 없음'}</pre>
-          </div>
-        ))}
-      </div>
+      <ModelCompare key={current.id} page={current} base={base} />
     </section>
   )
 }
