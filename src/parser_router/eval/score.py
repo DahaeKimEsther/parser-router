@@ -51,7 +51,7 @@ def score_model(
         gt.mkdir(parents=True)
         for source in paths:
             result = load(cache_dir, model, source)
-            if result is None or result["raw"] is None:
+            if result is None or result["raw"] is None or "output" not in result["raw"]:
                 continue
             (out / f"{source.stem}.result.json").write_text(json.dumps(result["raw"], ensure_ascii=False) + "\n", encoding="utf-8")
             test_json = source.with_suffix(".test.json")
@@ -73,6 +73,11 @@ def score_model(
         if not csv_path.is_file():
             raise RouterError(f"parse-bench 결과 CSV가 없습니다: {csv_path}")
         scored = read_scores(csv_path)
+    if not scored:
+        raise RouterError(
+            f"parse-bench가 {model}의 점수를 하나도 내지 않았습니다. 점수 파일을 쓰지 않습니다. "
+            "채점할 원본 응답이 있는지, LlamaParse라면 parse-bench에 llama-cloud 패키지가 있는지 확인하세요."
+        )
     temporary_path = score_dir / f".{model}.json.tmp"
     try:
         temporary_path.write_text(json.dumps(scored, ensure_ascii=False, indent=2), encoding="utf-8")

@@ -50,12 +50,13 @@ def save(
         "origin": origin,
         "saved_at": datetime.now().astimezone().isoformat(),
     }
-    paths["md"].write_text(markdown, encoding="utf-8")
-    paths["json"].write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
+    # `load`는 md와 json이 있으면 저장된 것으로 본다. 원본 응답(과금)을 먼저 쓰고 json을 마지막에 써야, 중간에 실패해도 다시 조회한다.
     if raw is not None:
         paths["raw.json"].write_text(json.dumps(raw, ensure_ascii=False), encoding="utf-8")
     elif paths["raw.json"].exists():
         paths["raw.json"].unlink()
+    paths["md"].write_text(markdown, encoding="utf-8")
+    paths["json"].write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
     return True
 
 

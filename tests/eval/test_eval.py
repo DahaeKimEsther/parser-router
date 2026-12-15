@@ -302,3 +302,37 @@ def test_unfinished_llamaparse_job_is_resumed_not_recreated(tmp_path):
     assert created == ["job-1"]
     assert "$0.00" in messages[0] and "새 작업을 만들지 않습니다" in messages[0]
     assert not list(cache.glob("**/*.job.json"))
+
+
+def test_failed_raw_write_leaves_page_uncached(tmp_path, monkeypatch):
+    _data, _, source, _ = _fixture(tmp_path)
+    cache = tmp_path / "cache"
+    write_text = Path.write_text
+
+    def fail_on_raw(path, *args, **kwargs):
+        if path.name.endswith(".raw.json"):
+            raise OSError("디스크 가득 참")
+        return write_text(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "write_text", fail_on_raw)
+    with pytest.raises(OSError):
+        save(cache, "llamaparse-agentic-plus", source, 1, "body", 1, 0.0375, "api", {"raw_output": {}})
+    assert load(cache, "llamaparse-agentic-plus", source) is None
+
+
+def test_empty_scores_are_an_error_not_an_empty_file(tmp_path):
+    data, samples, source, _ = _fixture(tmp_path)
+    cache = tmp_path / "cache"
+    save(cache, "r-1", source, 1, "r1", 1, 0.01, "public", {"output": {}})
+    target = cache / "scores/samples/r-1.json"
+    target.parent.mkdir(parents=True)
+    target.write_text('{"one":0.8}', encoding="utf-8")
+
+    def runner(command, check, env):
+        report_dir = Path(command[command.index("--report_dir") + 1])
+        report_dir.mkdir()
+        (report_dir / "_evaluation_results.csv").write_text("example_id,layout_grounding_pass_rate\nlayout/one,\n", encoding="utf-8")
+
+    with pytest.raises(RouterError, match="llama-cloud"):
+        score_model("r-1", data, samples, cache, runner=runner)
+    assert not target.exists()
