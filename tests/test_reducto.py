@@ -31,7 +31,7 @@ def full(*contents):
 
 def test_upload_then_parse_one_page():
     transport = FakeTransport({"file_id": "reducto://abc.pdf"}, full("# 제목", "본문"))
-    markdown = reducto.parse_page(PDF, "r-1-mini", "key", opener=transport)
+    markdown = reducto.parse_page(PDF, "r-1-mini", "key", opener=transport).markdown
 
     assert markdown == "# 제목\n\n본문"
     upload, parse = transport.requests
@@ -46,6 +46,13 @@ def test_upload_then_parse_one_page():
     }
 
 
+def test_figure_blocks_are_returned_with_markdown():
+    blocks = [{"type": "Text", "content": "본문"}, {"type": "Figure", "content": "막대 그래프"}]
+    response = {"result": {"type": "full", "chunks": [{"content": "본문\n막대 그래프", "blocks": blocks}]}}
+    parsed = reducto.parse_page(PDF, "r-1-mini", "key", opener=FakeTransport({"file_id": "a"}, response))
+    assert parsed.figures == ("막대 그래프",)
+
+
 def test_bare_file_id_gets_prefix():
     transport = FakeTransport({"file_id": "abc.pdf"}, full("x"))
     reducto.parse_page(PDF, "r-1", "key", opener=transport)
@@ -57,7 +64,7 @@ def test_url_result_is_fetched_without_auth(payload):
     transport = FakeTransport(
         {"file_id": "reducto://a"}, {"result": {"type": "url", "url": "https://example.com/r.json"}}, payload
     )
-    assert reducto.parse_page(PDF, "r-1", "key", opener=transport) == "큰 결과"
+    assert reducto.parse_page(PDF, "r-1", "key", opener=transport).markdown == "큰 결과"
     assert transport.requests[2].get_header("Authorization") is None
 
 

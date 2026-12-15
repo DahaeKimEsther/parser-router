@@ -4,6 +4,7 @@
 - `from_parse_bench`: parse-bench의 Reducto 파이프라인(`reducto_r1`, `reducto_r1_mini`)으로 직접 파싱한다. 유료.
   공개 결과와 설정·형식이 같고 원본 응답이 남아 layout 채점이 된다.
 - `from_api`: 우리 `reducto.py`로 직접 파싱한다. 유료. 원본 응답이 없어 layout 채점은 안 된다.
+- `collect_charts`: 저장된 r-1-mini 결과에 그림이 있는 쪽을 Jev로 판정하고, 차트면 LlamaParse로 파싱한다. 유료.
 """
 
 import json
@@ -11,13 +12,25 @@ import os
 import subprocess
 import tempfile
 import time
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from parser_router import llamaparse
+from parser_router.decider import CHART_MODEL
 from parser_router.errors import RouterError
-from parser_router.eval.store import load, save
+from parser_router.eval.store import (
+    job_path,
+    load,
+    load_job,
+    load_judgement,
+    save,
+    save_job,
+    save_judgement,
+)
+from parser_router.jev import MAX_TEXT_CHARS, judge_chart
 from parser_router.pages import extract_page
-from parser_router.pricing import page_cost
+from parser_router.pricing import jev_cost, page_cost
 from parser_router.reducto import parse_page
 
 
@@ -137,6 +150,98 @@ def from_api(
         missing = missing[:limit]
     for source in missing:
         started = time.perf_counter()
-        markdown = parser(extract_page(source, 1), model, key)
+        markdown = parser(extract_page(source, 1), model, key).markdown
         save(cache_dir, model, source, 1, markdown, time.perf_counter() - started, page_cost(model), "api")
     return len(missing)
+
+
+def _figures(record: dict[str, Any]) -> list[str]:
+    """parse-bench 형식 저장본에 남은 Reducto 원본 응답에서 그림 블록의 설명을 꺼낸다."""
+    result = ((record.get("raw") or {}).get("raw_output") or {}).get("result") or {}
+    return [
+        block.get("content") or ""
+        for chunk in result.get("chunks") or []
+        for block in chunk.get("blocks") or []
+        if block.get("type") == "Figure"
+    ]
+
+
+def _jev_estimate(markdown: str, figures: list[str]) -> float:
+    """보내는 글자 수로 어림한 Jev 비용(4글자를 1토큰으로 본다)."""
+    half = MAX_TEXT_CHARS // 2
+    return jev_cost((min(len(markdown), half) + min(len("\n".join(figures)), half)) // 4 + 100)
+
+
+def collect_charts(
+    data_dir: Path,
+    samples: Path,
+    cache_dir: Path,
+    jev_key: str,
+    llama_key: str,
+    confirm: Callable[[str], bool],
+    limit: int | None = None,
+    judge=judge_chart,
+    chart_parser=llamaparse.parse_page,
+) -> tuple[int, int]:
+    """저장본에 없는 차트 판정과 LlamaParse 결과를 채운다. (새로 판정한 쪽 수, 새로 파싱한 쪽 수)를 돌려준다.
+
+    유료 호출 전마다 쪽수와 예상 비용을 `confirm`에 넘기고, 거절하면 멈춘다.
+    `limit`은 그림이 있는 쪽 중 앞에서부터 처리할 쪽 수다.
+    LlamaParse 작업 ID는 만들자마자 저장한다. 결과를 못 받은 작업이 있으면 새로 만들지 않고 그 작업을 다시 조회한다.
+    """
+    pages = []
+    for source in read_samples(samples, data_dir):
+        record = load(cache_dir, "r-1-mini", source)
+        if record is not None and (figures := _figures(record)):
+            pages.append((source, record["md"], figures))
+    pages = pages[:limit]
+
+    def needs_parse(source: Path) -> bool:
+        judgement = load_judgement(cache_dir, source)
+        return bool(judgement and judgement["has_chart"]) and load(cache_dir, CHART_MODEL, source) is None
+
+    unjudged = [page for page in pages if load_judgement(cache_dir, page[0]) is None]
+    price = page_cost(CHART_MODEL)
+    if unjudged:
+        estimate = sum(_jev_estimate(markdown, figures) for _, markdown, figures in unjudged)
+        known = sum(needs_parse(source) for source, _, _ in pages)
+        if not confirm(
+            f"그림이 있는 {len(pages)}쪽 중 {len(unjudged)}쪽을 Jev로 판정합니다(예상 ${estimate:.4f}). "
+            f"이어서 차트인 쪽만 LlamaParse로 파싱합니다(최대 {known + len(unjudged)}쪽, ${(known + len(unjudged)) * price:.2f}). "
+            "파싱 전에 한 번 더 묻습니다.\n(Jev 비용은 보내는 글자 수로 어림한 추정치입니다.)"
+        ):
+            return 0, 0
+        for source, markdown, figures in unjudged:
+            result = judge(markdown, figures, jev_key)
+            save_judgement(cache_dir, source, result.has_chart, result.probability, result.cost_usd)
+
+    targets = [source for source, _, _ in pages if needs_parse(source)]
+    if not targets:
+        return len(unjudged), 0
+    pending = sum(load_job(cache_dir, CHART_MODEL, source) is not None for source in targets)
+    message = f"차트로 판정된 {len(targets)}쪽을 LlamaParse로 파싱합니다(예상 ${(len(targets) - pending) * price:.2f})."
+    if pending:
+        message += f" 그중 {pending}쪽은 이미 만든 작업을 다시 조회하며 새 작업을 만들지 않습니다."
+    if not confirm(message):
+        return len(unjudged), 0
+    for source in targets:
+        started = time.perf_counter()
+        job_id = load_job(cache_dir, CHART_MODEL, source)
+        try:
+            markdown = chart_parser(
+                extract_page(source, 1),
+                llama_key,
+                on_job=lambda new_id: save_job(cache_dir, CHART_MODEL, source, new_id),
+                job_id=job_id,
+            )
+        except RouterError as error:
+            path = job_path(cache_dir, CHART_MODEL, source)
+            if not path.is_file():
+                raise
+            raise RouterError(
+                f"{error}\n작업 ID를 저장했습니다: {path}\n다시 실행하면 이 작업을 조회합니다. "
+                "작업이 실패로 끝나 새로 만들려면(다시 과금) 이 파일을 지우세요."
+            ) from error
+        save(cache_dir, CHART_MODEL, source, 1, markdown, time.perf_counter() - started, price, "api")
+        job_path(cache_dir, CHART_MODEL, source).unlink(missing_ok=True)
+    return len(unjudged), len(targets)

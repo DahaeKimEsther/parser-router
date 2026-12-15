@@ -3,13 +3,15 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from pypdf import PdfWriter
 
 from parser_router.errors import RouterError
-from parser_router.eval.collect import from_public
+from parser_router.eval.collect import collect_charts, from_public
 from parser_router.eval.report import build_report, write_report
 from parser_router.eval.score import read_scores, score_model
 from parser_router.eval.store import load, save
 from parser_router.eval.strategies import aggregate, page_strategies
+from parser_router.jev import ChartJudgement
 
 
 def _fixture(tmp_path):
@@ -88,7 +90,7 @@ def test_strategy_costs_tolerance_and_missing_scores():
 
 def test_routed_strategy_sums_both_costs_and_counts_r1():
     results = {
-        "r-1-mini": {"md": "| a |\n|---|\n| 1 |", "cost_usd": 0.001, "score": 0.7},
+        "r-1-mini": {"md": '<table><td colspan="2">1</td></table>', "cost_usd": 0.001, "score": 0.7},
         "r-1": {"cost_usd": 0.01, "score": 0.8},
     }
     aggregate_result = aggregate([{"results": results}])["routed"]
@@ -189,3 +191,114 @@ def test_report_boxes_from_raw_in_reading_order(tmp_path):
     save(cache, "r-1", source, 1, "body2", 2, 0.01, "api", {"output": {"markdown": "body2"}}, force=True)
     _, pages = build_report(data, samples, cache, tmp_path / "out")
     assert "boxes" not in pages[0]["results"]["r-1"]
+
+
+def _chart_cache(tmp_path):
+    """one.pdf, two.pdf 모두 그림이 있는 mini 저장본과 두 모델의 점수."""
+    data, samples, first, second = _fixture(tmp_path)
+    samples.write_text("one\ntwo\n", encoding="utf-8")
+    # 쪽 자르기(extract_page)가 읽을 수 있게 진짜 PDF로 바꾼다.
+    for width, source in ((100, first), (200, second)):
+        writer = PdfWriter()
+        writer.add_blank_page(width=width, height=100)
+        writer.write(source)
+    cache = tmp_path / "cache"
+    raw = {"raw_output": {"result": {"chunks": [{"blocks": [{"type": "Figure", "content": "막대 그래프"}]}]}}}
+    for source in (first, second):
+        save(cache, "r-1-mini", source, 1, "본문", 1, 0.001, "api", raw)
+        save(cache, "r-1", source, 1, "본문", 1, 0.01, "api")
+    score_dir = cache / "scores/samples"
+    score_dir.mkdir(parents=True)
+    for model in ("r-1-mini", "r-1"):
+        (score_dir / f"{model}.json").write_text('{"one":0.8,"two":0.6}', encoding="utf-8")
+    return data, samples, cache
+
+
+def _judge_first_only():
+    answers = iter([ChartJudgement(True, 0.9, 0.00001), ChartJudgement(False, 0.1, 0.00001)])
+    return lambda markdown, figures, key: next(answers)
+
+
+def never_called(*args):
+    raise AssertionError("호출하면 안 된다")
+
+
+def test_collect_charts_asks_before_calls_and_does_not_repeat(tmp_path):
+    data, samples, cache = _chart_cache(tmp_path)
+    messages = []
+
+    def yes(message):
+        messages.append(message)
+        return True
+
+    counts = collect_charts(data, samples, cache, "j", "l", yes, judge=_judge_first_only(), chart_parser=lambda pdf, key, **kwargs: "차트 결과")
+    assert counts == (2, 1)
+    assert "2쪽을 Jev로" in messages[0] and "최대 2쪽, $0.07" in messages[0]
+    assert "글자 수로 어림한 추정치" in messages[0]
+    assert "1쪽을 LlamaParse로" in messages[1] and "$0.04" in messages[1]
+    assert collect_charts(data, samples, cache, "j", "l", never_called, judge=never_called, chart_parser=never_called) == (0, 0)
+
+
+def test_collect_charts_declined_calls_nothing(tmp_path):
+    data, samples, cache = _chart_cache(tmp_path)
+    assert collect_charts(data, samples, cache, "j", "l", lambda m: False, judge=never_called, chart_parser=never_called) == (0, 0)
+
+
+def test_report_includes_llamaparse_result_without_inventing_score(tmp_path):
+    data, samples, cache = _chart_cache(tmp_path)
+    before, _ = build_report(data, samples, cache, tmp_path / "out")
+    collect_charts(data, samples, cache, "j", "l", lambda m: True, judge=_judge_first_only(), chart_parser=lambda pdf, key, **kwargs: "차트 결과")
+    summary, pages = build_report(data, samples, cache, tmp_path / "out")
+    chart, photo = pages
+    result = chart["results"]["llamaparse-agentic-plus"]
+    assert (result["md"], result["cost_usd"], result["score"], result["origin"]) == ("차트 결과", 0.0375, None, "api")
+    assert "boxes" not in result
+    assert chart["routed"]["model"] == "llamaparse-agentic-plus"
+    assert chart["routed"]["reasons"] == ["chart"]
+    assert chart["routed"]["score"] is None
+    assert chart["routed"]["cost_usd"] == pytest.approx(0.03851)
+    assert "llamaparse-agentic-plus" not in photo["results"]
+    assert photo["routed"]["cost_usd"] == pytest.approx(0.00101)
+    routed = summary["strategies"][2]
+    assert routed["score"] is None
+    assert routed["counts"] == {"r-1-mini": 1, "llamaparse-agentic-plus": 1}
+    assert routed["cost_usd"] == pytest.approx(0.03952)
+    assert summary["scored_pages"] == 2
+    # 다른 전략은 LlamaParse를 모으기 전과 같다.
+    assert [s for s in summary["strategies"] if s["name"] != "routed"] == [s for s in before["strategies"] if s["name"] != "routed"]
+
+
+def test_chart_page_without_llamaparse_result_omits_key(tmp_path):
+    data, samples, cache = _chart_cache(tmp_path)
+    answers = iter([True, False])  # 판정은 하고 파싱은 거절
+    collect_charts(data, samples, cache, "j", "l", lambda m: next(answers), judge=_judge_first_only(), chart_parser=never_called)
+    _, pages = build_report(data, samples, cache, tmp_path / "out")
+    assert pages[0]["routed"]["model"] == "llamaparse-agentic-plus"
+    assert "llamaparse-agentic-plus" not in pages[0]["results"]
+
+
+def test_unfinished_llamaparse_job_is_resumed_not_recreated(tmp_path):
+    data, samples, cache = _chart_cache(tmp_path)
+    created, messages = [], []
+
+    def times_out(pdf, key, on_job, job_id):
+        assert job_id is None
+        created.append("job-1")
+        on_job("job-1")
+        raise RouterError("시간 초과")
+
+    with pytest.raises(RouterError, match="작업 ID를 저장했습니다"):
+        collect_charts(data, samples, cache, "j", "l", lambda m: True, judge=_judge_first_only(), chart_parser=times_out)
+
+    def resumes(pdf, key, on_job, job_id):
+        assert job_id == "job-1"
+        return "차트 결과"
+
+    def yes(message):
+        messages.append(message)
+        return True
+
+    assert collect_charts(data, samples, cache, "j", "l", yes, judge=never_called, chart_parser=resumes) == (0, 1)
+    assert created == ["job-1"]
+    assert "$0.00" in messages[0] and "새 작업을 만들지 않습니다" in messages[0]
+    assert not list(cache.glob("**/*.job.json"))

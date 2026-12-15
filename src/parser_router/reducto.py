@@ -8,12 +8,20 @@ import urllib.error
 import urllib.request
 import uuid
 from collections.abc import Callable
+from dataclasses import dataclass
 from typing import Any
 
 from parser_router.errors import RouterError
 
 BASE_URL = "https://platform.reducto.ai"
 TIMEOUT_SECONDS = 300
+
+
+@dataclass(frozen=True)
+class ParsedPage:
+    markdown: str
+    # 그림 블록의 설명 글. 마크다운에는 일반 글로 섞여 있어 따로 둔다.
+    figures: tuple[str, ...] = ()
 
 
 def _send(request: urllib.request.Request, opener: Callable) -> Any:
@@ -50,7 +58,7 @@ def _upload(page_pdf: bytes, api_key: str, opener: Callable) -> str:
     return file_id if file_id.startswith("reducto://") else f"reducto://{file_id}"
 
 
-def _markdown(response: Any, opener: Callable) -> str:
+def _parsed(response: Any, opener: Callable) -> ParsedPage:
     try:
         result = response["result"]
         if result["type"] == "url":
@@ -60,14 +68,20 @@ def _markdown(response: Any, opener: Callable) -> str:
             result = result["result"]
         chunks = result["chunks"] if isinstance(result, dict) else result
         markdown = "\n\n".join(chunk["content"] for chunk in chunks)
+        figures = tuple(
+            block.get("content") or ""
+            for chunk in chunks
+            for block in chunk.get("blocks") or []
+            if block.get("type") == "Figure"
+        )
     except (KeyError, TypeError) as error:
         raise RouterError(f"Reducto 응답 형식을 알 수 없습니다: {error!r}") from error
     if not markdown.strip():
         raise RouterError("Reducto가 빈 결과를 돌려줬습니다.")
-    return markdown
+    return ParsedPage(markdown, figures)
 
 
-def parse_page(page_pdf: bytes, model: str, api_key: str, opener: Callable = urllib.request.urlopen) -> str:
+def parse_page(page_pdf: bytes, model: str, api_key: str, opener: Callable = urllib.request.urlopen) -> ParsedPage:
     """잘라낸 한 페이지 PDF를 업로드해 `model`로 파싱한다."""
     file_id = _upload(page_pdf, api_key, opener)
     payload = {"input": file_id, "settings": {"model": model}}
@@ -76,4 +90,4 @@ def parse_page(page_pdf: bytes, model: str, api_key: str, opener: Callable = url
         data=json.dumps(payload).encode(),
         headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
     )
-    return _markdown(_send(request, opener), opener)
+    return _parsed(_send(request, opener), opener)

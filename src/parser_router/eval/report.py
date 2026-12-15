@@ -10,10 +10,11 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from parser_router.decider import CHART_MODEL
 from parser_router.eval.collect import read_samples
 from parser_router.eval.datasets import PARSEBENCH, Dataset, run_id
 from parser_router.eval.score import score_path
-from parser_router.eval.store import load
+from parser_router.eval.store import load, load_judgement
 from parser_router.eval.strategies import aggregate, page_strategies
 
 
@@ -62,7 +63,8 @@ def build_report(
 ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     """`out_dir`는 실행 폴더다. 파일 안의 경로는 이 폴더 기준 상대 경로로 쓴다."""
     score_maps = {}
-    for model in ("r-1-mini", "r-1"):
+    models = ("r-1-mini", "r-1", CHART_MODEL)
+    for model in models:
         path = score_path(cache_dir, samples, model)
         score_maps[model] = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
     pages = []
@@ -71,7 +73,7 @@ def build_report(
         test_path = source.with_suffix(".test.json")
         test = json.loads(test_path.read_text(encoding="utf-8"))
         results = {}
-        for model in ("r-1-mini", "r-1"):
+        for model in models:
             record = load(cache_dir, model, source)
             if record is not None:
                 results[model] = {
@@ -83,7 +85,9 @@ def build_report(
                 }
                 if boxes := _boxes(record["raw"]):
                     results[model]["boxes"] = boxes
-        decisions = page_strategies(results, oracle_tolerance)
+        judgement = load_judgement(cache_dir, source)
+        judge = {key: judgement[key] for key in ("has_chart", "chart_probability", "cost_usd")} if judgement else None
+        decisions = page_strategies(results, oracle_tolerance, judge)
         routed_choice = decisions["routed"]
         oracle_choice = decisions["oracle"]
         image_path = out_dir / "pages" / f"{doc}-p1.png"
@@ -105,6 +109,8 @@ def build_report(
             "oracle": {"model": oracle_choice["model"], "cost_usd": oracle_choice["cost_usd"], "score": oracle_choice["score"]},
             "gt": _ground_truth(test_path),
         })
+        if judge:
+            pages[-1]["judge"] = judge
     pages.sort(key=lambda page: page["id"])
     metrics = aggregate(pages, oracle_tolerance)
     summary = {

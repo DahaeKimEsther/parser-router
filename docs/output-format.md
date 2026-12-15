@@ -17,7 +17,7 @@ data/output/eval/
 - ParseBench-2 layout 514쪽도 실행 하나(`runs/parsebench-layout-514/`)다. `data/output/eval/` 바로 아래에는 `runs.json`만 둔다(2026-12-09 이전의 `summary.json`, `pages.json`, `pages/`는 이 폴더로 옮겼다).
 - `summary.json`, `pages.json` 안의 경로는 모두 **그 실행 폴더 기준** 상대 경로다. 화면은 `data/output/eval/` 폴더를 그대로 서빙하고, 고른 실행의 `path`를 앞에 붙여 읽으면 된다.
 - 인코딩은 UTF-8, 숫자는 JSON 숫자다. 금액 단위는 미국 달러, 시간 단위는 초다.
-- 값이 아직 없으면(채점 전 등) 키를 빼지 않고 `null`을 넣는다. 예외는 `results.<모델>.boxes`로, 상자가 없으면 키를 뺀다.
+- 값이 아직 없으면(채점 전 등) 키를 빼지 않고 `null`을 넣는다. 예외는 `results.<모델>.boxes`와 `judge`로, 없으면 키를 뺀다. `results.llamaparse-agentic-plus`도 결과가 없으면 키를 뺀다.
 
 ## 용어
 
@@ -25,7 +25,8 @@ data/output/eval/
 |---|---|
 | `r-1-mini`, `r-1` | Reducto 모델 이름. 결과 파일의 키로 그대로 쓴다 |
 | `score` | ParseBench-2 `layout_grounding_pass_rate`(0~1). 리더보드의 Visual Grounding 지표다. 문서 하나가 한 쪽이므로 쪽별 점수다 |
-| `routed` | 실제 라우터. r-1-mini 결과에 `review()`를 적용해 고른 모델 |
+| `llamaparse-agentic-plus` | LlamaParse Agentic Plus. 차트로 판정된 쪽에만 결과가 있다(`parser-router-eval collect-charts`로 모은다) |
+| `routed` | 실제 라우터. r-1-mini 결과에 `review()`를 적용해 고른 모델. 차트 판정(`judge`)이 저장돼 있지 않은 쪽은 표 규칙만 적용한다 |
 | `oracle` | 정답 점수를 미리 안다고 가정하고 고른 모델. 라우터가 아니라 비교용 상한이다 |
 
 ## pages.json
@@ -45,7 +46,7 @@ data/output/eval/
     "r-1-mini": {"md": "# ...", "seconds": 1.95, "cost_usd": 0.001, "score": 0.685, "origin": "public"},
     "r-1": {"md": "# ...", "seconds": 6.2, "cost_usd": 0.01, "score": 0.912, "origin": "public"}
   },
-  "routed": {"model": "r-1", "reasons": ["table"], "cost_usd": 0.011, "score": 0.912},
+  "routed": {"model": "r-1", "reasons": ["complex_table"], "cost_usd": 0.011, "score": 0.912},
   "oracle": {"model": "r-1", "cost_usd": 0.01, "score": 0.912},
   "gt": [
     {"class": "Table", "bbox": [0.08, 0.31, 0.84, 0.22]},
@@ -73,9 +74,10 @@ data/output/eval/
 | `results.<모델>.boxes[].bbox` | 숫자 4개 | `[x, y, w, h]`. `gt`의 `bbox`와 같은 기준이다 |
 | `results.<모델>.boxes[].text` | 문자열 | 상자 안 글자(`item.value`) |
 | `routed.model` | 문자열 | 라우터가 최종으로 고른 모델 |
-| `routed.reasons` | 문자열 배열 | 판정 이유. 표가 있어 r-1로 보냈으면 `["table"]`, mini로 끝났으면 `["no_table"]` |
-| `routed.cost_usd` | 숫자 | 이 쪽의 라우터 비용. r-1로 갔으면 mini와 r-1을 모두 낸 값(두 번 과금) |
-| `routed.score` | 숫자 또는 `null` | 고른 모델의 정답률 |
+| `routed.reasons` | 문자열 배열 | 판정 이유. 병합 칸이 있는 표라 r-1로 보냈으면 `["complex_table"]`, mini로 끝났으면 `["simple_table"]`(표는 있으나 병합 칸 없음) 또는 `["no_table"]`. 2026-12-11 전에 만든 파일에는 `["table"]`(표가 있어 r-1)이 있다. 차트로 판정돼 LlamaParse로 보냈으면 `["chart"]` 또는 `["chart", "complex_table"]` |
+| `routed.cost_usd` | 숫자 | 이 쪽의 라우터 비용. r-1이나 LlamaParse로 갔으면 mini 비용을 더한 값(두 번 과금). `judge`가 있으면 판정 비용도 더한다. LlamaParse 결과를 아직 모으지 않았으면 목록 가격으로 계산한다 |
+| `judge` | 객체(없을 수 있음) | Jev 차트 판정 `{"has_chart": 참/거짓, "chart_probability": 0~1, "cost_usd": 숫자}`. 판정하지 않은 쪽은 키를 뺀다 |
+| `routed.score` | 숫자 또는 `null` | 고른 모델의 정답률. LlamaParse는 채점하지 않으므로 `null` |
 | `oracle.model` | 문자열 또는 `null` | 비교용 상한이 고른 모델. 점수가 없으면 `null` |
 | `oracle.cost_usd`, `oracle.score` | 숫자 또는 `null` | 고른 모델을 한 번만 파싱했다고 본 비용과 그 정답률 |
 | `gt` | 배열 | 정답 영역. `class`는 정답의 `canonical_class`, `bbox`는 `[x, y, w, h]`(페이지 크기 대비 0~1, 왼쪽 위 기준). 줄·단어 단위와 채점 제외(`grade: none`) 영역은 넣지 않는다 |
@@ -132,7 +134,7 @@ data/output/eval/
 | `oracle_tolerance` | oracle 기준. mini 점수가 `r-1 점수 - 이 값` 이상이면 mini를 고른다. 기본 0 |
 | `strategies[].name` | `r-1-only`, `mini-only`, `routed`, `oracle` 네 개, 이 순서 |
 | `strategies[].cost_usd` | 전략 전체 비용 합계 |
-| `strategies[].score` | 페이지 정답률의 평균(단순 평균) |
+| `strategies[].score` | 페이지 정답률의 평균(단순 평균). 고른 모델에 점수가 없는 쪽이 하나라도 있으면 `null`(LlamaParse로 보낸 쪽이 있는 `routed`가 그렇다) |
 | `strategies[].counts` | 최종으로 고른 모델별 쪽수. 비용·점수와 같은 범위, 즉 **채점된 쪽(`scored_pages`)만** 센다. 그래서 모든 전략에서 `counts` 값의 합은 `scored_pages`와 같다. 0쪽인 모델은 키를 뺀다 |
 
 채점 안 된 쪽(`pages - scored_pages`)은 전략 합계에 들어가지 않는다. 화면은 요약표에 "채점된 N쪽 기준"을 함께 보여 주는 것을 권한다. 그런 쪽은 `pages.json`에는 그대로 있고, 해당 `score`와 `oracle` 값이 `null`이다.

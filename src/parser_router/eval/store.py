@@ -57,3 +57,42 @@ def save(
     elif paths["raw.json"].exists():
         paths["raw.json"].unlink()
     return True
+
+
+def _judgement_path(cache_dir: Path, source: Path) -> Path:
+    return result_paths(cache_dir, "jev", source)["json"]
+
+
+def load_judgement(cache_dir: Path, source: Path) -> dict[str, Any] | None:
+    """저장해 둔 Jev 차트 판정. 없으면 None."""
+    path = _judgement_path(cache_dir, source)
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
+
+
+def save_judgement(cache_dir: Path, source: Path, has_chart: bool, probability: float, cost_usd: float) -> None:
+    path = _judgement_path(cache_dir, source)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    record = {
+        "doc": source.stem,
+        "has_chart": has_chart,
+        "chart_probability": probability,
+        "cost_usd": cost_usd,
+        "saved_at": datetime.now().astimezone().isoformat(),
+    }
+    path.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def job_path(cache_dir: Path, model: str, source: Path) -> Path:
+    """만들었지만 아직 결과를 받지 못한 작업의 ID를 두는 파일."""
+    return result_paths(cache_dir, model, source)["json"].with_suffix(".job.json")
+
+
+def load_job(cache_dir: Path, model: str, source: Path) -> str | None:
+    path = job_path(cache_dir, model, source)
+    return json.loads(path.read_text(encoding="utf-8"))["job_id"] if path.is_file() else None
+
+
+def save_job(cache_dir: Path, model: str, source: Path, job_id: str) -> None:
+    path = job_path(cache_dir, model, source)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"doc": source.stem, "job_id": job_id}, ensure_ascii=False), encoding="utf-8")

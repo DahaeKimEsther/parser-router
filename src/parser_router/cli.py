@@ -11,18 +11,31 @@ from parser_router.pipeline import run
 KEY_NAME = "REDUCTO_API_KEY"
 
 
-def load_api_key() -> str:
+def load_api_key(name: str = KEY_NAME) -> str:
     """환경 변수, 없으면 현재 폴더의 `.env`에서 키를 읽는다."""
-    key = os.environ.get(KEY_NAME, "")
+    key = os.environ.get(name, "")
     env_file = Path(".env")
     if not key and env_file.is_file():
         for line in env_file.read_text(encoding="utf-8-sig").splitlines():
-            name, _, value = line.partition("=")
-            if name.strip() == KEY_NAME:
+            found, _, value = line.partition("=")
+            if found.strip() == name:
                 key = value.strip().strip("\"'")
     if not key:
-        raise RouterError(f"{KEY_NAME}가 없습니다. 환경 변수나 .env 파일에 넣으세요.")
+        raise RouterError(f"{name}가 없습니다. 환경 변수나 .env 파일에 넣으세요.")
     return key
+
+
+def load_api_keys(*names: str) -> list[str]:
+    """유료 호출 전에 필요한 키를 한꺼번에 읽는다. 없는 키는 모두 알린다."""
+    keys, missing = [], []
+    for name in names:
+        try:
+            keys.append(load_api_key(name))
+        except RouterError:
+            missing.append(name)
+    if missing:
+        raise RouterError(f"{', '.join(missing)}가 없습니다. 환경 변수나 .env 파일에 넣으세요.")
+    return keys
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -32,7 +45,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", type=Path, default=Path("data/output"))
     args = parser.parse_args(argv)
     try:
-        md_path = run(args.pdf, args.page, args.out, load_api_key())
+        api_key, jev_key, llama_key = load_api_keys(KEY_NAME, "JEV_API_KEY", "LLAMA_CLOUD_API_KEY")
+        md_path = run(args.pdf, args.page, args.out, api_key, jev_key=jev_key, llama_key=llama_key)
     except RouterError as error:
         print(error, file=sys.stderr)
         return 2

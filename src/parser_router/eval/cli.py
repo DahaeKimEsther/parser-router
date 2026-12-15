@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 from parser_router.errors import RouterError
-from parser_router.eval.collect import from_api, from_parse_bench, from_public
+from parser_router.eval.collect import collect_charts, from_api, from_parse_bench, from_public
 from parser_router.eval.datasets import DOCLAYNET, PARSEBENCH, get_dataset
 from parser_router.eval.render import render_pages
 from parser_router.eval.report import run_dir, write_report
@@ -38,6 +38,19 @@ def _parsebench_overlap() -> set[str]:
     return {doc for doc in read_list(samples) if doc.startswith("doclaynet__")} if samples and samples.is_file() else set()
 
 
+def _confirm(assume_yes: bool):
+    def ask(message: str) -> bool:
+        print(message)
+        if assume_yes:
+            return True
+        try:
+            return input("유료 호출을 진행할까요? [y/N] ").strip().lower() == "y"
+        except EOFError:
+            return False
+
+    return ask
+
+
 def _run(args) -> int:
     dataset = get_dataset(args.dataset)
     data_dir = args.data_dir or dataset.data_dir
@@ -60,7 +73,15 @@ def _run(args) -> int:
         print(next_sample(dataset.id, data_dir, args.samples_dir, args.size, exclude))
         return 0
     samples = _samples(args, dataset)
-    if args.command == "collect":
+    if args.command == "collect-charts":
+        if not dataset.external_api_ok:
+            raise RouterError(f"{dataset.id}는 외부 API로 보내도 된다는 확인이 없습니다.")
+        from parser_router.cli import load_api_keys
+
+        jev_key, llama_key = load_api_keys("JEV_API_KEY", "LLAMA_CLOUD_API_KEY")
+        judged, parsed = collect_charts(data_dir, samples, args.cache_dir, jev_key, llama_key, _confirm(args.yes), args.limit)
+        print(f"새로 판정 {judged}쪽, 새로 LlamaParse 파싱 {parsed}쪽")
+    elif args.command == "collect":
         if args.from_public:
             count = from_public(args.from_public, args.model, data_dir, samples, args.cache_dir, args.force)
         else:
@@ -103,6 +124,10 @@ def main(argv: list[str] | None = None) -> int:
     collect.add_argument("--force", action="store_true")
     collect.add_argument("--direct", action="store_true", help="parse-bench 대신 reducto.py로 호출(layout 채점 안 됨)")
     collect.add_argument("--parse-bench", default="parse-bench")
+    charts = commands.add_parser("collect-charts", help="그림이 있는 쪽의 차트 판정과 LlamaParse 결과를 모은다. 유료")
+    _common(charts)
+    charts.add_argument("--limit", type=int, help="그림이 있는 쪽 중 앞에서부터 처리할 쪽 수")
+    charts.add_argument("--yes", action="store_true", help="비용 확인 질문 없이 진행")
     score = commands.add_parser("score")
     _common(score)
     score.add_argument("--model")
