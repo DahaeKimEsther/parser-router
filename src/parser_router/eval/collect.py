@@ -13,6 +13,7 @@ import subprocess
 import tempfile
 import time
 from collections.abc import Callable
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -67,7 +68,8 @@ def save_result(cache_dir: Path, model: str, source: Path, raw: dict[str, Any], 
         raise RouterError(f"결과에 마크다운이 없습니다: {source.stem}")
     milliseconds = raw.get("latency_in_ms")
     cost = raw.get("raw_output", {}).get("cost_usd", page_cost(model))
-    if not isinstance(cost, (int, float)):
+    # LlamaParse 공개 결과의 비용은 그 실행의 크레딧 수라, 우리 가격표(`pricing.py`)로 통일한다.
+    if model == CHART_MODEL or not isinstance(cost, (int, float)):
         cost = page_cost(model)
     return save(cache_dir, model, source, 1, markdown, float(milliseconds or 0) / 1000, float(cost), origin, raw, force)
 
@@ -172,6 +174,79 @@ def _jev_estimate(markdown: str, figures: list[str]) -> float:
     return jev_cost((min(len(markdown), half) + min(len("\n".join(figures)), half)) // 4 + 100)
 
 
+# 원래 라벨 -> 화면에 보일 종류. parse-bench `layout_label_mapping.py`를 옮겼다. 채점기는 원래 라벨을 스스로 바꾼다.
+LLAMA_LABELS = {
+    "doc_title": "Title", "title": "Title", "paragraph_title": "Section-header", "section-header": "Section-header",
+    "heading": "Section-header", "text": "Text", "number": "Text", "abstract": "Text", "content": "Text",
+    "reference": "Text", "aside_text": "Text", "reference_content": "Text", "formula_number": "Text",
+    "header": "Page-header", "page-header": "Page-header", "footer": "Page-footer", "page-footer": "Page-footer",
+    "footnote": "Footnote", "image": "Picture", "picture": "Picture", "chart": "Picture", "seal": "Picture",
+    "figure_title": "Caption", "caption": "Caption", "table": "Table", "formula": "Formula", "algorithm": "Code",
+    "code": "Code", "list-item": "List-item", "document-index": "Document Index", "form": "Form",
+    "key-value-region": "Key-Value Region", "checkbox-selected": "Checkbox-Selected",
+    "checkbox-unselected": "Checkbox-Unselected",
+}
+
+
+def _layout_items(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """API `items`를 parse-bench의 레이아웃 항목으로 바꾼다. 묶음(목록, 머리글)은 안의 항목을 꺼낸다."""
+    result = []
+    for item in items:
+        if item.get("items"):
+            result += _layout_items(item["items"])
+            continue
+        for box in item.get("bbox") or []:
+            # 공식 응답 예시의 bbox에는 x, y, w, h만 있다. 라벨이 없으면 항목의 type을 쓴다.
+            kind = item.get("type")
+            label = box.get("label") or {"link": "text", "list": "text"}.get(kind, kind)
+            if not label:
+                continue
+            # 채점기가 bbox의 label을 읽으므로 채워 넣는다.
+            box = {**box, "label": label}
+            result.append({
+                "type": LLAMA_LABELS.get(label, label),
+                "value": item.get("value") or "",
+                "md": item.get("md") or "",
+                "bbox": box,
+                "layout_segments": [box],
+            })
+    return result
+
+
+def layout_result(response: dict[str, Any], source: Path, started: datetime, seconds: float) -> dict[str, Any]:
+    """LlamaParse 응답을 parse-bench `result.json` 형식으로 바꾼다.
+
+    상자를 하나도 못 만들면 `output` 없이 원본 응답만 남긴다(돈 낸 응답은 버리지 않는다).
+    """
+    pages = []
+    for page in (response.get("items") or {}).get("pages") or []:
+        items = _layout_items(page.get("items") or [])
+        if items:
+            markdown = "\n\n".join(item["md"] for item in items if item["md"])
+            pages.append({"page_number": page["page_number"], "width": page["page_width"], "height": page["page_height"], "md": markdown, "items": items})
+    if not pages:
+        return {"raw_output": response}
+    example_id, pipeline = f"layout/{source.stem}", "llamaparse_agentic_plus"
+    markdown = "\n\n".join(page["markdown"] for page in response["markdown"]["pages"])
+    return {
+        "request": {"example_id": example_id, "source_file_path": str(source), "product_type": "parse"},
+        "pipeline_name": pipeline,
+        "product_type": "parse",
+        "raw_output": response,
+        "output": {
+            "task_type": "parse",
+            "example_id": example_id,
+            "pipeline_name": pipeline,
+            "markdown": markdown,
+            "pages": [{"page_index": 0, "markdown": markdown}],
+            "layout_pages": pages,
+        },
+        "started_at": started.isoformat(),
+        "completed_at": datetime.now().isoformat(),
+        "latency_in_ms": int(seconds * 1000),
+    }
+
+
 def collect_charts(
     data_dir: Path,
     samples: Path,
@@ -225,14 +300,16 @@ def collect_charts(
     if not confirm(message):
         return len(unjudged), 0
     for source in targets:
-        started = time.perf_counter()
+        started_at, started = datetime.now(), time.perf_counter()
         job_id = load_job(cache_dir, CHART_MODEL, source)
+        responses: list[dict[str, Any]] = []
         try:
             markdown = chart_parser(
                 extract_page(source, 1),
                 llama_key,
                 on_job=lambda new_id: save_job(cache_dir, CHART_MODEL, source, new_id),
                 job_id=job_id,
+                on_result=responses.append,
             )
         except RouterError as error:
             path = job_path(cache_dir, CHART_MODEL, source)
@@ -242,6 +319,8 @@ def collect_charts(
                 f"{error}\n작업 ID를 저장했습니다: {path}\n다시 실행하면 이 작업을 조회합니다. "
                 "작업이 실패로 끝나 새로 만들려면(다시 과금) 이 파일을 지우세요."
             ) from error
-        save(cache_dir, CHART_MODEL, source, 1, markdown, time.perf_counter() - started, price, "api")
+        seconds = time.perf_counter() - started
+        raw = layout_result(responses[0], source, started_at, seconds) if responses else None
+        save(cache_dir, CHART_MODEL, source, 1, markdown, seconds, price, "api", raw)
         job_path(cache_dir, CHART_MODEL, source).unlink(missing_ok=True)
     return len(unjudged), len(targets)

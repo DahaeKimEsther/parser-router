@@ -40,9 +40,21 @@ def _title(test: dict[str, Any]) -> str | None:
     return f"{name} · 원본 {page_no}쪽" if isinstance(page_no, int) else name
 
 
-def _boxes(raw: dict[str, Any] | None) -> list[dict[str, Any]]:
+def _boxes(raw: dict[str, Any] | None, model: str) -> list[dict[str, Any]]:
     """저장본 raw의 레이아웃 상자(읽는 순서 그대로). 상자가 없는 형식이면 빈 목록."""
     layout_pages = ((raw or {}).get("output") or {}).get("layout_pages") or [{}]
+    if model == CHART_MODEL:
+        # LlamaParse 좌표는 page point라 쪽 크기로 나눈다. 종류는 `type`에 있다(`bbox.label`은 원래 라벨).
+        page = layout_pages[0]
+        return [
+            {
+                "label": item["type"],
+                "bbox": [box["x"] / page["width"], box["y"] / page["height"], box["w"] / page["width"], box["h"] / page["height"]],
+                "text": item.get("value") or item.get("md") or "",
+            }
+            for item in page.get("items") or []
+            for box in item.get("layout_segments") or [item["bbox"]]
+        ]
     return [
         {"label": item["bbox"]["label"], "bbox": [item["bbox"][key] for key in ("x", "y", "w", "h")], "text": item["value"]}
         for item in layout_pages[0].get("items") or []
@@ -83,7 +95,7 @@ def build_report(
                     "score": score_maps[model].get(doc),
                     "origin": record["origin"],
                 }
-                if boxes := _boxes(record["raw"]):
+                if boxes := _boxes(record["raw"], model):
                     results[model]["boxes"] = boxes
         judgement = load_judgement(cache_dir, source)
         judge = {key: judgement[key] for key in ("has_chart", "chart_probability", "cost_usd")} if judgement else None

@@ -23,4 +23,5 @@ uv run pytest                                  # 실제 API를 호출하지 않�
 - Jev에는 글만, LlamaParse에는 잘라낸 페이지 PDF를 보낸다.
 - 요청한 페이지만 잘라 업로드한다. 다만 페이지끼리 리소스를 공유하는 PDF는 다른 페이지의 데이터가 남을 수 있으므로 올려도 되는 문서만 쓴다.
 - 다시 파싱하는 페이지는 두 번 과금된다(`r-1-mini`와 `r-1` 또는 LlamaParse).
+- 평가에서 LlamaParse로 보낸 쪽은 `uv run parser-router-eval score --model llamaparse-agentic-plus`로 따로 채점한다. parse-bench가 `llama-cloud` 패키지와 함께 설치돼 있어야 하며, 없으면 점수가 하나도 나오지 않아 오류로 끝난다. `score`는 채점 전에 그 모델의 옛 점수 파일을 지우므로, 패키지를 설치하고 다시 채점한다(무료).
 - 실제 API 연동은 `r-1-mini` 1쪽만 확인했다(2026-12-03, 업로드 방식 변경 전). Jev와 LlamaParse는 가짜 응답으로만 시험했다.

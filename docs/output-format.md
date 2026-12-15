@@ -69,15 +69,15 @@ data/output/eval/
 | `results.<모델>.cost_usd` | 숫자 | 그 모델로 이 쪽을 한 번 파싱한 비용 |
 | `results.<모델>.score` | 숫자 또는 `null` | 그 모델 결과의 정답률 |
 | `results.<모델>.origin` | 문자열 | 결과 출처. `public`(ParseBench-2 공개 결과) 또는 `api`(직접 호출) |
-| `results.<모델>.boxes` | 배열(없을 수 있음) | 모델이 낸 레이아웃 상자. 읽는 순서 그대로다. 저장본 `raw.json`의 `output.layout_pages[0].items[]`에서 온다. `raw.json`이 없거나 그 안에 상자가 없으면 **키를 뺀다**(`null`을 넣지 않는다). 화면은 키가 없으면 글자만 비교한다 |
-| `results.<모델>.boxes[].label` | 문자열 | 상자 종류(`item.bbox.label`). 예: `Text`, `Section-header`, `Table` |
+| `results.<모델>.boxes` | 배열(없을 수 있음) | 모델이 낸 레이아웃 상자. 읽는 순서 그대로다. 저장본 `raw.json`의 `output.layout_pages[0].items[]`에서 온다. LlamaParse는 page point 좌표를 쪽 크기로 나누고, 영역(`layout_segments`)마다 상자 하나를 낸다. `raw.json`이 없거나 그 안에 상자가 없으면 **키를 뺀다**(`null`을 넣지 않는다). 화면은 키가 없으면 글자만 비교한다 |
+| `results.<모델>.boxes[].label` | 문자열 | 상자 종류(`item.bbox.label`, LlamaParse는 `item.type`). 예: `Text`, `Section-header`, `Table` |
 | `results.<모델>.boxes[].bbox` | 숫자 4개 | `[x, y, w, h]`. `gt`의 `bbox`와 같은 기준이다 |
-| `results.<모델>.boxes[].text` | 문자열 | 상자 안 글자(`item.value`) |
+| `results.<모델>.boxes[].text` | 문자열 | 상자 안 글자(`item.value`, LlamaParse의 표·그림처럼 비어 있으면 `item.md`) |
 | `routed.model` | 문자열 | 라우터가 최종으로 고른 모델 |
 | `routed.reasons` | 문자열 배열 | 판정 이유. 병합 칸이 있는 표라 r-1로 보냈으면 `["complex_table"]`, mini로 끝났으면 `["simple_table"]`(표는 있으나 병합 칸 없음) 또는 `["no_table"]`. 2026-12-11 전에 만든 파일에는 `["table"]`(표가 있어 r-1)이 있다. 차트로 판정돼 LlamaParse로 보냈으면 `["chart"]` 또는 `["chart", "complex_table"]` |
 | `routed.cost_usd` | 숫자 | 이 쪽의 라우터 비용. r-1이나 LlamaParse로 갔으면 mini 비용을 더한 값(두 번 과금). `judge`가 있으면 판정 비용도 더한다. LlamaParse 결과를 아직 모으지 않았으면 목록 가격으로 계산한다 |
 | `judge` | 객체(없을 수 있음) | Jev 차트 판정 `{"has_chart": 참/거짓, "chart_probability": 0~1, "cost_usd": 숫자}`. 판정하지 않은 쪽은 키를 뺀다 |
-| `routed.score` | 숫자 또는 `null` | 고른 모델의 정답률. LlamaParse는 채점하지 않으므로 `null` |
+| `routed.score` | 숫자 또는 `null` | 고른 모델의 정답률. 그 모델 결과를 모으지 않았거나 채점 전이면 `null` |
 | `oracle.model` | 문자열 또는 `null` | 비교용 상한이 고른 모델. 점수가 없으면 `null` |
 | `oracle.cost_usd`, `oracle.score` | 숫자 또는 `null` | 고른 모델을 한 번만 파싱했다고 본 비용과 그 정답률 |
 | `gt` | 배열 | 정답 영역. `class`는 정답의 `canonical_class`, `bbox`는 `[x, y, w, h]`(페이지 크기 대비 0~1, 왼쪽 위 기준). 줄·단어 단위와 채점 제외(`grade: none`) 영역은 넣지 않는다 |
@@ -134,7 +134,7 @@ data/output/eval/
 | `oracle_tolerance` | oracle 기준. mini 점수가 `r-1 점수 - 이 값` 이상이면 mini를 고른다. 기본 0 |
 | `strategies[].name` | `r-1-only`, `mini-only`, `routed`, `oracle` 네 개, 이 순서 |
 | `strategies[].cost_usd` | 전략 전체 비용 합계 |
-| `strategies[].score` | 페이지 정답률의 평균(단순 평균). 고른 모델에 점수가 없는 쪽이 하나라도 있으면 `null`(LlamaParse로 보낸 쪽이 있는 `routed`가 그렇다) |
+| `strategies[].score` | 페이지 정답률의 평균(단순 평균). 고른 모델에 점수가 없는 쪽이 하나라도 있으면 `null`(LlamaParse로 보낸 쪽을 아직 채점하지 않은 `routed`가 그렇다) |
 | `strategies[].counts` | 최종으로 고른 모델별 쪽수. 비용·점수와 같은 범위, 즉 **채점된 쪽(`scored_pages`)만** 센다. 그래서 모든 전략에서 `counts` 값의 합은 `scored_pages`와 같다. 0쪽인 모델은 키를 뺀다 |
 
 채점 안 된 쪽(`pages - scored_pages`)은 전략 합계에 들어가지 않는다. 화면은 요약표에 "채점된 N쪽 기준"을 함께 보여 주는 것을 권한다. 그런 쪽은 `pages.json`에는 그대로 있고, 해당 `score`와 `oracle` 값이 `null`이다.

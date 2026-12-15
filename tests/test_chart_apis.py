@@ -62,7 +62,7 @@ def test_llamaparse_uploads_then_polls_until_completed():
     assert llamaparse.parse_page(b"%PDF-x", "key", opener=opener, sleep=waits.append) == "# 차트"
     assert requests[0].full_url.endswith("/api/v2/parse/upload")
     assert b'"tier": "agentic_plus"' in requests[0].data and b"%PDF-x" in requests[0].data
-    assert requests[1].full_url.endswith("/api/v2/parse/job-1?expand=markdown")
+    assert requests[1].full_url.endswith("/api/v2/parse/job-1?expand=markdown,items")
     assert waits == [llamaparse.POLL_SECONDS]
 
 
@@ -96,4 +96,12 @@ def test_llamaparse_with_job_id_only_polls():
     opener = opener_of(requests, {"job": {"status": "COMPLETED"}, "markdown": {"pages": [{"markdown": "# 차트"}]}})
     assert llamaparse.parse_page(b"", "key", opener=opener, job_id="job-1") == "# 차트"
     (request,) = requests
-    assert request.full_url.endswith("/api/v2/parse/job-1?expand=markdown")
+    assert request.full_url.endswith("/api/v2/parse/job-1?expand=markdown,items")
+
+
+def test_llamaparse_requests_items_and_hands_over_response():
+    requests, responses = [], []
+    reply = {"job": {"status": "COMPLETED"}, "markdown": {"pages": [{"markdown": "# 차트"}]}, "items": {"pages": []}}
+    llamaparse.parse_page(b"", "key", opener=opener_of(requests, reply), job_id="job-1", on_result=responses.append)
+    assert requests[0].full_url.endswith("?expand=markdown,items")
+    assert responses == [reply]

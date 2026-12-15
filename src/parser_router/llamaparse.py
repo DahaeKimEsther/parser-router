@@ -60,18 +60,20 @@ def parse_page(
     sleep: Callable = time.sleep,
     on_job: Callable[[str], None] = lambda job_id: None,
     job_id: str | None = None,
+    on_result: Callable[[dict], None] = lambda response: None,
 ) -> str:
     """업로드해 작업을 만들고, 끝날 때까지 기다려 마크다운을 돌려준다.
 
     작업이 만들어지면 바로 `on_job(작업 ID)`를 부른다. 그 뒤에 실패해도 과금된 작업을 다시 조회할 수 있게 하기 위해서다.
     `job_id`를 주면 업로드하지 않고 그 작업의 결과만 조회한다.
+    완료 응답 원본(요소별 상자 `items` 포함)은 `on_result`로 넘긴다.
     """
     if not api_key:
         raise RouterError("LLAMA_CLOUD_API_KEY가 없습니다. 환경 변수나 .env 파일에 넣으세요.")
     if job_id is None:
         job_id = _upload(page_pdf, api_key, opener)
         on_job(job_id)
-    request = urllib.request.Request(f"{BASE_URL}/{job_id}?expand=markdown", headers={"Authorization": f"Bearer {api_key}"})
+    request = urllib.request.Request(f"{BASE_URL}/{job_id}?expand=markdown,items", headers={"Authorization": f"Bearer {api_key}"})
     deadline = time.monotonic() + TIMEOUT_SECONDS
     while True:
         try:
@@ -92,4 +94,5 @@ def parse_page(
         sleep(POLL_SECONDS)
     if not markdown.strip():
         raise RouterError(f"LlamaParse가 빈 결과를 돌려줬습니다(작업 {job_id}).")
+    on_result(response)
     return markdown

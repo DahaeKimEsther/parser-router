@@ -281,7 +281,7 @@ def test_unfinished_llamaparse_job_is_resumed_not_recreated(tmp_path):
     data, samples, cache = _chart_cache(tmp_path)
     created, messages = [], []
 
-    def times_out(pdf, key, on_job, job_id):
+    def times_out(pdf, key, on_job, job_id, on_result):
         assert job_id is None
         created.append("job-1")
         on_job("job-1")
@@ -290,7 +290,7 @@ def test_unfinished_llamaparse_job_is_resumed_not_recreated(tmp_path):
     with pytest.raises(RouterError, match="작업 ID를 저장했습니다"):
         collect_charts(data, samples, cache, "j", "l", lambda m: True, judge=_judge_first_only(), chart_parser=times_out)
 
-    def resumes(pdf, key, on_job, job_id):
+    def resumes(pdf, key, on_job, job_id, on_result):
         assert job_id == "job-1"
         return "차트 결과"
 
@@ -302,6 +302,85 @@ def test_unfinished_llamaparse_job_is_resumed_not_recreated(tmp_path):
     assert created == ["job-1"]
     assert "$0.00" in messages[0] and "새 작업을 만들지 않습니다" in messages[0]
     assert not list(cache.glob("**/*.job.json"))
+
+
+def test_collected_llamaparse_boxes_are_saved_and_reported(tmp_path):
+    data, samples, cache = _chart_cache(tmp_path)
+
+    def box(label):
+        return {"x": 61.2, "y": 79.2, "w": 306.0, "h": 396.0, "label": label, "confidence": 1.0, "start_index": 0, "end_index": 2}
+
+    response = {
+        "job": {"status": "COMPLETED"},
+        "markdown": {"pages": [{"markdown": "차트 결과"}]},
+        "items": {"pages": [{"page_number": 1, "page_width": 612.0, "page_height": 792.0, "items": [
+            {"type": "list", "md": "- 묶음", "bbox": [box("list")], "items": [{"type": "text", "md": "본문", "value": "본문", "bbox": [box("text")]}]},
+            {"type": "table", "md": "|표|", "bbox": [box("chart")]},
+        ]}]},
+    }
+
+    def parser(pdf, key, on_job, job_id, on_result):
+        on_result(response)
+        return "차트 결과"
+
+    collect_charts(data, samples, cache, "j", "l", lambda m: True, judge=_judge_first_only(), chart_parser=parser)
+    _, pages = build_report(data, samples, cache, tmp_path / "out")
+    result = pages[0]["results"]["llamaparse-agentic-plus"]
+    assert [(item["label"], item["text"]) for item in result["boxes"]] == [("Text", "본문"), ("Picture", "|표|")]
+    assert result["boxes"][0]["bbox"] == pytest.approx([0.1, 0.1, 0.5, 0.5])
+
+
+def test_llamaparse_response_without_boxes_is_kept_but_not_scored(tmp_path):
+    data, samples, cache = _chart_cache(tmp_path)
+    response = {"job": {"status": "COMPLETED"}, "markdown": {"pages": [{"markdown": "차트 결과"}]}}
+
+    def parser(pdf, key, on_job, job_id, on_result):
+        on_result(response)
+        return "차트 결과"
+
+    collect_charts(data, samples, cache, "j", "l", lambda m: True, judge=_judge_first_only(), chart_parser=parser)
+    _, pages = build_report(data, samples, cache, tmp_path / "out")
+    assert "boxes" not in pages[0]["results"]["llamaparse-agentic-plus"]
+    saved = load(cache, "llamaparse-agentic-plus", data / f"{pages[0]['doc']}.pdf")
+    assert saved["raw"] == {"raw_output": response}
+
+    def runner(command, check, env):
+        assert not list(Path(command[3]).glob("**/*.result.json"))
+        report_dir = Path(command[command.index("--report_dir") + 1])
+        report_dir.mkdir()
+        (report_dir / "_evaluation_results.csv").write_text("example_id,layout_grounding_pass_rate\n", encoding="utf-8")
+
+    with pytest.raises(RouterError, match="하나도"):
+        score_model("llamaparse-agentic-plus", data, samples, cache, runner=runner)
+
+
+def test_llamaparse_box_without_label_uses_item_type(tmp_path):
+    data, samples, cache = _chart_cache(tmp_path)
+
+    def box():
+        return {"x": 61.2, "y": 79.2, "w": 306.0, "h": 396.0}
+
+    response = {
+        "job": {"status": "COMPLETED"},
+        "markdown": {"pages": [{"markdown": "차트 결과"}]},
+        "items": {"pages": [{"page_number": 1, "page_width": 612.0, "page_height": 792.0, "items": [
+            {"type": "heading", "md": "# 제목", "value": "제목", "bbox": [box()]},
+            {"type": "table", "md": "|표|", "bbox": [box()]},
+            {"type": "link", "md": "[a](b)", "bbox": [box()]},
+        ]}]},
+    }
+
+    def parser(pdf, key, on_job, job_id, on_result):
+        on_result(response)
+        return "차트 결과"
+
+    collect_charts(data, samples, cache, "j", "l", lambda m: True, judge=_judge_first_only(), chart_parser=parser)
+    _, pages = build_report(data, samples, cache, tmp_path / "out")
+    boxes = pages[0]["results"]["llamaparse-agentic-plus"]["boxes"]
+    assert [item["label"] for item in boxes] == ["Section-header", "Table", "Text"]
+    saved = load(cache, "llamaparse-agentic-plus", data / f"{pages[0]['doc']}.pdf")
+    segments = [item["layout_segments"][0]["label"] for item in saved["raw"]["output"]["layout_pages"][0]["items"]]
+    assert segments == ["heading", "table", "text"]
 
 
 def test_failed_raw_write_leaves_page_uncached(tmp_path, monkeypatch):
