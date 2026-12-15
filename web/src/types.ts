@@ -3,6 +3,9 @@
 /** 표시 순서를 정한 모델 이름. 결과 파일에는 다른 이름이 올 수도 있어 키는 string으로 둔다. */
 export const MODELS = ['r-1-mini', 'r-1'] as const
 
+/** 차트가 있는 쪽을 라우터가 보내는 파서. 평가 결과에는 대개 없다. */
+export const LLAMA = 'llamaparse-agentic-plus'
+
 export interface ModelResult {
   md: string
   seconds: number

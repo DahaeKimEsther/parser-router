@@ -1,5 +1,5 @@
 import { score, seconds, usd } from '../format'
-import { isMissed, reasonLabel } from '../groups'
+import { compareModel, isMissed, reasonLabel } from '../groups'
 import { pageHref, pagesHref } from '../route'
 import { MODELS, type PageRecord } from '../types'
 import { ModelCompare } from './ModelCompare'
@@ -26,6 +26,8 @@ export function PageDetailView({ pages, id, base }: { pages: PageRecord[]; id: s
   const prev = pages[index - 1]
   const next = pages[index + 1]
   const { routed, oracle } = current
+  // 기본 두 모델에 더해, 라우터가 다른 파서(LlamaParse)를 골랐으면 그 결과도 보인다.
+  const models = [...new Set<string>([...MODELS, compareModel(current)])]
 
   return (
     <section>
@@ -62,7 +64,7 @@ export function PageDetailView({ pages, id, base }: { pages: PageRecord[]; id: s
             {isMissed(current) && <span className="flag">라우터와 다름</span>}
           </dd>
         </div>
-        {MODELS.map((m) => {
+        {models.map((m) => {
           const r = current.results[m]
           return (
             <div key={m}>

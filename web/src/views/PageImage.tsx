@@ -25,8 +25,8 @@ const CLASS_COLORS: Record<string, string> = {
 
 const colorOf = (cls: string) => CLASS_COLORS[cls] ?? '#888'
 
-// 모델 상자의 CSS class. 색과 선 모양은 index.css에 있다(mini 실선, r-1 긴 점선).
-const MODEL_CLASS: Record<string, string> = { 'r-1-mini': 'box-mini', 'r-1': 'box-r1' }
+// 모델 상자의 CSS class. 색과 선 모양은 index.css에 있다(mini 실선, r-1 긴 점선, LlamaParse 짧은 점선).
+const MODEL_CLASS: Record<string, string> = { 'r-1-mini': 'box-mini', 'r-1': 'box-r1', 'llamaparse-agentic-plus': 'box-llama' }
 // 상자 좌표(0~1)에 곱하는 값. 0~1 그대로 쓰면 점선 간격이 페이지만큼 커져 실선처럼 보인다.
 const S = 1000
 

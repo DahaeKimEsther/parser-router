@@ -7,6 +7,7 @@
   --accent: #2f5bd3;
   --mini: #1f7a4d;
   --r1: #8a4b0f;
+  --llama: #6a3fb5;
   --warn: #b3261e;
   font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Segoe UI', sans-serif;
   font-size: 14px;
@@ -323,6 +324,10 @@ table.pages tr.missed {
   color: var(--r1);
 }
 
+.model-llamaparse-agentic-plus {
+  color: var(--llama);
+}
+
 .flag {
   margin-left: 8px;
   font-size: 11px;
@@ -471,6 +476,11 @@ table.summary tr.reference {
   border-color: var(--r1);
 }
 
+.line-swatch.box-llama {
+  border-top-style: dotted;
+  border-color: var(--llama);
+}
+
 .page-image rect.box-gt {
   stroke: #8a8a8f;
   stroke-dasharray: 2 4;
@@ -490,6 +500,11 @@ table.summary tr.reference {
 .page-image rect.box-r1 {
   stroke: var(--r1);
   stroke-dasharray: 10 5;
+}
+
+.page-image rect.box-llama {
+  stroke: var(--llama);
+  stroke-dasharray: 3 3;
 }
 
 .page-image rect.hot {
@@ -642,6 +657,12 @@ mark.w-mini {
 
 mark.w-r1 {
   background: rgb(138 75 15 / 18%);
+}
+
+mark.w-llama {
+  color: inherit;
+  border-radius: 2px;
+  background: rgb(106 63 181 / 18%);
 }
 
 .legend {

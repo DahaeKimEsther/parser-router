@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { filterPages, isMissed, reasonLabel, scoreGap } from './groups'
+import { compareModel, filterPages, isMissed, reasonLabel, scoreGap } from './groups'
 import type { PageRecord } from './types'
 
 function page(routed: string, oracle: string | null, mini = 0.8, r1 = 0.9): PageRecord {
@@ -25,10 +25,19 @@ describe('filterPages', () => {
     expect(filterPages(pages, 'routed-mini')).toHaveLength(2)
     expect(filterPages(pages, 'routed-r1')).toHaveLength(2)
     expect(filterPages(pages, 'all')).toHaveLength(4)
+    expect(filterPages([...pages, page('llamaparse-agentic-plus', null)], 'routed-llama')).toHaveLength(1)
   })
 
   it('놓친 페이지는 라우터의 선택이 oracle과 다른 페이지다', () => {
     expect(filterPages(pages, 'missed')).toEqual([pages[1], pages[2]])
+  })
+})
+
+describe('compareModel', () => {
+  it('mini에서 끝난 쪽은 r-1과, 나머지는 라우터가 고른 모델과 비교한다', () => {
+    expect(compareModel(page('r-1-mini', null))).toBe('r-1')
+    expect(compareModel(page('r-1', null))).toBe('r-1')
+    expect(compareModel(page('llamaparse-agentic-plus', null))).toBe('llamaparse-agentic-plus')
   })
 })
 
@@ -53,6 +62,7 @@ describe('scoreGap', () => {
 describe('reasonLabel', () => {
   it('알려진 이유는 한국어로, 모르는 이유는 그대로 보여 준다', () => {
     expect(reasonLabel(['table', 'other'])).toBe('표 있음, other')
+    expect(reasonLabel(['chart', 'complex_table'])).toBe('차트, 병합 칸이 있는 표')
     expect(reasonLabel([])).toBe('이유 없음')
   })
 })

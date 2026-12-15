@@ -143,8 +143,8 @@ const CONTAINED = 0.6 // 다른 상자 안에 자기 넓이의 이 비율 이상
 const SAME_BOX = 0.5 // 겹침(IoU)이 이 이상이면 같은 상자
 const EXACT_BOX = 0.85 // 같은 상자 중 겹침이 이 미만이면 "위치 조금 다름"
 
-/** mini 상자(A)와 r-1 상자(B)를 맞춰 차이 항목을 위에서 아래 순서로 만든다. 같은 상자는 넣지 않는다. */
-export function compareBoxes(A: ModelBox[], B: ModelBox[]): BoxDiffItem[] {
+/** mini 상자(A)와 비교 모델 상자(B, 이름 nameB)를 맞춰 차이 항목을 위에서 아래 순서로 만든다. 같은 상자는 넣지 않는다. */
+export function compareBoxes(A: ModelBox[], B: ModelBox[], nameB = 'r-1'): BoxDiffItem[] {
   const usedA = new Set<number>()
   const usedB = new Set<number>()
   const items: Omit<BoxDiffItem, 'major'>[] = []
@@ -156,7 +156,7 @@ export function compareBoxes(A: ModelBox[], B: ModelBox[]): BoxDiffItem[] {
     if (kids.length < 2) return
     kids.forEach((i) => usedA.add(i))
     usedB.add(j)
-    items.push({ kind: 'merge', a: kids, b: [j], text: `r-1이 mini 상자 ${kids.length}개(${labels(A, kids)})를 하나(${b.label})로 합침` })
+    items.push({ kind: 'merge', a: kids, b: [j], text: `${nameB}이(가) mini 상자 ${kids.length}개(${labels(A, kids)})를 하나(${b.label})로 합침` })
   })
   A.forEach((a, i) => {
     if (usedA.has(i)) return
@@ -164,7 +164,7 @@ export function compareBoxes(A: ModelBox[], B: ModelBox[]): BoxDiffItem[] {
     if (kids.length < 2) return
     kids.forEach((j) => usedB.add(j))
     usedA.add(i)
-    items.push({ kind: 'split', a: [i], b: kids, text: `mini가 r-1 상자 ${kids.length}개(${labels(B, kids)})를 하나(${a.label})로 합침` })
+    items.push({ kind: 'split', a: [i], b: kids, text: `mini가 ${nameB} 상자 ${kids.length}개(${labels(B, kids)})를 하나(${a.label})로 합침` })
   })
   A.forEach((a, i) => {
     if (usedA.has(i)) return
@@ -179,12 +179,12 @@ export function compareBoxes(A: ModelBox[], B: ModelBox[]): BoxDiffItem[] {
     usedB.add(best)
     const b = B[best]
     if (a.label !== b.label)
-      items.push({ kind: 'label', a: [i], b: [best], text: `같은 자리, 종류가 다름: mini ${a.label} / r-1 ${b.label}` })
+      items.push({ kind: 'label', a: [i], b: [best], text: `같은 자리, 종류가 다름: mini ${a.label} / ${nameB} ${b.label}` })
     else if (bestIou < EXACT_BOX)
       items.push({ kind: 'shift', a: [i], b: [best], text: `같은 상자(${a.label}), 위치가 조금 다름 (겹침 ${Math.round(bestIou * 100)}%)` })
   })
   A.forEach((a, i) => usedA.has(i) || items.push({ kind: 'onlyA', a: [i], b: [], text: `mini에만 있는 상자 (${a.label})` }))
-  B.forEach((b, j) => usedB.has(j) || items.push({ kind: 'onlyB', a: [], b: [j], text: `r-1에만 있는 상자 (${b.label})` }))
+  B.forEach((b, j) => usedB.has(j) || items.push({ kind: 'onlyB', a: [], b: [j], text: `${nameB}에만 있는 상자 (${b.label})` }))
 
   const top = (it: Omit<BoxDiffItem, 'major'>) => Math.min(...it.a.map((i) => A[i].bbox[1]), ...it.b.map((j) => B[j].bbox[1]))
   return items.sort((x, y) => top(x) - top(y)).map((it) => ({ ...it, major: it.kind !== 'shift' }))

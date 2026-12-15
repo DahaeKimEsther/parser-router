@@ -12,7 +12,7 @@ const LABELS: Record<string, string> = {
 }
 
 function note(name: string, summary: Summary): string | null {
-  if (name === 'routed') return '모든 쪽을 r-1-mini로 먼저 파싱하고, 표가 있으면 r-1로 다시 파싱 (r-1로 간 쪽은 두 번 과금)'
+  if (name === 'routed') return '모든 쪽을 r-1-mini로 먼저 파싱하고, 차트면 LlamaParse, 아니고 병합 칸이 있는 표면 r-1로 다시 파싱 (다시 파싱한 쪽은 두 번 과금)'
   if (name === 'oracle') {
     return `정답 점수를 안다고 가정하고 페이지마다 고른 경우. 라우터가 아니다. mini 점수가 r-1 점수 − ${summary.oracle_tolerance} 이상이면 mini`
   }
@@ -23,6 +23,7 @@ function note(name: string, summary: Summary): string | null {
 const ROUTED_LINKS: Record<string, string> = {
   'r-1-mini': pagesHref('routed-mini'),
   'r-1': pagesHref('routed-r1'),
+  'llamaparse-agentic-plus': pagesHref('routed-llama'),
 }
 
 function Counts({ strategy }: { strategy: Strategy }) {
