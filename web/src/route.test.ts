@@ -17,7 +17,7 @@ describe('run 쿼리', () => {
 describe('hashAfterRunChange', () => {
   it('요약과 목록은 보던 화면을 유지한다', () => {
     expect(hashAfterRunChange({ view: 'summary' }, '')).toBe('#/')
-    expect(hashAfterRunChange({ view: 'pages', group: 'missed' }, '#/pages?group=missed')).toBe('#/pages?group=missed')
+    expect(hashAfterRunChange({ view: 'pages', group: 'l2-higher' }, '#/pages?group=l2-higher')).toBe('#/pages?group=l2-higher')
   })
 
   it('페이지 상세는 목록으로 보낸다(같은 id가 다른 실행에 없으므로)', () => {

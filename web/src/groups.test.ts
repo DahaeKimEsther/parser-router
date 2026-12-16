@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { compareModel, filterPages, isMissed, reasonLabel, scoreGap } from './groups'
+import { direction, filterPages, levelLabel, reasonLabel, scoreGap } from './groups'
 import type { PageRecord } from './types'
 
 function page(routed: string, oracle: string | null, mini = 0.8, r1 = 0.9): PageRecord {
@@ -19,31 +19,52 @@ function page(routed: string, oracle: string | null, mini = 0.8, r1 = 0.9): Page
 }
 
 describe('filterPages', () => {
-  const pages = [page('r-1-mini', 'r-1-mini'), page('r-1-mini', 'r-1'), page('r-1', 'r-1-mini'), page('r-1', null)]
+  const pages = [
+    page('r-1-mini', null, 0.8, 0.9), // level 1을 골랐는데 level 2가 높음
+    page('r-1-mini', null, 0.9, 0.905), // 비슷함(차이 0.005)
+    page('r-1', null, 0.9, 0.7), // level 2가 낮음
+    page('r-1', null, 0.7, 0.9), // level 2가 높음
+    page('llamaparse-agentic-plus', null, 0.8, 0.8),
+  ]
 
   it('라우터가 보낸 모델별로 나눈다', () => {
     expect(filterPages(pages, 'routed-mini')).toHaveLength(2)
     expect(filterPages(pages, 'routed-r1')).toHaveLength(2)
-    expect(filterPages(pages, 'all')).toHaveLength(4)
-    expect(filterPages([...pages, page('llamaparse-agentic-plus', null)], 'routed-llama')).toHaveLength(1)
+    expect(filterPages(pages, 'routed-llama')).toHaveLength(1)
+    expect(filterPages(pages, 'all')).toHaveLength(5)
   })
 
-  it('놓친 페이지는 라우터의 선택이 oracle과 다른 페이지다', () => {
-    expect(filterPages(pages, 'missed')).toEqual([pages[1], pages[2]])
+  it('level 2 − level 1 점수 차로 나눈다', () => {
+    expect(filterPages(pages, 'l2-higher')).toEqual([pages[0], pages[3]])
+    expect(filterPages(pages, 'similar')).toEqual([pages[1], pages[4]])
+    expect(filterPages(pages, 'l2-lower')).toEqual([pages[2]])
   })
-})
 
-describe('compareModel', () => {
-  it('mini에서 끝난 쪽은 r-1과, 나머지는 라우터가 고른 모델과 비교한다', () => {
-    expect(compareModel(page('r-1-mini', null))).toBe('r-1')
-    expect(compareModel(page('r-1', null))).toBe('r-1')
-    expect(compareModel(page('llamaparse-agentic-plus', null))).toBe('llamaparse-agentic-plus')
+  it('level 1을 골랐는데 level 2가 더 높은 쪽', () => {
+    expect(filterPages(pages, 'l1-but-l2-higher')).toEqual([pages[0]])
   })
 })
 
-describe('isMissed', () => {
-  it('oracle이 없으면(채점 전) 놓친 것으로 보지 않는다', () => {
-    expect(isMissed(page('r-1', null))).toBe(false)
+describe('direction', () => {
+  it('한쪽 점수가 없으면 점수 없음', () => {
+    const p = page('r-1', null)
+    p.results['r-1'] = undefined
+    expect(direction(p)).toBe('no-score')
+  })
+
+  it('차이의 절댓값이 0.01 미만이면 비슷함, 0.01이면 비슷함이 아니다', () => {
+    expect(direction(page('r-1', null, 0.5, 0.509))).toBe('similar')
+    expect(direction(page('r-1', null, 0.509, 0.5))).toBe('similar')
+    expect(direction(page('r-1', null, 0.5, 0.51))).toBe('l2-higher')
+    expect(direction(page('r-1', null, 0.51, 0.5))).toBe('l2-lower')
+  })
+})
+
+describe('levelLabel', () => {
+  it('단계를 앞에 붙이고, 모르는 모델은 이름만', () => {
+    expect(levelLabel('r-1-mini')).toBe('level 1 · r-1-mini')
+    expect(levelLabel('llamaparse-agentic-plus')).toBe('level 3 · llamaparse-agentic-plus')
+    expect(levelLabel('other')).toBe('other')
   })
 })
 

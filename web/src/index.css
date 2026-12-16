@@ -303,10 +303,6 @@ table.summary tr.highlight {
   color: var(--muted);
 }
 
-table.pages tr.missed {
-  background: #fdf3f2;
-}
-
 .model {
   display: inline-block;
   font-size: 12px;
@@ -381,6 +377,11 @@ table.pages tr.missed {
   gap: 16px;
 }
 
+/* level 3 결과가 있는 쪽: 원본 + 세 모델 */
+.compare.four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
 .pane {
   min-width: 0;
 }
@@ -408,10 +409,6 @@ pre.md {
   word-break: break-word;
   max-height: 70vh;
   overflow: auto;
-}
-
-table.summary tr.reference {
-  color: var(--muted);
 }
 
 .gt-toggle {
@@ -657,12 +654,6 @@ mark.w-mini {
 
 mark.w-r1 {
   background: rgb(138 75 15 / 18%);
-}
-
-mark.w-llama {
-  color: inherit;
-  border-radius: 2px;
-  background: rgb(106 63 181 / 18%);
 }
 
 .legend {

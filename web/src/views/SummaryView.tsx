@@ -1,21 +1,22 @@
 import { percent, scoreDelta, score, usd } from '../format'
 import { RUN_INFO_HELP } from '../help'
+import { LEVEL_NOTE, levelLabel } from '../groups'
 import { pagesHref } from '../route'
 import type { RunEntry, Strategy, Summary } from '../types'
 import { HelpTip } from './HelpTip'
 
 const LABELS: Record<string, string> = {
-  'r-1-only': 'r-1만 사용',
-  'mini-only': 'r-1-mini만 사용',
+  'r-1-only': 'level 2 (r-1)만 사용',
+  'mini-only': 'level 1 (r-1-mini)만 사용',
   routed: '혼합 사용 (라우터)',
-  oracle: 'oracle (비교용 상한)',
 }
 
-function note(name: string, summary: Summary): string | null {
-  if (name === 'routed') return '모든 쪽을 r-1-mini로 먼저 파싱하고, 차트면 LlamaParse, 아니고 병합 칸이 있는 표면 r-1로 다시 파싱 (다시 파싱한 쪽은 두 번 과금)'
-  if (name === 'oracle') {
-    return `정답 점수를 안다고 가정하고 페이지마다 고른 경우. 라우터가 아니다. mini 점수가 r-1 점수 − ${summary.oracle_tolerance} 이상이면 mini`
-  }
+// summary.json에 남아 있어도 화면에 보이지 않는 전략. oracle은 2026-12-16에 화면에서 뺐다.
+const HIDDEN = new Set(['oracle'])
+
+function note(name: string): string | null {
+  if (name === 'routed')
+    return '모든 쪽을 level 1(r-1-mini)로 먼저 파싱하고, 차트면 level 3(LlamaParse), 아니고 병합 칸이 있는 표면 level 2(r-1)로 다시 파싱 (다시 파싱한 쪽은 두 번 과금)'
   return null
 }
 
@@ -33,7 +34,7 @@ function Counts({ strategy }: { strategy: Strategy }) {
     <ul className="counts">
       {entries.map(([model, count]) => {
         const href = strategy.name === 'routed' ? ROUTED_LINKS[model] : undefined
-        const text = `${model} ${count}쪽`
+        const text = `${levelLabel(model)} ${count}쪽`
         return <li key={model}>{href ? <a href={href}>{text}</a> : text}</li>
       })}
     </ul>
@@ -139,13 +140,13 @@ export function SummaryView({ summary, run }: { summary: Summary; run: RunEntry 
           </tr>
         </thead>
         <tbody>
-          {summary.strategies.map((s) => {
+          {summary.strategies.filter((s) => !HIDDEN.has(s.name)).map((s) => {
             const isBase = s === base
             const saving = base && !isBase && base.cost_usd > 0 ? 1 - s.cost_usd / base.cost_usd : null
             const delta = base && !isBase && s.score != null && base.score != null ? s.score - base.score : null
-            const memo = note(s.name, summary)
+            const memo = note(s.name)
             return (
-              <tr key={s.name} className={s.name === 'routed' ? 'highlight' : s.name === 'oracle' ? 'reference' : undefined}>
+              <tr key={s.name} className={s.name === 'routed' ? 'highlight' : undefined}>
                 <td>
                   <div className="strategy-name">{LABELS[s.name] ?? s.name}</div>
                   {memo && <div className="note">{memo}</div>}
@@ -161,9 +162,10 @@ export function SummaryView({ summary, run }: { summary: Summary; run: RunEntry 
         </tbody>
       </table>
 
+      <p className="note">{LEVEL_NOTE}</p>
       <p className="foot">
         페이지별로 보려면{' '}
-        <a href={pagesHref('missed')}>라우터가 oracle과 다르게 고른 페이지</a>부터 보세요.
+        <a href={pagesHref('l1-but-l2-higher')}>level 1을 골랐는데 level 2가 더 높은 쪽</a>부터 보세요.
       </p>
     </section>
   )

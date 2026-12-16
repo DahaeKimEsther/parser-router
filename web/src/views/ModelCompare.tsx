@@ -1,20 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { boxLines, compareBoxes, diffMd, type BoxDiffItem, type MdDiff, type Segment } from '../compare'
-import { compareModel } from '../groups'
-import { MODELS, type ModelBox, type PageRecord } from '../types'
+import { levelLabel } from '../groups'
+import { LLAMA, MODELS, type ModelBox, type PageRecord } from '../types'
 import { PageImage } from './PageImage'
 
-const [MINI] = MODELS
+const [MINI, R1] = MODELS
 const KIND_LABEL: Record<BoxDiffItem['kind'], string> = {
   merge: '합침',
   split: '합침',
   label: '종류 다름',
   shift: '위치만 조금',
   onlyA: 'mini에만',
-  onlyB: '비교 모델에만',
+  onlyB: 'r-1에만',
 }
-// 단어 차이 색. mini가 아닌 쪽은 비교 모델에 따라 다르다.
-const MARK_CLASS: Record<string, string> = { 'r-1-mini': 'w-mini', 'r-1': 'w-r1', 'llamaparse-agentic-plus': 'w-llama' }
 
 /** 칸 안에서 한 줄이 위에서 1/3쯤 오도록 스크롤한다(창 전체는 움직이지 않는다). */
 function scrollToLine(pane: HTMLElement | null, line: number, smooth = true) {
@@ -25,17 +23,17 @@ function scrollToLine(pane: HTMLElement | null, line: number, smooth = true) {
 }
 
 /** 덩어리 n의 첫 줄로 두 칸을 스크롤한다. 한쪽에만 있는 덩어리면 그쪽 칸만 움직인다. */
-function scrollToHunk(panes: Record<string, HTMLElement | null>, other: string, diff: MdDiff | null, n: number, smooth = true) {
+function scrollToHunk(panes: Record<string, HTMLElement | null>, diff: MdDiff | null, n: number, smooth = true) {
   const h = diff?.hunks[n]
   if (h?.a.length) scrollToLine(panes[MINI], h.a[0], smooth)
-  if (h?.b.length) scrollToLine(panes[other], h.b[0], smooth)
+  if (h?.b.length) scrollToLine(panes[R1], h.b[0], smooth)
 }
 
 function lineText(segments: Segment[] | undefined, line: string, model: string) {
   if (!segments) return line
   return segments.map((s, n) =>
     s.changed ? (
-      <mark key={n} className={MARK_CLASS[model] ?? 'w-r1'}>
+      <mark key={n} className={model === MINI ? 'w-mini' : 'w-r1'}>
         {s.text}
       </mark>
     ) : (
@@ -45,28 +43,25 @@ function lineText(segments: Segment[] | undefined, line: string, model: string) 
 }
 
 /**
- * 원본 이미지 + r-1-mini와 비교 모델(라우터가 고른 모델, mini에서 끝났으면 r-1)의 .md를 비교해 보인다(시안 E).
+ * 원본 이미지 + level 1(r-1-mini)과 level 2(r-1)의 .md를 모든 쪽에서 비교해 보인다(시안 E).
+ * level 3(LlamaParse) 결과가 있는 쪽은 세 번째 칸으로 붙인다. 글자·상자 차이 표시는 level 1과 2 사이만 한다.
  * 위쪽 요약 줄에 상자 차이(칩)와 글자 차이 수를 보이고, 처음 열면 첫 글자 차이로 스크롤한다.
  */
 export function ModelCompare({ page, base }: { page: PageRecord; base: string }) {
-  const other = compareModel(page)
-  const shown = [MINI, other]
+  const shown: string[] = page.results[LLAMA] ? [MINI, R1, LLAMA] : [MINI, R1]
   const mini = page.results[MINI]
-  const otherResult = page.results[other]
-  const diff: MdDiff | null = useMemo(() => (mini && otherResult ? diffMd(mini.md, otherResult.md) : null), [mini, otherResult])
+  const r1 = page.results[R1]
+  const diff: MdDiff | null = useMemo(() => (mini && r1 ? diffMd(mini.md, r1.md) : null), [mini, r1])
 
   const boxes = useMemo(() => {
     const out: Record<string, ModelBox[]> = {}
-    for (const m of [MINI, other]) {
+    for (const m of [MINI, R1, LLAMA]) {
       const b = page.results[m]?.boxes
       if (b) out[m] = b
     }
     return out
-  }, [page, other])
-  const items = useMemo(
-    () => (boxes[MINI] && boxes[other] ? compareBoxes(boxes[MINI], boxes[other], other) : null),
-    [boxes, other],
-  )
+  }, [page])
+  const items = useMemo(() => (boxes[MINI] && boxes[R1] ? compareBoxes(boxes[MINI], boxes[R1]) : null), [boxes])
 
   // 모델별: 상자 번호 → .md 줄들, .md 줄 → 상자 번호
   const links = useMemo(() => {
@@ -90,26 +85,26 @@ export function ModelCompare({ page, base }: { page: PageRecord; base: string })
     if (!diff?.hunks.length) return
     const n = (k + diff.hunks.length) % diff.hunks.length
     setCur(n)
-    scrollToHunk(panes.current, other, diff, n)
+    scrollToHunk(panes.current, diff, n)
   }
   // 처음 열면 첫 글자 차이로 스크롤해 둔다. 쪽이 바뀌면 부모가 key로 새로 만든다.
-  useEffect(() => scrollToHunk(panes.current, other, diff, 0, false), [other, diff])
+  useEffect(() => scrollToHunk(panes.current, diff, 0, false), [diff])
 
   const linesOf = (m: string, ids: number[]) => ids.flatMap((i) => links[m]?.toLines[i] ?? [])
   const selectItem = (k: number) => {
     if (!items) return
     setSel(k)
     const it = items[k]
-    for (const [m, ids] of [[MINI, it.a], [other, it.b]] as const) {
+    for (const [m, ids] of [[MINI, it.a], [R1, it.b]] as const) {
       const ls = linesOf(m, ids)
       if (ls.length) scrollToLine(panes.current[m], Math.min(...ls))
     }
   }
   const selItem = sel != null && items ? items[sel] : null
-  const selected = new Set(selItem ? [...selItem.a.map((i) => `${MINI}:${i}`), ...selItem.b.map((j) => `${other}:${j}`)] : [])
+  const selected = new Set(selItem ? [...selItem.a.map((i) => `${MINI}:${i}`), ...selItem.b.map((j) => `${R1}:${j}`)] : [])
   const selLines: Record<string, Set<number>> = {
     [MINI]: new Set(selItem ? linesOf(MINI, selItem.a) : []),
-    [other]: new Set(selItem ? linesOf(other, selItem.b) : []),
+    [R1]: new Set(selItem ? linesOf(R1, selItem.b) : []),
   }
   const [hotModel, hotBox] = hot ? [hot.split(':')[0], Number(hot.split(':')[1])] : [null, -1]
   const hotLines = new Set(hotModel ? (links[hotModel]?.toLines[hotBox] ?? []) : [])
@@ -117,7 +112,8 @@ export function ModelCompare({ page, base }: { page: PageRecord; base: string })
   // 상자를 누르면: 큰 차이에 든 상자면 그 칩을 고르고, 아니면 그 모델 .md에서 해당 줄로 간다.
   const onBoxClick = (key: string) => {
     const [m, i] = [key.split(':')[0], Number(key.split(':')[1])]
-    const k = items?.findIndex((it) => it.major && (m === MINI ? it.a : it.b).includes(i)) ?? -1
+    const side = m === MINI ? 'a' : m === R1 ? 'b' : null
+    const k = side ? (items?.findIndex((it) => it.major && it[side].includes(i)) ?? -1) : -1
     if (k >= 0) return selectItem(k)
     const ls = links[m]?.toLines[i] ?? []
     if (ls.length) scrollToLine(panes.current[m], ls[0])
@@ -128,7 +124,7 @@ export function ModelCompare({ page, base }: { page: PageRecord; base: string })
 
   return (
     <>
-      {diff && <DiffSummary diff={diff} other={other} items={items} majors={majors} minor={minor} sel={sel} onSelect={selectItem} />}
+      {diff && <DiffSummary diff={diff} items={items} majors={majors} minor={minor} sel={sel} onSelect={selectItem} />}
       {diff && diff.hunks.length > 0 && (
         <div className="diff-toolbar">
           <span>
@@ -144,7 +140,7 @@ export function ModelCompare({ page, base }: { page: PageRecord; base: string })
         </div>
       )}
 
-      <div className="compare">
+      <div className={shown.length > 2 ? 'compare four' : 'compare'}>
         <div className="pane">
           <h2>원본 페이지</h2>
           <PageImage
@@ -163,18 +159,19 @@ export function ModelCompare({ page, base }: { page: PageRecord; base: string })
           if (!r) {
             return (
               <div className="pane" key={m}>
-                <h2>{m} 결과 (.md 원문)</h2>
+                <h2>{levelLabel(m)} 결과 (.md 원문)</h2>
                 <pre className="md">결과 없음</pre>
               </div>
             )
           }
-          const side = m === MINI ? 'a' : 'b'
-          const lines = diff ? diff[side] : r.md.split('\n')
-          const hunkOf = m === MINI ? diff?.hunkOfA : diff?.hunkOfB
-          const segs = m === MINI ? diff?.segA : diff?.segB
+          // level 3 칸은 차이 표시 없이 원문 그대로 보인다.
+          const side = m === MINI ? 'a' : m === R1 ? 'b' : null
+          const lines = diff && side ? diff[side] : r.md.split('\n')
+          const hunkOf = side === 'a' ? diff?.hunkOfA : side === 'b' ? diff?.hunkOfB : undefined
+          const segs = side === 'a' ? diff?.segA : side === 'b' ? diff?.segB : undefined
           return (
             <div className="pane" key={m}>
-              <h2>{m} 결과 (.md 원문)</h2>
+              <h2>{levelLabel(m)} 결과 (.md 원문)</h2>
               <div
                 className="md-lines"
                 ref={(el) => {
@@ -189,7 +186,7 @@ export function ModelCompare({ page, base }: { page: PageRecord; base: string })
                     l.trim() ? '' : 'blank',
                     k != null ? 'chg' : '',
                     k != null && k === cur ? 'cur' : '',
-                    selLines[m].has(i) ? 'sel' : '',
+                    selLines[m]?.has(i) ? 'sel' : '',
                     hotModel === m && hotLines.has(i) ? 'hot' : '',
                   ]
                     .filter(Boolean)
@@ -218,7 +215,6 @@ export function ModelCompare({ page, base }: { page: PageRecord; base: string })
 
 function DiffSummary({
   diff,
-  other,
   items,
   majors,
   minor,
@@ -226,14 +222,12 @@ function DiffSummary({
   onSelect,
 }: {
   diff: MdDiff
-  other: string
   items: BoxDiffItem[] | null
   majors: (readonly [BoxDiffItem, number])[]
   minor: number
   sel: number | null
   onSelect: (k: number) => void
 }) {
-  const kindLabel = (kind: BoxDiffItem['kind']) => (kind === 'onlyB' ? `${other}에만` : KIND_LABEL[kind])
   const noBoxes = items == null ? ' 이 결과 파일에는 모델 상자가 없어 글자만 비교했습니다.' : ''
   if (!majors.length && !diff.hunks.length) {
     return (
@@ -245,12 +239,12 @@ function DiffSummary({
     )
   }
   const counts = new Map<string, number>()
-  majors.forEach(([it]) => counts.set(kindLabel(it.kind), (counts.get(kindLabel(it.kind)) ?? 0) + 1))
+  majors.forEach(([it]) => counts.set(KIND_LABEL[it.kind], (counts.get(KIND_LABEL[it.kind]) ?? 0) + 1))
   const parts = [...counts].map(([k, n]) => `${k} ${n}`)
   if (diff.hunks.length) parts.push(`글자 ${diff.hunks.length}`)
   if (minor) parts.push(`위치만 조금 ${minor}`)
   const selItem = sel != null && items ? items[sel] : null
-  const missing = selItem ? [selItem.a.length ? null : 'mini', selItem.b.length ? null : other].filter(Boolean) : []
+  const missing = selItem ? [selItem.a.length ? null : 'mini', selItem.b.length ? null : 'r-1'].filter(Boolean) : []
   return (
     <div className="diff-summary">
       <strong>차이: {parts.join(' · ')}</strong>
@@ -262,7 +256,7 @@ function DiffSummary({
           title={it.text}
           onClick={() => onSelect(k)}
         >
-          {n + 1}. {kindLabel(it.kind)}
+          {n + 1}. {KIND_LABEL[it.kind]}
         </button>
       ))}
       <span className="note sel-desc">

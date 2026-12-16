@@ -1,11 +1,28 @@
 import { LLAMA, type PageRecord } from './types'
 
+/** 모델 단계. 가격이 오르는 순서이며 품질 순서가 아니다. */
+export const LEVELS: Record<string, number> = { 'r-1-mini': 1, 'r-1': 2, [LLAMA]: 3 }
+
+/** 'level 1 · r-1-mini'. 단계를 모르는 모델은 이름만. */
+export function levelLabel(model: string): string {
+  return LEVELS[model] ? `level ${LEVELS[model]} · ${model}` : model
+}
+
+export const LEVEL_NOTE = '단계(level)는 가격이 오르는 순서이며 품질 순서가 아닙니다.'
+
+/** 이 차이(절댓값) 미만이면 level 1과 level 2 점수가 비슷하다고 본다. */
+export const SIMILAR_GAP = 0.01
+
 export const GROUPS = [
   { id: 'all', label: '전체' },
-  { id: 'routed-mini', label: 'r-1-mini로 보냄' },
-  { id: 'routed-r1', label: 'r-1로 보냄' },
-  { id: 'routed-llama', label: 'LlamaParse로 보냄' },
-  { id: 'missed', label: '규칙이 oracle과 다른 페이지' },
+  { id: 'routed-mini', label: 'level 1로 끝냄' },
+  { id: 'routed-r1', label: 'level 2로 보냄' },
+  { id: 'routed-llama', label: 'level 3으로 보냄' },
+  { id: 'l2-higher', label: 'level 2가 높음' },
+  { id: 'similar', label: '비슷함' },
+  { id: 'l2-lower', label: 'level 2가 낮음' },
+  { id: 'no-score', label: '점수 없음' },
+  { id: 'l1-but-l2-higher', label: 'level 1을 골랐는데 level 2가 더 높음' },
 ] as const
 
 export type GroupId = (typeof GROUPS)[number]['id']
@@ -14,9 +31,22 @@ export function isGroupId(value: string | null): value is GroupId {
   return GROUPS.some((g) => g.id === value)
 }
 
-/** 라우터의 선택이 oracle과 다른 페이지인가. oracle이 없으면(채점 전) 판단하지 않는다. */
-export function isMissed(page: PageRecord): boolean {
-  return page.oracle.model !== null && page.routed.model !== page.oracle.model
+/** level 2(r-1) 점수에서 level 1(r-1-mini) 점수를 뺀 값. 어느 한쪽이라도 없으면 null. */
+export function scoreGap(page: PageRecord): number | null {
+  const mini = page.results['r-1-mini']?.score
+  const r1 = page.results['r-1']?.score
+  if (mini == null || r1 == null) return null
+  return r1 - mini
+}
+
+type Direction = 'l2-higher' | 'similar' | 'l2-lower' | 'no-score'
+
+/** 점수 차(level 2 − level 1)로 가른 방향. */
+export function direction(page: PageRecord): Direction {
+  const gap = scoreGap(page)
+  if (gap == null) return 'no-score'
+  if (Math.abs(gap) < SIMILAR_GAP) return 'similar'
+  return gap > 0 ? 'l2-higher' : 'l2-lower'
 }
 
 export function filterPages(pages: PageRecord[], group: GroupId): PageRecord[] {
@@ -29,22 +59,14 @@ export function filterPages(pages: PageRecord[], group: GroupId): PageRecord[] {
       return pages.filter((p) => p.routed.model === 'r-1')
     case 'routed-llama':
       return pages.filter((p) => p.routed.model === LLAMA)
-    case 'missed':
-      return pages.filter(isMissed)
+    case 'l2-higher':
+    case 'similar':
+    case 'l2-lower':
+    case 'no-score':
+      return pages.filter((p) => direction(p) === group)
+    case 'l1-but-l2-higher':
+      return pages.filter((p) => p.routed.model === 'r-1-mini' && direction(p) === 'l2-higher')
   }
-}
-
-/** 상세 화면에서 r-1-mini와 비교할 모델. 라우터가 mini에서 끝냈으면 r-1, 아니면 라우터가 고른 모델. */
-export function compareModel(page: PageRecord): string {
-  return page.routed.model === 'r-1-mini' ? 'r-1' : page.routed.model
-}
-
-/** r-1 점수에서 r-1-mini 점수를 뺀 값. 어느 한쪽이라도 없으면 null. */
-export function scoreGap(page: PageRecord): number | null {
-  const mini = page.results['r-1-mini']?.score
-  const r1 = page.results['r-1']?.score
-  if (mini == null || r1 == null) return null
-  return r1 - mini
 }
 
 const REASON_LABELS: Record<string, string> = {

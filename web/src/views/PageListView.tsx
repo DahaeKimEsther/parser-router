@@ -1,5 +1,5 @@
 import { pageTitle, scoreDelta, score, seconds, shortDoc, usd } from '../format'
-import { filterPages, GROUPS, type GroupId, isMissed, reasonLabel, scoreGap } from '../groups'
+import { filterPages, GROUPS, type GroupId, LEVEL_NOTE, LEVELS, levelLabel, reasonLabel, scoreGap, SIMILAR_GAP } from '../groups'
 import { pageHref, pagesHref } from '../route'
 import { MODELS, type PageRecord } from '../types'
 
@@ -16,6 +16,13 @@ function ModelCell({ page, model }: { page: PageRecord; model: string }) {
   )
 }
 
+/** 라우터가 고른 모델의 점수. level 1·2를 골랐으면 옆 열과 같은 값이라 숫자를 되풀이하지 않는다. */
+function ChosenCell({ page }: { page: PageRecord }) {
+  const m = page.routed.model
+  if ((MODELS as readonly string[]).includes(m)) return <td className="num muted">level {LEVELS[m]} 열과 같음</td>
+  return <ModelCell page={page} model={m} />
+}
+
 export function PageListView({ pages, group }: { pages: PageRecord[]; group: GroupId }) {
   const shown = filterPages(pages, group)
 
@@ -29,24 +36,27 @@ export function PageListView({ pages, group }: { pages: PageRecord[]; group: Gro
           </a>
         ))}
       </nav>
+      <p className="note">
+        비슷함 = level 2 점수 − level 1 점수의 절댓값이 {SIMILAR_GAP} 미만. {LEVEL_NOTE}
+      </p>
 
       <table className="pages">
         <thead>
           <tr>
             <th>페이지</th>
-            <th>라우터 판정</th>
-            <th>oracle</th>
+            <th>라우터 선택(단계)</th>
             {MODELS.map((m) => (
               <th key={m} className="num">
-                {m} 정답률
+                level {LEVELS[m]} 점수
               </th>
             ))}
-            <th className="num">점수 차 (r-1 − mini)</th>
+            <th className="num">선택 점수</th>
+            <th className="num">점수 차 (level 2 − level 1)</th>
           </tr>
         </thead>
         <tbody>
           {shown.map((p) => (
-            <tr key={p.id} className={isMissed(p) ? 'missed' : undefined}>
+            <tr key={p.id}>
               <td>
                 <a href={pageHref(p.id)}>{pageTitle(p)}</a>
                 <div className="note">
@@ -56,13 +66,13 @@ export function PageListView({ pages, group }: { pages: PageRecord[]; group: Gro
                 </div>
               </td>
               <td>
-                <span className={`model model-${p.routed.model}`}>{p.routed.model}</span>
+                <span className={`model model-${p.routed.model}`}>{levelLabel(p.routed.model)}</span>
                 <div className="note">{reasonLabel(p.routed.reasons)}</div>
               </td>
-              <td>{p.oracle.model ?? '-'}</td>
               {MODELS.map((m) => (
                 <ModelCell key={m} page={p} model={m} />
               ))}
+              <ChosenCell page={p} />
               <td className="num">{scoreDelta(scoreGap(p))}</td>
             </tr>
           ))}

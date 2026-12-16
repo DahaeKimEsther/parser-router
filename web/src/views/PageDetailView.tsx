@@ -1,7 +1,7 @@
 import { score, seconds, usd } from '../format'
-import { compareModel, isMissed, reasonLabel } from '../groups'
+import { LEVEL_NOTE, levelLabel, reasonLabel } from '../groups'
 import { pageHref, pagesHref } from '../route'
-import { MODELS, type PageRecord } from '../types'
+import { LLAMA, MODELS, type PageRecord } from '../types'
 import { ModelCompare } from './ModelCompare'
 
 const ORIGIN_LABELS: Record<string, string> = {
@@ -25,9 +25,9 @@ export function PageDetailView({ pages, id, base }: { pages: PageRecord[]; id: s
   }
   const prev = pages[index - 1]
   const next = pages[index + 1]
-  const { routed, oracle } = current
-  // 기본 두 모델에 더해, 라우터가 다른 파서(LlamaParse)를 골랐으면 그 결과도 보인다.
-  const models = [...new Set<string>([...MODELS, compareModel(current)])]
+  const { routed } = current
+  // level 1·2는 모든 쪽에서, level 3은 결과가 있는 쪽에만 보인다.
+  const models: string[] = current.results[LLAMA] ? [...MODELS, LLAMA] : [...MODELS]
 
   return (
     <section>
@@ -53,22 +53,15 @@ export function PageDetailView({ pages, id, base }: { pages: PageRecord[]; id: s
         <div>
           <dt>라우터</dt>
           <dd>
-            <span className={`model model-${routed.model}`}>{routed.model}</span> ({reasonLabel(routed.reasons)}) · 정답률{' '}
+            <span className={`model model-${routed.model}`}>{levelLabel(routed.model)}</span> ({reasonLabel(routed.reasons)}) · 정답률{' '}
             {score(routed.score)} · {routed.cost_usd == null ? '-' : usd(routed.cost_usd)}
-          </dd>
-        </div>
-        <div>
-          <dt>oracle (비교용 상한)</dt>
-          <dd>
-            {oracle.model ?? '-'} · 정답률 {score(oracle.score)} · {oracle.cost_usd == null ? '-' : usd(oracle.cost_usd)}
-            {isMissed(current) && <span className="flag">라우터와 다름</span>}
           </dd>
         </div>
         {models.map((m) => {
           const r = current.results[m]
           return (
             <div key={m}>
-              <dt>{m}</dt>
+              <dt>{levelLabel(m)}</dt>
               <dd>
                 {r
                   ? `정답률 ${score(r.score)} · ${seconds(r.seconds)} · ${usd(r.cost_usd)} · ${ORIGIN_LABELS[r.origin] ?? r.origin}`
@@ -78,6 +71,7 @@ export function PageDetailView({ pages, id, base }: { pages: PageRecord[]; id: s
           )
         })}
       </dl>
+      <p className="note">{LEVEL_NOTE}</p>
 
       <ModelCompare key={current.id} page={current} base={base} />
     </section>

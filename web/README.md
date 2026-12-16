@@ -26,10 +26,12 @@ npm run sample       # 가짜 데이터 다시 만들기 (public/sample/)
 | 주소 | 화면 |
 |---|---|
 | `#/` | 요약표: 데이터셋·정답 메모 + 전략별 비용·정답률 (summary.json 값을 그대로 표시) |
-| `#/pages?group=all\|routed-mini\|routed-r1\|missed` | 페이지 목록 |
-| `#/page/<id>` | 페이지 상세: 원본 페이지 + 정답 영역 · r-1-mini .md · r-1 .md |
+| `#/pages?group=<그룹>` | 페이지 목록. 그룹: `all`, 라우터가 보낸 단계(`routed-mini`, `routed-r1`, `routed-llama`), 점수 차(`l2-higher`, `similar`, `l2-lower`, `no-score`), `l1-but-l2-higher` |
+| `#/page/<id>` | 페이지 상세: 원본 페이지 + 정답 영역 · level 1 .md · level 2 .md (· level 3 .md) |
 
-페이지 상세는 두 모델 결과를 비교한다(시안 E). 위쪽 요약 줄에 상자 차이(합침·종류 다름·한쪽에만 있음) 칩과 글자 차이 수를 보이고, 처음 열면 첫 글자 차이로 스크롤한다. 빈 줄만 다른 것은 차이로 세지 않는다. 모델 상자는 pages.json의 `results.<모델>.boxes`(`[{label, bbox, text}]`)가 있을 때만 그리고, 없으면 글자만 비교한다. 비교 규칙은 `src/compare.ts`에 있다.
+모델은 단계로 부른다: level 1 = r-1-mini, level 2 = r-1, level 3 = LlamaParse. 단계는 가격이 오르는 순서이며 품질 순서가 아니다. oracle은 summary.json·pages.json에 남아 있어도 화면에 보이지 않는다(2026-12-16). 목록의 점수 차 그룹은 level 2 점수 − level 1 점수로 가르고, 절댓값이 0.01 미만이면 비슷함이다(2026-12-16에 0.001에서 올림). "level 1을 골랐는데 level 2가 더 높음"이 예전의 "라우터가 놓친 쪽"이다.
+
+페이지 상세는 라우터의 선택과 관계없이 모든 쪽에서 level 1과 level 2를 비교한다(시안 E). level 3 결과가 있는 쪽은 세 번째 칸으로 붙이고 상자를 그리지만, 글자·상자 차이 표시는 level 1과 2 사이만 한다. 위쪽 요약 줄에 상자 차이(합침·종류 다름·한쪽에만 있음) 칩과 글자 차이 수를 보이고, 처음 열면 첫 글자 차이로 스크롤한다. 빈 줄만 다른 것은 차이로 세지 않는다. 모델 상자는 pages.json의 `results.<모델>.boxes`(`[{label, bbox, text}]`)가 있을 때만 그리고, 없으면 글자만 비교한다. 비교 규칙은 `src/compare.ts`에 있다.
 
 페이지 이름은 pages.json의 `title`(예: `IBM-i-s5445349.pdf · 원본 122쪽`)이 있으면 그것을 보이고 `doc`은 작은 글씨로 같이 둔다(목록은 앞 28자만, 마우스를 올리면 전체). `title`이 null이거나 키가 없는 옛 파일이면 예전처럼 `doc · <page>쪽`을 보인다. 주소와 이미지 파일 이름은 계속 `id`를 쓴다.
 

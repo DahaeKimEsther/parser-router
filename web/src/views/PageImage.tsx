@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { safeDataUrl } from '../data'
+import { levelLabel } from '../groups'
 import type { GroundTruthRegion, ModelBox } from '../types'
 
 // 정답 영역 class별 색. 모르는 class는 회색.
@@ -84,7 +85,7 @@ export function PageImage({ base, image, gt, boxes = {}, selected, hot, onBoxHov
         {models.map((m) => (
           <label key={m} className="note gt-toggle">
             <input type="checkbox" checked={!hidden.has(m)} onChange={() => toggle(m)} />
-            <span className={`line-swatch ${MODEL_CLASS[m] ?? ''}`} /> {m} 상자 {boxes[m].length}개
+            <span className={`line-swatch ${MODEL_CLASS[m] ?? ''}`} /> {levelLabel(m)} 상자 {boxes[m].length}개
           </label>
         ))}
       </div>
