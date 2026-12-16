@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { direction, filterPages, levelLabel, reasonLabel, scoreGap } from './groups'
+import { direction, filterPages, GROUPS, levelLabel, reasonLabel, scoreGap, SECTIONS, sectionOf } from './groups'
 import type { PageRecord } from './types'
 
 function page(routed: string, oracle: string | null, mini = 0.8, r1 = 0.9): PageRecord {
@@ -42,6 +42,29 @@ describe('filterPages', () => {
 
   it('level 1을 골랐는데 level 2가 더 높은 쪽', () => {
     expect(filterPages(pages, 'l1-but-l2-higher')).toEqual([pages[0]])
+  })
+})
+
+describe('SECTIONS', () => {
+  it('모든 그룹이 큰 탭 하나에 한 번씩 들어 있다', () => {
+    expect(SECTIONS.flatMap((s) => s.groups).sort()).toEqual(GROUPS.map((g) => g.id).sort())
+  })
+
+  it('group 값으로 큰 탭을 알아낸다', () => {
+    expect(sectionOf('all').id).toBe('all')
+    expect(sectionOf('routed-mini').id).toBe('routed')
+    expect(sectionOf('routed-llama').id).toBe('routed')
+    expect(sectionOf('similar').id).toBe('gap')
+    expect(sectionOf('l1-but-l2-higher').id).toBe('gap')
+  })
+
+  it('큰 탭은 전체 · 보낸 모델 별 · 점수 차이별이고, 누르면 각각 전체 · level 1로 끝냄 · level 2가 높음으로 간다', () => {
+    expect(SECTIONS.map((s) => s.id)).toEqual(['all', 'routed', 'gap'])
+    expect(SECTIONS.map((s) => s.groups[0])).toEqual(['all', 'routed-mini', 'l2-higher'])
+  })
+
+  it('전체에는 작은 탭이 없다', () => {
+    expect(SECTIONS[0].groups).toEqual(['all'])
   })
 })
 

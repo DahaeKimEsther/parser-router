@@ -31,10 +31,10 @@ export interface Segment {
 }
 
 export interface MdDiff {
-  /** mini(a), r-1(b)의 줄 */
+  /** 비교하는 두 모델(a, b)의 줄. 기본은 mini(a), r-1(b) */
   a: string[]
   b: string[]
-  /** 다른 줄 덩어리. 각 덩어리의 a·b 줄 번호 */
+  /** 차이 덩어리. 각 덩어리에서 다른 단어가 든 a·b 원본 줄 번호 */
   hunks: { a: number[]; b: number[] }[]
   /** 줄 번호 → 덩어리 번호 */
   hunkOfA: Map<number, number>
@@ -44,65 +44,131 @@ export interface MdDiff {
   segB: Map<number, Segment[]>
 }
 
-const isSpace = (t: string) => t !== '\n' && /^\s+$/.test(t)
-const tokens = (lines: string[]) => lines.flatMap((l) => [...l.split(/(\s+)/).filter(Boolean), '\n'])
-
-/** 덩어리 안 줄들을 단어 단위로 비교해 줄마다 조각으로 나눈다. */
-function wordSegments(linesA: string[], linesB: string[]): [Segment[][], Segment[][]] {
-  const ta = tokens(linesA)
-  const tb = tokens(linesB)
-  const ops = lcs(ta, tb, (x, y) => x === y || (isSpace(x) && isSpace(y)))
-  const changedA = new Set(ops.filter((o) => o[0] === 'a').map((o) => o[1]))
-  const changedB = new Set(ops.filter((o) => o[0] === 'b').map((o) => o[2]))
-  const split = (toks: string[], changed: Set<number>) => {
-    const out: Segment[][] = [[]]
-    toks.forEach((t, n) => {
-      if (t === '\n') return out.push([])
-      out[out.length - 1].push({ text: t, changed: changed.has(n) && !isSpace(t) })
-    })
-    out.pop()
-    return out
-  }
-  return [split(ta, changedA), split(tb, changedB)]
-}
+const isSpace = (t: string) => /^\s+$/.test(t)
+const isHeading = (line: string) => /^\s*#/.test(line)
+const stripBold = (text: string) => text.replace(/\*\*|<\/?b>/g, '')
 
 /**
- * 두 .md의 줄 단위 차이. 빈 줄만 다른 것은 차이로 세지 않는다(r-1은 문단 사이 빈 줄을 덜 넣는다).
- * 줄 앞뒤 공백도 무시한다.
+ * 형식 차이를 지운 글. 굵게(`**`, `<b>`)를 빼고, 제목 줄(#)은 대소문자를 무시한다.
+ * 모델마다 형식이 달라(예: LlamaParse는 제목을 대문자로, 굵게를 `**`로 쓰고 r-1 계열은 `<b>`로 쓴다) 모든 비교에 쓴다.
+ */
+export function normalizeFormat(text: string, heading: boolean): string {
+  const s = stripBold(text)
+  return heading ? s.toLowerCase() : s
+}
+
+/** 비교 단위. 이어지는 일반 글 줄은 한 문단(여러 줄, para)이고, 나머지는 줄 하나다. */
+interface Unit {
+  lines: number[]
+  key: string
+  para: boolean
+}
+
+// 합치지 않고 줄마다 따로 비교하는 줄: 제목, 목록 항목, 마크다운 표, 인용, HTML 표 태그. 코드 블록 안 줄도 따로 둔다.
+const STANDALONE = /^\s*(#|[-*+]\s|\d+[.)]\s|\||>)|<\/?(table|thead|tbody|tr|td|th)\b/i
+const FENCE = /^\s*```/
+
+/** .md 줄들을 비교 단위로 나눈다. 빈 줄은 문단을 끊을 뿐 단위가 되지 않는다. */
+function units(lines: string[]): Unit[] {
+  const key = (i: number) => normalizeFormat(lines[i], isHeading(lines[i])).replace(/\s+/g, ' ').trim()
+  const out: Unit[] = []
+  let para: number[] = []
+  let inCode = false
+  const flush = () => {
+    if (para.length) out.push({ lines: para, key: para.map(key).join(' '), para: true })
+    para = []
+  }
+  lines.forEach((l, i) => {
+    const fence = FENCE.test(l)
+    if (!l.trim() && !fence) return flush()
+    if (fence || inCode || STANDALONE.test(l)) {
+      flush()
+      out.push({ lines: [i], key: key(i), para: false })
+      if (fence) inCode = !inCode
+      return
+    }
+    para.push(i)
+  })
+  flush()
+  return out
+}
+
+/** 비교할 단어 하나. n은 원본 줄을 공백 포함해 나눈 조각 번호다. */
+interface Word {
+  line: number
+  n: number
+  key: string
+  heading: boolean
+}
+
+const pieces = (line: string) => line.split(/(\s+)/).filter(Boolean)
+
+/** 줄들의 단어. 형식 표시만 있는 조각(예: "**")은 단어로 세지 않는다. */
+function words(lines: string[], idx: number[]): Word[] {
+  return idx.flatMap((i) =>
+    pieces(lines[i]).flatMap((t, n) => {
+      const key = stripBold(t)
+      return isSpace(t) || !key ? [] : [{ line: i, n, key, heading: isHeading(lines[i]) }]
+    }),
+  )
+}
+
+const sameWord = (x: Word, y: Word) =>
+  x.key === y.key || ((x.heading || y.heading) && x.key.toLowerCase() === y.key.toLowerCase())
+
+/**
+ * 두 .md의 글자 차이. 줄이 아니라 블록 단위로 비교해 모델이 줄을 어디서 끊는지는 차이로 세지 않는다.
+ * 빈 줄 사이의 이어지는 일반 글 줄은 공백 하나로 이어 한 문단으로 비교하고, 제목·목록·표·코드·인용은 줄마다 비교한다.
+ * 형식 차이(normalizeFormat)도 세지 않는다. 결과의 줄 번호는 원본 줄이며, 다른 단어가 든 줄만 덩어리에 들어간다.
  */
 export function diffMd(mdA: string, mdB: string): MdDiff {
   const a = mdA.split('\n')
   const b = mdB.split('\n')
-  const ia = a.flatMap((l, i) => (l.trim() ? [i] : []))
-  const ib = b.flatMap((l, i) => (l.trim() ? [i] : []))
-  const ops = lcs(
-    ia.map((i) => a[i].trim()),
-    ib.map((i) => b[i].trim()),
-    (x, y) => x === y,
-  )
-  const hunks: MdDiff['hunks'] = []
-  let cur: MdDiff['hunks'][number] | null = null
+  const ua = units(a)
+  const ub = units(b)
+  const ops = lcs(ua, ub, (x, y) => x.key === y.key)
+
+  // 같지 않은 단위가 이어진 묶음
+  const groups: { a: Unit[]; b: Unit[] }[] = []
+  let cur: (typeof groups)[number] | null = null
   for (const [t, x, y] of ops) {
     if (t === 'same') {
       cur = null
       continue
     }
-    if (!cur) hunks.push((cur = { a: [], b: [] }))
-    if (t === 'a') cur.a.push(ia[x])
-    else cur.b.push(ib[y])
+    if (!cur) groups.push((cur = { a: [], b: [] }))
+    if (t === 'a') cur.a.push(ua[x])
+    else cur.b.push(ub[y])
   }
+
+  const hunks: MdDiff['hunks'] = []
   const hunkOfA = new Map<number, number>()
   const hunkOfB = new Map<number, number>()
   const segA = new Map<number, Segment[]>()
   const segB = new Map<number, Segment[]>()
-  hunks.forEach((h, k) => {
-    const [sa, sb] = wordSegments(
-      h.a.map((i) => a[i]),
-      h.b.map((i) => b[i]),
-    )
-    h.a.forEach((i, n) => (hunkOfA.set(i, k), segA.set(i, sa[n])))
-    h.b.forEach((i, n) => (hunkOfB.set(i, k), segB.set(i, sb[n])))
-  })
+  for (const g of groups) {
+    // 묶음 안 단어를 비교해, 다른 단어와 그 단어가 든 원본 줄만 남긴다.
+    const wa = words(a, g.a.flatMap((u) => u.lines))
+    const wb = words(b, g.b.flatMap((u) => u.lines))
+    const wops = lcs(wa, wb, sameWord)
+    const changedA = new Set(wops.filter((o) => o[0] === 'a').map((o) => `${wa[o[1]].line}:${wa[o[1]].n}`))
+    const changedB = new Set(wops.filter((o) => o[0] === 'b').map((o) => `${wb[o[2]].line}:${wb[o[2]].n}`))
+    const linesOf = (changed: Set<string>) => [...new Set([...changed].map((k) => Number(k.split(':')[0])))].sort((p, q) => p - q)
+    let h = { a: linesOf(changedA), b: linesOf(changedB) }
+    if (!h.a.length && !h.b.length) {
+      // 단어는 같은데 단위가 다르다. 문단끼리면 문단을 나눈 곳만 다른 것이라 세지 않고,
+      // 표·목록·코드·제목·인용이 끼면 줄 나눔(구조)이 다른 것이라 그 단위의 줄 전체를 차이로 둔다.
+      const structural = (us: Unit[]) => us.filter((u) => !u.para).flatMap((u) => u.lines)
+      h = { a: structural(g.a), b: structural(g.b) }
+      if (!h.a.length && !h.b.length) continue
+    }
+    const k = hunks.length
+    hunks.push(h)
+    const segs = (line: string, i: number, changed: Set<string>) =>
+      pieces(line).map((text, n) => ({ text, changed: changed.has(`${i}:${n}`) }))
+    h.a.forEach((i) => (hunkOfA.set(i, k), segA.set(i, segs(a[i], i, changedA))))
+    h.b.forEach((i) => (hunkOfB.set(i, k), segB.set(i, segs(b[i], i, changedB))))
+  }
   return { a, b, hunks, hunkOfA, hunkOfB, segA, segB }
 }
 
@@ -143,8 +209,8 @@ const CONTAINED = 0.6 // 다른 상자 안에 자기 넓이의 이 비율 이상
 const SAME_BOX = 0.5 // 겹침(IoU)이 이 이상이면 같은 상자
 const EXACT_BOX = 0.85 // 같은 상자 중 겹침이 이 미만이면 "위치 조금 다름"
 
-/** mini 상자(A)와 비교 모델 상자(B, 이름 nameB)를 맞춰 차이 항목을 위에서 아래 순서로 만든다. 같은 상자는 넣지 않는다. */
-export function compareBoxes(A: ModelBox[], B: ModelBox[], nameB = 'r-1'): BoxDiffItem[] {
+/** A 모델 상자와 B 모델 상자를 맞춰 차이 항목을 위에서 아래 순서로 만든다. 같은 상자는 넣지 않는다. 이름은 설명 글에 쓴다. */
+export function compareBoxes(A: ModelBox[], B: ModelBox[], nameA = 'mini', nameB = 'r-1'): BoxDiffItem[] {
   const usedA = new Set<number>()
   const usedB = new Set<number>()
   const items: Omit<BoxDiffItem, 'major'>[] = []
@@ -156,7 +222,7 @@ export function compareBoxes(A: ModelBox[], B: ModelBox[], nameB = 'r-1'): BoxDi
     if (kids.length < 2) return
     kids.forEach((i) => usedA.add(i))
     usedB.add(j)
-    items.push({ kind: 'merge', a: kids, b: [j], text: `${nameB}이(가) mini 상자 ${kids.length}개(${labels(A, kids)})를 하나(${b.label})로 합침` })
+    items.push({ kind: 'merge', a: kids, b: [j], text: `${nameB}이(가) ${nameA} 상자 ${kids.length}개(${labels(A, kids)})를 하나(${b.label})로 합침` })
   })
   A.forEach((a, i) => {
     if (usedA.has(i)) return
@@ -164,7 +230,7 @@ export function compareBoxes(A: ModelBox[], B: ModelBox[], nameB = 'r-1'): BoxDi
     if (kids.length < 2) return
     kids.forEach((j) => usedB.add(j))
     usedA.add(i)
-    items.push({ kind: 'split', a: [i], b: kids, text: `mini가 ${nameB} 상자 ${kids.length}개(${labels(B, kids)})를 하나(${a.label})로 합침` })
+    items.push({ kind: 'split', a: [i], b: kids, text: `${nameA}${nameA === 'mini' ? '가' : '이(가)'} ${nameB} 상자 ${kids.length}개(${labels(B, kids)})를 하나(${a.label})로 합침` })
   })
   A.forEach((a, i) => {
     if (usedA.has(i)) return
@@ -179,11 +245,11 @@ export function compareBoxes(A: ModelBox[], B: ModelBox[], nameB = 'r-1'): BoxDi
     usedB.add(best)
     const b = B[best]
     if (a.label !== b.label)
-      items.push({ kind: 'label', a: [i], b: [best], text: `같은 자리, 종류가 다름: mini ${a.label} / ${nameB} ${b.label}` })
+      items.push({ kind: 'label', a: [i], b: [best], text: `같은 자리, 종류가 다름: ${nameA} ${a.label} / ${nameB} ${b.label}` })
     else if (bestIou < EXACT_BOX)
       items.push({ kind: 'shift', a: [i], b: [best], text: `같은 상자(${a.label}), 위치가 조금 다름 (겹침 ${Math.round(bestIou * 100)}%)` })
   })
-  A.forEach((a, i) => usedA.has(i) || items.push({ kind: 'onlyA', a: [i], b: [], text: `mini에만 있는 상자 (${a.label})` }))
+  A.forEach((a, i) => usedA.has(i) || items.push({ kind: 'onlyA', a: [i], b: [], text: `${nameA}에만 있는 상자 (${a.label})` }))
   B.forEach((b, j) => usedB.has(j) || items.push({ kind: 'onlyB', a: [], b: [j], text: `${nameB}에만 있는 상자 (${b.label})` }))
 
   const top = (it: Omit<BoxDiffItem, 'major'>) => Math.min(...it.a.map((i) => A[i].bbox[1]), ...it.b.map((j) => B[j].bbox[1]))

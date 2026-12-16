@@ -27,6 +27,21 @@ export const GROUPS = [
 
 export type GroupId = (typeof GROUPS)[number]['id']
 
+/**
+ * 페이지 목록의 큰 탭(1단). 그 아래 작은 탭(2단)은 groups 순서대로 보인다. 큰 탭을 누르면 첫 번째 작은 탭으로 간다.
+ * '전체'는 모델의 한 종류가 아니라 모든 쪽이라 큰 탭이며, 작은 탭이 없다.
+ */
+export const SECTIONS: { id: string; label: string; groups: GroupId[] }[] = [
+  { id: 'all', label: '전체', groups: ['all'] },
+  { id: 'routed', label: '보낸 모델 별 페이지', groups: ['routed-mini', 'routed-r1', 'routed-llama'] },
+  { id: 'gap', label: '점수 차이별 페이지', groups: ['l2-higher', 'similar', 'l2-lower', 'no-score', 'l1-but-l2-higher'] },
+]
+
+/** 작은 탭(group)이 속한 큰 탭. 주소에는 group만 남기므로 큰 탭은 이것으로 알아낸다. */
+export function sectionOf(group: GroupId) {
+  return SECTIONS.find((s) => s.groups.includes(group)) ?? SECTIONS[0]
+}
+
 export function isGroupId(value: string | null): value is GroupId {
   return GROUPS.some((g) => g.id === value)
 }
