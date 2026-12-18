@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="ko" class="theme-light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>parser-router 파이프라인 구조</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { interpolate-size: allow-keywords; }
+
+    html.theme-dark {
+      --bg: #0A0A0A; --surface: #141414; --surface-hover: #1C1C1C;
+      --border: rgba(255,255,255,0.10);
+      --text: #EDEDED; --text-secondary: #9a9a9a;
+      --accent: #3b82f6; --accent-secondary: #8b5cf6;
+      --positive: #10b981; --negative: #f43f5e; --warning: #f59e0b;
+    }
+    html.theme-light {
+      --bg: #FAFAF9; --surface: #FFFFFF; --surface-hover: #F5F5F4;
+      --border: rgba(0,0,0,0.10);
+      --text: #0f172a; --text-secondary: #64748b;
+      --accent: #2563eb; --accent-secondary: #7c3aed;
+      --positive: #059669; --negative: #e11d48; --warning: #d97706;
+    }
+
+    body {
+      font-family: 'Noto Sans KR', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg); color: var(--text);
+      line-height: 1.6; -webkit-font-smoothing: antialiased;
+      transition: background 0.3s, color 0.3s; scrollbar-gutter: stable;
+    }
+    h1,h2,h3,h4 { color: var(--text); letter-spacing: -0.03em; line-height: 1.2; text-wrap: balance; }
+    h1 { font-size: 3rem; font-weight: 700; }
+    h2 { font-size: 2rem; font-weight: 600; }
+    h3 { font-size: 1.5rem; font-weight: 500; }
+    body, p, li, td, th, span, label { font-weight: 400; font-size: 1rem; }
+    p, li, td, th, span, label { color: var(--text); }
+    .text-secondary, .muted { color: var(--text-secondary); }
+    code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.875rem; }
+    code { background: var(--surface-hover); border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px; }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 24px; transition: box-shadow 0.2s ease; }
+    .card:hover { box-shadow: 0 0 0 1px var(--border), 0 8px 16px rgba(0,0,0,0.08); }
+
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+    .animate { animation: fadeInUp 0.6s ease-out both; }
+    .animate.delay-1 { animation-delay: 0.1s; } .animate.delay-2 { animation-delay: 0.2s; } .animate.delay-3 { animation-delay: 0.3s; }
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+    @media print {
+      body { background: white !important; color: black !important; }
+      .viz-menu, .skip-to-content { display: none !important; }
+      .reveal { opacity: 1 !important; transform: none !important; }
+      .card { break-inside: avoid; border: 1px solid #ddd; box-shadow: none; }
+      * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    }
+    @page { margin: 1in; }
+
+    .viz-menu { position: fixed; top: 16px; right: 16px; z-index: 9999; }
+    .viz-menu-toggle { width: 44px; height: 44px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); color: var(--text); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+    .viz-menu-toggle:hover { background: var(--surface-hover); }
+    .viz-menu-dropdown { position: absolute; top: 52px; right: 0; min-width: 200px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 8px; opacity: 0; visibility: hidden; transform: translateY(-8px); transition: all 0.2s; }
+    .viz-menu-dropdown.open { opacity: 1; visibility: visible; transform: translateY(0); }
+    .viz-menu-dropdown button { width: 100%; padding: 10px 14px; border: none; border-radius: 8px; background: transparent; color: var(--text); font-size: 14px; font-family: inherit; cursor: pointer; text-align: left; display: flex; align-items: center; gap: 10px; }
+    .viz-menu-dropdown button:hover { background: var(--surface-hover); }
+    .skip-to-content { position: absolute; top: -40px; left: 6px; background: var(--accent); color: white; padding: 8px 12px; text-decoration: none; border-radius: 4px; opacity: 0; pointer-events: none; z-index: 10000; }
+    .skip-to-content:focus { top: 6px; opacity: 1; pointer-events: auto; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .container { max-width: 1180px; margin: 0 auto; padding: 48px 24px; }
+    section { margin-bottom: 64px; }
+    .hero p.lead { font-size: 1.25rem; color: var(--text-secondary); max-width: 760px; margin-top: 16px; }
+    .eyebrow { font-size: 0.875rem; font-weight: 600; color: var(--accent); letter-spacing: 0.04em; margin-bottom: 12px; display: block; }
+    .section-head { margin-bottom: 24px; }
+    .section-head p { color: var(--text-secondary); margin-top: 8px; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+    .chip { padding: 10px 16px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-family: inherit; font-size: 0.9375rem; cursor: pointer; transition: all 0.15s; }
+    .chip:hover { background: var(--surface-hover); }
+    .chip[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+    .detail { position: sticky; top: 24px; }
+
+    .flow { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+    .arrow { align-self: center; width: 2px; height: 24px; background: var(--border); position: relative; transition: background 0.2s; }
+    .arrow.on { background: var(--accent); }
+    .arrow::after { content: ""; position: absolute; bottom: -1px; left: -4px; border: 5px solid transparent; border-top: 7px solid var(--border); border-bottom: 0; transition: border-top-color 0.2s; }
+    .arrow.on::after { border-top-color: var(--accent); }
+
+    .node { display: grid; grid-template-columns: 40px 1fr auto; gap: 14px; align-items: center; text-align: left; width: 100%; padding: 16px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-family: inherit; cursor: pointer; transition: opacity 0.2s, border-color 0.2s, box-shadow 0.2s; }
+    .node:hover { box-shadow: 0 8px 16px rgba(0,0,0,0.08); }
+    .node.dim { opacity: 0.38; }
+    .node.sel { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+    .node .num { width: 40px; height: 40px; border-radius: 10px; background: var(--surface-hover); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-weight: 600; }
+    .node.on .num { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .node .t { font-weight: 600; font-size: 1.0625rem; display: block; }
+    .node .s { color: var(--text-secondary); font-size: 0.875rem; display: block; margin-top: 2px; }
+    .tag { font-size: 0.75rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); white-space: nowrap; }
+    .tag.fixed { color: var(--warning); border-color: var(--warning); }
+    .tag.paid { color: var(--accent); border-color: var(--accent); }
+    .tag.free { color: var(--positive); border-color: var(--positive); }
+
+    .branches { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .branch { padding: 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); cursor: pointer; text-align: left; font-family: inherit; color: var(--text); transition: opacity 0.2s, border-color 0.2s; }
+    .branch.dim { opacity: 0.38; }
+    .branch.on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+    .branch.sel { border-color: var(--accent); }
+    .branch b { display: block; font-weight: 600; }
+    .branch .cost { display: block; font-size: 1.25rem; font-weight: 600; margin-top: 6px; }
+    .branch small { color: var(--text-secondary); font-size: 0.8125rem; display: block; margin-top: 4px; }
+
+    .detail h3 { margin-bottom: 8px; }
+    .detail .where { display: inline-block; margin: 4px 0 16px; }
+    .detail ul { padding-left: 20px; margin: 12px 0; }
+    .detail li { margin-bottom: 6px; }
+    .detail .pill-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .callout { border-left: 3px solid var(--warning); background: var(--surface-hover); padding: 12px 14px; border-radius: 0 8px 8px 0; margin-top: 16px; }
+
+    .cost-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .cost-big { font-size: 2.25rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
+    .bar-row { display: grid; grid-template-columns: 150px 1fr 70px; gap: 12px; align-items: center; margin: 10px 0; font-size: 0.9375rem; }
+    .bar-track { height: 14px; background: var(--surface-hover); border-radius: 7px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; background: var(--accent); border-radius: 7px; transition: width 0.4s ease; }
+    .bar-row.cur .bar-fill { background: var(--accent-secondary); }
+    .bar-row.cur span:first-child { font-weight: 600; }
+    .bar-row span:last-child { text-align: right; }
+
+    .fixed-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .fixed-item { border-left: 3px solid var(--negative); }
+    .fixed-item.soft { border-left-color: var(--warning); }
+    .fixed-item h4 { font-size: 1.0625rem; font-weight: 600; margin-bottom: 6px; }
+    .fixed-item p { color: var(--text-secondary); font-size: 0.9375rem; }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .detail { position: static; }
+      .branches { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      h1 { font-size: 2.5rem; }
+      .container { padding: 32px 16px; }
+      .bar-row { grid-template-columns: 110px 1fr 62px; }
+    }
+    @media (max-width: 375px) {
+      body { overflow-x: hidden; }
+      .card { padding: 16px; }
+      .node { grid-template-columns: 36px 1fr; }
+      .node .tag { grid-column: 2; justify-self: start; }
+      .fixed-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-to-content">본문으로 건너뛰기</a>
+
+  <div class="viz-menu">
+    <button class="viz-menu-toggle" onclick="toggleMenu()" aria-label="메뉴">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <line x1="3" y1="5" x2="17" y2="5"/><line x1="3" y1="10" x2="17" y2="10"/><line x1="3" y1="15" x2="17" y2="15"/>
+      </svg>
+    </button>
+    <div class="viz-menu-dropdown" id="vizMenuDropdown">
+      <button onclick="cycleTheme()"><span id="themeIcon">☀️</span><span id="themeLabel">Light</span></button>
+      <button onclick="downloadImage()"><span>📥</span><span>PNG 저장</span></button>
+      <button onclick="window.print()"><span>🖨️</span><span>인쇄 / PDF</span></button>
+    </div>
+  </div>
+
+  <main id="main-content" role="main">
+    <div class="container">
+
+      <section class="hero" aria-labelledby="title">
+        <span class="eyebrow animate">parser-router · 현재 구조 (코드 기준)</span>
+        <h1 id="title" class="animate delay-1">쪽 하나가 .md가 되기까지</h1>
+        <p class="lead animate delay-2">모든 쪽은 먼저 <code>r-1-mini</code>로 파싱됩니다. 그 결과를 보고 그대로 쓸지, <code>r-1</code>이나 LlamaParse로 다시 파싱할지가 정해집니다. 아래 시나리오를 고르고 단계를 눌러 보세요.</p>
+      </section>
+
+      <section aria-labelledby="flow-title" data-reveal>
+        <div class="section-head">
+          <h2 id="flow-title">흐름</h2>
+          <p>쪽의 모양을 고르면 지나가는 길이 강조됩니다. 단계를 누르면 오른쪽에 코드 위치와 설명이 나옵니다.</p>
+        </div>
+
+        <div class="chips" role="group" aria-label="시나리오 선택" id="chips"></div>
+
+        <div class="layout" style="margin-top:28px;">
+          <div class="flow" id="flow" aria-label="파이프라인 단계"></div>
+          <aside class="card detail" id="detail" aria-live="polite"></aside>
+        </div>
+      </section>
+
+      <section aria-labelledby="cost-title" data-reveal>
+        <div class="section-head">
+          <h2 id="cost-title">비용</h2>
+          <p>쪽당 목록 가격입니다(<code>pricing.py</code>). 쪽 수를 바꿔 합계를 볼 수 있습니다.</p>
+        </div>
+        <div class="cost-grid">
+          <div class="card">
+            <span class="muted">선택한 시나리오, 쪽당</span>
+            <div class="cost-big" id="costPage">$0.001</div>
+            <p class="muted" id="costNote" style="margin-top:8px;"></p>
+          </div>
+          <div class="card">
+            <label for="pages" class="muted">쪽 수</label>
+            <input id="pages" type="range" min="1" max="1000" value="100" style="width:100%; margin: 10px 0;">
+            <div class="cost-big"><span id="pagesVal">100</span>쪽 → <span id="costTotal">$0.10</span></div>
+            <p class="muted" style="margin-top:8px;">Jev 판정 비용은 쪽마다 달라 합계에 넣지 않았습니다.</p>
+          </div>
+        </div>
+        <div class="card" style="margin-top:16px;">
+          <h3 style="font-size:1.25rem; margin-bottom:12px;">시나리오별 쪽당 비용 (Jev 제외)</h3>
+          <div id="bars"></div>
+        </div>
+      </section>
+
+      <section aria-labelledby="fixed-title" data-reveal>
+        <div class="section-head">
+          <h2 id="fixed-title">고정된 부분</h2>
+          <p>바꾸려면 코드를 고쳐야 하는 곳입니다. 빨간 줄은 구조에 박힌 것, 노란 줄은 값이나 규칙이 고정된 것입니다.</p>
+        </div>
+        <div class="fixed-grid">
+          <article class="card fixed-item">
+            <h4>파서를 고르는 옵션이 없습니다</h4>
+            <p><code>cli.py</code>의 인자는 <code>pdf</code>, <code>--page</code>, <code>--out</code>뿐입니다. 첫 파서는 <code>decide()</code>가 항상 <code>r-1-mini</code>로 정합니다(<code>decider.py:30</code>).</p>
+          </article>
+          <article class="card fixed-item">
+            <h4>키 3개가 항상 필요합니다</h4>
+            <p>Reducto, Jev, LlamaParse 키를 실행 전에 모두 확인합니다(<code>cli.py:48</code>). 쓰지 않는 실행도 키가 없으면 막힙니다.</p>
+          </article>
+          <article class="card fixed-item">
+            <h4>재파싱 규칙이 정규식입니다</h4>
+            <p>병합 칸은 <code>rowspan</code>이나 <code>colspan</code>이 2 이상인 HTML 표로 판단합니다(<code>decider.py:24</code>). mini가 놓친 표나 차트는 걸러지지 않습니다.</p>
+          </article>
+          <article class="card fixed-item">
+            <h4>첫 파싱과 재파싱이 한 함수에 섞여 있습니다</h4>
+            <p><code>run()</code> 하나가 첫 파싱, Jev 판정, 재파싱, 저장을 모두 합니다(<code>pipeline.py:50</code>). 파서만 바꾸기 어렵습니다.</p>
+          </article>
+          <article class="card fixed-item soft">
+            <h4>Jev는 차트 판정 하나만 합니다</h4>
+            <p>mini 출력에 그림이 있는 쪽만 호출하고, 확률 0.5 이상이면 차트로 봅니다. 0.5는 측정으로 정한 값이 아닙니다(설계 문서).</p>
+          </article>
+          <article class="card fixed-item soft">
+            <h4>모델 이름이 세 개로 박혀 있습니다</h4>
+            <p><code>pricing.py</code>의 가격표가 <code>r-1-mini</code>, <code>r-1</code>, <code>llamaparse-agentic-plus</code> 셋뿐이고, 모르는 이름은 <code>RouterError</code>를 냅니다.</p>
+          </article>
+          <article class="card fixed-item soft">
+            <h4>한 번에 한 쪽만 처리합니다</h4>
+            <p>입력은 PDF 하나와 쪽 번호 하나입니다. 여러 쪽이나 폴더를 돌리는 기능은 <code>TODO.md</code>에 남아 있습니다.</p>
+          </article>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+    var COST = { mini: 0.001, r1: 0.01, llama: 0.0375 };
+
+    function toggleMenu() {
+      var dropdown = document.getElementById('vizMenuDropdown');
+      if (dropdown) dropdown.classList.toggle('open');
+    }
+    document.addEventListener('click', function(e) {
+      var dropdown = document.getElementById('vizMenuDropdown');
+      if (!e.target.closest('.viz-menu') && dropdown) dropdown.classList.remove('open');
+    });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        var dropdown = document.getElementById('vizMenuDropdown');
+        if (dropdown) dropdown.classList.remove('open');
+      }
+    });
+
+    var savedTheme = localStorage.getItem('viz-theme');
+    var currentTheme = savedTheme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    function applyTheme(t) {
+      document.documentElement.className = 'theme-' + t;
+      document.getElementById('themeIcon').textContent = t === 'dark' ? '🌙' : '☀️';
+      document.getElementById('themeLabel').textContent = t === 'dark' ? 'Dark' : 'Light';
+      localStorage.setItem('viz-theme', t);
+      currentTheme = t;
+      if (typeof onThemeChange === 'function') onThemeChange();
+    }
+    function cycleTheme() { applyTheme(currentTheme === 'dark' ? 'light' : 'dark'); }
+    function onThemeChange() {}
+    applyTheme(currentTheme);
+
+    document.querySelectorAll('[data-reveal]').forEach(function(el) { el.classList.add('reveal'); });
+    var revealObserver = new IntersectionObserver(function(entries) {
+      entries.forEach(function(e) { if (e.isIntersecting) { e.target.classList.add('visible'); revealObserver.unobserve(e.target); } });
+    }, { threshold: 0.05 });
+    document.querySelectorAll('.reveal').forEach(function(el) { revealObserver.observe(el); });
+
+    async function downloadImage() {
+      var menu = document.querySelector('.viz-menu');
+      menu.style.display = 'none';
+      try {
+        var url = await htmlToImage.toPng(document.body, { quality: 1, pixelRatio: 2 });
+        var a = document.createElement('a'); a.href = url;
+        a.download = 'parser-router-pipeline-flow.png'; a.click();
+      } catch (e) { console.error('저장 실패:', e); }
+      menu.style.display = '';
+    }
+
+    var STEPS = [
+      { id: 'keys', n: 1, title: '키 확인과 입력 검사', sub: 'Reducto·Jev·LlamaParse 키, PDF 여부, 출력 폴더', tag: ['free', '무료'],
+        where: 'cli.py:48 · pipeline.py:20, 29',
+        body: [
+          '실행 전에 키 3개(<code>REDUCTO_API_KEY</code>, <code>JEV_API_KEY</code>, <code>LLAMA_CLOUD_API_KEY</code>)를 한꺼번에 확인합니다. 없는 키는 모두 알려 주고 끝냅니다.',
+          '<code>%PDF-</code>로 시작하는지, 출력 폴더에 쓸 수 있는지 유료 호출 전에 확인합니다. 돈을 낸 결과를 잃지 않기 위해서입니다.'
+        ],
+        note: '쓰지 않는 파서의 키도 없으면 실행이 막힙니다.' },
+      { id: 'extract', n: 2, title: '쪽 잘라내기', sub: '요청한 한 쪽만 PDF로 만들어 보냄', tag: ['free', '무료'],
+        where: 'pipeline.py:66 · pages.py',
+        body: [
+          '<code>extract_page()</code>가 요청한 쪽만 잘라 새 PDF로 만듭니다. 문서의 다른 쪽은 외부로 나가지 않습니다.',
+          '결과 파일 이름은 <code>&lt;이름&gt;-&lt;해시 8자&gt;-p&lt;쪽&gt;.md</code>입니다. 이름이 같아도 내용이 다르면 겹치지 않습니다.'
+        ] },
+      { id: 'decide', n: 3, title: '결정기: 처음 파서 고르기', sub: 'decide()는 항상 r-1-mini', tag: ['fixed', '고정'],
+        where: 'decider.py:30',
+        body: [
+          '<code>decide(pdf, page)</code>는 인자를 쓰지 않고 항상 <code>Decision("r-1-mini")</code>를 돌려줍니다.',
+          '<code>run()</code>이 결정기를 인자로 받긴 하지만(<code>pipeline.py:55</code>) CLI에는 연결되어 있지 않아, 테스트에서만 바꿀 수 있습니다.'
+        ],
+        note: '파서를 선택하는 옵션이 없는 이유가 이 단계입니다.' },
+      { id: 'mini', n: 4, title: 'r-1-mini로 파싱', sub: '쪽당 $0.001 · 결과를 .md와 .json으로 먼저 저장', tag: ['paid', '$0.001'],
+        where: 'reducto.py · pipeline.py:75',
+        body: [
+          'Reducto <code>r-1-mini</code>가 쪽을 마크다운으로 바꿉니다. 응답에서 그림(Figure) 블록 목록도 받아 둡니다.',
+          '재파싱이 실패해도 이미 과금된 결과가 남도록, 이 시점에 <code>.md</code>와 <code>.json</code> 기록을 먼저 저장합니다.'
+        ] },
+      { id: 'figure', n: 5, title: '그림이 있는가?', sub: 'mini 응답에 Figure 블록이 있을 때만 Jev로', tag: ['free', '무료'],
+        where: 'pipeline.py:93',
+        body: [
+          '<code>first.figures</code>가 비어 있으면 Jev를 부르지 않고 바로 7단계로 갑니다. 그림이 없는 쪽은 Jev 비용이 들지 않습니다.',
+          'mini는 차트와 사진을 모두 "그림"으로 표시하므로, 차트인지는 다음 단계에서 판정합니다.'
+        ] },
+      { id: 'jev', n: 6, title: 'Jev: 차트인가?', sub: '그림 설명 + 본문 글로 예/아니오 판정', tag: ['paid', '입력 100만 토큰당 $0.042'],
+        where: 'jev.py:31 · pricing.py:23',
+        body: [
+          '<code>judge_chart()</code>가 "차트가 있는가"를 묻고 확률을 받습니다. <b>0.5 이상이면 차트</b>로 봅니다(<code>jev.py:19</code>의 <code>CHART_THRESHOLD</code>).',
+          '이미지는 보내지 않고 mini가 뽑은 글만 보냅니다. 입력 토큰만 과금합니다.',
+          '요청이 실패하면 차트가 아닌 것으로 보고 표 규칙으로 넘어갑니다. 터미널에 경고를 내고 <code>judge.error</code>를 기록하며, 판정 비용은 더하지 않습니다.'
+        ],
+        note: '0.5라는 기준은 측정으로 정한 값이 아닙니다. 판정은 차트 여부 하나뿐입니다.' },
+      { id: 'route', n: 7, title: '배정: route()', sub: '차트 → LlamaParse · 병합 칸 표 → r-1 · 그 외 mini 유지', tag: ['fixed', '규칙 고정'],
+        where: 'decider.py:35, 45 · pipeline.py:111',
+        body: [
+          '<code>route()</code>는 mini 마크다운과 <code>has_chart</code>로 최종 모델을 정합니다.',
+          '병합 칸은 HTML 표 안의 <code>rowspan</code>·<code>colspan</code>이 2 이상인 칸이 하나라도 있는 것입니다. 칸 수는 보지 않습니다.',
+          '차트와 병합 칸 표가 함께 있으면 차트가 우선이라 LlamaParse로 갑니다. 이유(<code>reasons</code>)에는 둘 다 남습니다.'
+        ],
+        note: '이 규칙을 바꾸려면 정규식과 분기를 고쳐야 합니다. 설정 파일이나 옵션이 없습니다.' },
+      { id: 'branch', n: 8, title: '재파싱과 저장', sub: '최종 모델이 mini와 다르면 같은 쪽을 다시 파싱', tag: ['paid', '추가 비용'],
+        where: 'pipeline.py:115~149',
+        body: [
+          'mini와 같으면 여기서 끝납니다. 다르면 mini 결과를 <code>.r-1-mini.md</code>로 따로 남기고 같은 쪽을 다시 보냅니다.',
+          'LlamaParse는 작업을 만든 뒤 결과를 기다리는 방식이라, 작업 ID를 <code>unfinished_job</code>으로 먼저 기록합니다. 실패 후 다시 실행하면 새로 만들지 않고 그 작업을 조회합니다(두 번 과금 방지).',
+          '<code>.json</code>에는 모델, 이유, 단계별 시간과 비용(<code>runs</code>), 합계 <code>cost_usd</code>가 남습니다.'
+        ] }
+    ];
+
+    var BRANCHES = [
+      { id: 'mini', title: 'mini 유지', cost: '$0.001', small: '글 위주 · 단순한 표', model: 'r-1-mini' },
+      { id: 'r1', title: 'r-1로 재파싱', cost: '+ $0.01', small: '병합 칸이 있는 표', model: 'r-1' },
+      { id: 'llama', title: 'LlamaParse로 재파싱', cost: '+ $0.0375', small: '차트로 판정된 쪽', model: 'llamaparse-agentic-plus' }
+    ];
+
+    var SCENARIOS = [
+      { id: 'text', label: '글 위주', figures: false, branch: 'mini', reason: 'no_table',
+        total: COST.mini, note: '그림이 없어 Jev를 부르지 않습니다. mini 비용만 듭니다.' },
+      { id: 'simple', label: '단순한 표', figures: false, branch: 'mini', reason: 'simple_table',
+        total: COST.mini, note: '마크다운 표나 병합 칸 없는 표는 mini 결과를 그대로 씁니다.' },
+      { id: 'merged', label: '병합 칸 표', figures: false, branch: 'r1', reason: 'complex_table',
+        total: COST.mini + COST.r1, note: 'mini $0.001에 r-1 $0.01이 더해집니다. 같은 쪽을 두 번 파싱합니다.' },
+      { id: 'chart', label: '차트', figures: true, branch: 'llama', reason: 'chart',
+        total: COST.mini + COST.llama, note: 'mini $0.001에 LlamaParse $0.0375가 더해집니다. 그림이 있어 Jev 판정 비용도 붙습니다(표에는 넣지 않음).' },
+      { id: 'both', label: '차트 + 병합 칸 표', figures: true, branch: 'llama', reason: 'chart, complex_table',
+        total: COST.mini + COST.llama, note: '차트가 우선이라 LlamaParse로 갑니다. r-1은 부르지 않습니다. Jev 판정 비용이 붙습니다.' },
+      { id: 'photo', label: '사진만 있는 쪽', figures: true, branch: 'mini', reason: 'no_table',
+        total: COST.mini, note: '그림은 있지만 Jev가 차트가 아니라고 판정합니다. 재파싱은 없고 Jev 비용만 더 듭니다(표에는 넣지 않음).' }
+    ];
+
+    var state = { scenario: 'text', selected: 'decide' };
+
+    function currentScenario() {
+      return SCENARIOS.filter(function(s) { return s.id === state.scenario; })[0];
+    }
+    function fmt(v) {
+      if (v >= 0.1) return '$' + v.toFixed(2);
+      return '$' + (Math.round(v * 100000) / 100000).toString();
+    }
+    function stepActive(step, sc) {
+      if (step.id === 'jev') return sc.figures;
+      return true;
+    }
+
+    function renderChips() {
+      var el = document.getElementById('chips');
+      el.innerHTML = '';
+      SCENARIOS.forEach(function(sc) {
+        var b = document.createElement('button');
+        b.className = 'chip';
+        b.textContent = sc.label;
+        b.setAttribute('aria-pressed', sc.id === state.scenario ? 'true' : 'false');
+        b.onclick = function() { state.scenario = sc.id; render(); };
+        el.appendChild(b);
+      });
+    }
+
+    function renderFlow() {
+      var sc = currentScenario();
+      var el = document.getElementById('flow');
+      el.innerHTML = '';
+      STEPS.forEach(function(step, i) {
+        var on = stepActive(step, sc);
+        if (step.id === 'branch') {
+          var wrap = document.createElement('div');
+          wrap.className = 'branches';
+          BRANCHES.forEach(function(br) {
+            var b = document.createElement('button');
+            b.className = 'branch' + (br.id === sc.branch ? ' on' : ' dim') + (state.selected === 'br-' + br.id ? ' sel' : '');
+            b.innerHTML = '<b>' + br.title + '</b><span class="cost">' + br.cost + '</span><small>' + br.small + '</small>';
+            b.onclick = function() { state.selected = 'br-' + br.id; render(); };
+            wrap.appendChild(b);
+          });
+          var a0 = document.createElement('div'); a0.className = 'arrow on'; el.appendChild(a0);
+          el.appendChild(wrap);
+          return;
+        }
+        if (i > 0) {
+          var a = document.createElement('div');
+          a.className = 'arrow' + (on ? ' on' : '');
+          el.appendChild(a);
+        }
+        var n = document.createElement('button');
+        n.className = 'node' + (on ? ' on' : ' dim') + (state.selected === step.id ? ' sel' : '');
+        n.innerHTML = '<span class="num">' + step.n + '</span><span><span class="t">' + step.title + '</span><span class="s">' + step.sub + '</span></span><span class="tag ' + step.tag[0] + '">' + step.tag[1] + '</span>';
+        n.onclick = function() { state.selected = step.id; render(); };
+        el.appendChild(n);
+      });
+    }
+
+    function renderDetail() {
+      var sc = currentScenario();
+      var el = document.getElementById('detail');
+      var html = '';
+      if (state.selected.indexOf('br-') === 0) {
+        var br = BRANCHES.filter(function(b) { return 'br-' + b.id === state.selected; })[0];
+        var onPath = br.id === sc.branch;
+        html += '<h3>' + br.title + '</h3>';
+        html += '<span class="tag ' + (br.id === 'mini' ? 'free' : 'paid') + ' where">모델 ' + br.model + '</span>';
+        html += '<ul>';
+        if (br.id === 'mini') html += '<li>첫 파싱 결과를 그대로 <code>.md</code>로 씁니다. 추가 호출이 없습니다.</li><li>이유는 <code>simple_table</code>(표 있음) 또는 <code>no_table</code>입니다.</li>';
+        if (br.id === 'r1') html += '<li>같은 쪽을 <code>r-1</code>로 다시 보냅니다. 쪽당 $0.01입니다.</li><li>이유는 <code>complex_table</code>입니다.</li><li>mini 결과는 <code>.r-1-mini.md</code>로 남습니다.</li>';
+        if (br.id === 'llama') html += '<li>LlamaParse Agentic Plus로 다시 보냅니다. 25크레딧 × $1.50/1,000크레딧 = 쪽당 $0.0375입니다.</li><li>작업 ID를 먼저 기록해 재실행 때 두 번 과금되지 않게 합니다.</li><li>ParseBench-2에서 이 경로로 간 3쪽은 모두 <code>r-1</code>보다 점수가 낮았습니다(설계 문서). 비싼 모델이 더 좋다는 뜻이 아닙니다.</li>';
+        html += '</ul>';
+        html += '<p class="muted">' + (onPath ? '선택한 시나리오 "' + sc.label + '"가 이 길로 갑니다.' : '선택한 시나리오 "' + sc.label + '"는 이 길로 가지 않습니다.') + '</p>';
+        el.innerHTML = html;
+        return;
+      }
+      var step = STEPS.filter(function(s) { return s.id === state.selected; })[0];
+      html += '<div class="pill-row"><span class="tag ' + step.tag[0] + '">' + step.tag[1] + '</span>';
+      if (!stepActive(step, sc)) html += '<span class="tag">이 시나리오에서는 건너뜀</span>';
+      html += '</div>';
+      html += '<h3>' + step.n + '. ' + step.title + '</h3>';
+      html += '<code class="where">' + step.where + '</code>';
+      html += '<ul>' + step.body.map(function(b) { return '<li>' + b + '</li>'; }).join('') + '</ul>';
+      if (step.id === 'route') {
+        var model = BRANCHES.filter(function(b) { return b.id === sc.branch; })[0].model;
+        html += '<p><b>"' + sc.label + '" 결과:</b> <code>' + sc.reason + '</code> → ' + model + '</p>';
+      }
+      if (step.note) html += '<div class="callout"><b>참고</b> ' + step.note + '</div>';
+      el.innerHTML = html;
+    }
+
+    function renderCost() {
+      var sc = currentScenario();
+      document.getElementById('costPage').textContent = fmt(sc.total);
+      document.getElementById('costNote').textContent = sc.note;
+      var pages = parseInt(document.getElementById('pages').value, 10);
+      document.getElementById('pagesVal').textContent = pages.toLocaleString();
+      document.getElementById('costTotal').textContent = '$' + (sc.total * pages).toFixed(2);
+      var max = Math.max.apply(null, SCENARIOS.map(function(s) { return s.total; }));
+      var bars = document.getElementById('bars');
+      bars.innerHTML = '';
+      SCENARIOS.forEach(function(s) {
+        var row = document.createElement('div');
+        row.className = 'bar-row' + (s.id === sc.id ? ' cur' : '');
+        row.innerHTML = '<span>' + s.label + '</span><div class="bar-track" role="img" aria-label="' + s.label + ' ' + fmt(s.total) + '"><div class="bar-fill" style="width:' + (s.total / max * 100) + '%"></div></div><span>' + fmt(s.total) + '</span>';
+        bars.appendChild(row);
+      });
+    }
+
+    function render() {
+      renderChips();
+      renderFlow();
+      renderDetail();
+      renderCost();
+    }
+
+    document.getElementById('pages').addEventListener('input', renderCost);
+    render();
+  </script>
+</body>
+</html>
