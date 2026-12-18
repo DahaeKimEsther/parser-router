@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="ko" class="theme-dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>parser-router 설계: 샘플로 Jev 규칙 찾는 웹서비스</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <!-- ADD LANGUAGE FONTS IF NEEDED: e.g. Noto Sans KR for Korean, Noto Sans JP for Japanese -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- ADD CDN LIBRARIES HERE (Chart.js, Mermaid, etc.) -->
+  <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { interpolate-size: allow-keywords; } /* Enable smooth height:auto transitions (Chrome 129+) */
+
+    /* ===== THEMES (class-based ONLY — no @media prefers-color-scheme) ===== */
+    html.theme-dark {
+      --bg: #0A0A0A; --surface: #141414; --surface-hover: #1C1C1C;
+      --border: rgba(255,255,255,0.04);
+      --text: #EDEDED; --text-secondary: #888;
+      --accent: #3b82f6; --accent-secondary: #8b5cf6;
+      --positive: #10b981; --negative: #f43f5e; --warning: #f59e0b;
+    }
+    html.theme-light {
+      --bg: #FAFAF9; --surface: #FFFFFF; --surface-hover: #F5F5F4;
+      --border: rgba(0,0,0,0.06);
+      --text: #0f172a; --text-secondary: #64748b;
+      --accent: #2563eb; --accent-secondary: #7c3aed;
+      --positive: #059669; --negative: #e11d48; --warning: #d97706;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg); color: var(--text);
+      line-height: 1.6; -webkit-font-smoothing: antialiased;
+      letter-spacing: -0.01em; font-feature-settings: 'cv11', 'ss01';
+      transition: background 0.3s, color 0.3s;
+      scrollbar-gutter: stable;
+    }
+    h1,h2,h3,h4,h5,h6 { 
+      color: var(--text); 
+      letter-spacing: -0.03em; 
+      line-height: 1.08;
+      text-wrap: balance;
+    }
+    h1 { font-weight: 700; }
+    h2 { font-weight: 600; }
+    body, p, li, td, th, span, label { font-weight: 400; }
+    p,li,td,th,span,label { color: var(--text); }
+    .text-secondary { color: var(--text-secondary); }
+
+    /* ===== CARD ===== */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 24px;
+      transition: box-shadow 0.2s ease;
+    }
+    .card:hover {
+      box-shadow: 0 0 0 1px var(--border), 0 8px 16px rgba(0,0,0,0.08);
+    }
+
+    /* ===== ANIMATIONS (CSS-first — always reliable) ===== */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes slideInLeft {
+      from { opacity: 0; transform: translateX(-40px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes slideInRight {
+      from { opacity: 0; transform: translateX(40px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .animate { animation: fadeInUp 0.6s ease-out both; }
+    .animate.delay-1 { animation-delay: 0.1s; }
+    .animate.delay-2 { animation-delay: 0.2s; }
+    .animate.delay-3 { animation-delay: 0.3s; }
+    .animate.delay-4 { animation-delay: 0.4s; }
+    .animate.delay-5 { animation-delay: 0.5s; }
+    .animate.delay-6 { animation-delay: 0.6s; }
+
+    /* Scroll-triggered: JS adds .reveal, then .visible on scroll */
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+
+    /* ===== PRINT ===== */
+    @media print {
+      body { background: white !important; color: black !important; }
+      .viz-menu, .reveal { display: revert; opacity: 1 !important; transform: none !important; }
+      .card { break-inside: avoid; border: 1px solid #ddd; box-shadow: none; }
+      * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    }
+    @page { margin: 1in; @bottom-center { content: "Page " counter(page); font-size: 9pt; color: #666; } }
+
+    /* ===== MENU ===== */
+    .viz-menu { position: fixed; top: 16px; right: 16px; z-index: 9999; }
+    .viz-menu-toggle {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--text); cursor: pointer; display: flex;
+      align-items: center; justify-content: center;
+      backdrop-filter: blur(12px); transition: all 0.2s;
+    }
+    .viz-menu-toggle:hover { background: var(--surface-hover); }
+    .viz-menu-dropdown {
+      position: absolute; top: 52px; right: 0; min-width: 200px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 8px;
+      opacity: 0; visibility: hidden; transform: translateY(-8px);
+      transition: all 0.2s; backdrop-filter: blur(16px);
+    }
+    .viz-menu-dropdown.open { opacity: 1; visibility: visible; transform: translateY(0); }
+    .viz-menu-dropdown button {
+      width: 100%; padding: 10px 14px; border: none; border-radius: 8px;
+      background: transparent; color: var(--text); font-size: 14px;
+      font-family: inherit; cursor: pointer; text-align: left;
+      display: flex; align-items: center; gap: 10px; transition: background 0.15s;
+    }
+    .viz-menu-dropdown button:hover { background: var(--surface-hover); }
+
+    /* ===== SKIP TO CONTENT (accessibility) ===== */
+    .skip-to-content {
+      position: absolute; top: -40px; left: 6px; background: var(--accent);
+      color: white; padding: 8px 12px; text-decoration: none;
+      border-radius: 4px; opacity: 0; pointer-events: none;
+      transition: all 0.2s; z-index: 10000;
+    }
+    .skip-to-content:focus { top: 6px; opacity: 1; pointer-events: auto; }
+
+    /* ===== DETAILS ACCORDION (Chrome 120+ exclusive, 131+ animated) ===== */
+    details { overflow: hidden; }
+    details summary { cursor: pointer; list-style: none; }
+    details summary::-webkit-details-marker { display: none; }
+    ::details-content {
+      transition: block-size 0.3s ease, opacity 0.3s ease;
+      block-size: 0; opacity: 0; overflow: hidden;
+    }
+    details[open]::details-content { block-size: auto; opacity: 1; }
+
+    /* ===== POPOVER (Chrome 114+, zero-JS tooltips/panels) ===== */
+    [popover] {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 16px; max-width: 320px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.2); color: var(--text);
+    }
+    [popover]::backdrop { background: rgba(0,0,0,0.3); }
+
+    /* ===== ADD YOUR STYLES BELOW ===== */
+    :root { --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    html.theme-dark { --line: rgba(255,255,255,0.22); --accent-soft: rgba(59,130,246,0.16); }
+    html.theme-light { --line: #cbd5e1; --accent-soft: #dbeafe; }
+    body { font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; line-height: 1.7; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 56px 24px 96px; }
+    section { margin-bottom: 64px; }
+    h1 { font-size: 3rem; margin-bottom: 16px; }
+    h2 { font-size: 2rem; margin-bottom: 8px; }
+    h3 { font-size: 1.5rem; font-weight: 500; }
+    h2 + .lead { margin-bottom: 24px; }
+    .lead { color: var(--text-secondary); max-width: 760px; }
+    .eyebrow { font-size: 0.9rem; color: var(--accent); font-weight: 600; margin-bottom: 12px; }
+    code { font-family: var(--font-mono); font-size: 0.86em; background: var(--accent-soft); padding: 1px 6px; border-radius: 4px; color: var(--text); }
+    .nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 8px; }
+    .nav a { font-size: 0.9rem; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); color: var(--text); text-decoration: none; }
+    .nav a:hover { background: var(--surface-hover); }
+    .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+    .card h4 { font-size: 1rem; font-weight: 600; margin-bottom: 6px; }
+    .card p, .card li { font-size: 0.95rem; }
+    .stat { font-size: 2.4rem; font-weight: 700; letter-spacing: -0.03em; }
+    .stat small { font-size: 0.9rem; font-weight: 400; color: var(--text-secondary); margin-left: 4px; }
+    .pill { display: inline-block; font-size: 0.8rem; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--line); margin-right: 6px; }
+    .pill.ok { background: rgba(16,185,129,.15); border-color: var(--positive); }
+    .pill.ready { background: var(--accent-soft); border-color: var(--accent); }
+    .pill.warn { background: rgba(245,158,11,.15); border-color: var(--warning); }
+    .dfig { margin: 8px 0 20px; padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+    .dfig svg { display: block; margin: 0 auto; color: var(--text); }
+    .dfig figcaption { margin-top: 12px; font-size: 0.9rem; color: var(--text-secondary); line-height: 1.7; }
+    .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; }
+    .newsw { background: var(--accent-soft); border: 1.5px solid var(--accent); }
+    .fixsw { border: 1.8px solid #d97706; }
+    .fig-title { font-weight: 600; margin: 28px 0 6px; font-size: 1.05rem; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 20px; }
+    .filters button { font: inherit; font-size: 0.9rem; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--text); cursor: pointer; }
+    .filters button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .steps { display: grid; gap: 8px; }
+    .step.card { padding: 12px 16px; }
+    .step header { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-bottom: 4px; }
+    .step h4 { font-size: 0.95rem; font-weight: 600; margin: 0; }
+    .step p { font-size: 0.85rem; color: var(--text-secondary); }
+    .step .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; align-items: center; }
+    .step .pill { font-size: 0.72rem; padding: 1px 8px; margin: 0; }
+    .where { font-size: 0.72rem; color: var(--accent); text-decoration: none; border-bottom: 1px dotted var(--accent); }
+    .num { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--text); color: var(--bg); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.8rem; }
+    .num.done { background: var(--positive); color: #fff; }
+    .step[data-state="done"] { border-color: var(--positive); }
+    .step[hidden] { display: none; }
+    .step details { margin-top: 10px; }
+    .step details summary { font-size: 0.9rem; color: var(--accent); font-weight: 500; }
+    .step details summary { font-size: 0.78rem; }
+    .step details ul { margin: 6px 0 0 18px; }
+    .step details li { margin-bottom: 4px; font-size: 0.82rem; }
+    .lead.sm { font-size: 0.9rem; }
+    .map { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin: 4px 0 24px; }
+    .map a { display: block; text-decoration: none; color: var(--text); border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 12px 16px; }
+    .map a:hover { background: var(--surface-hover); }
+    .map b { color: var(--accent); }
+    .map span { display: block; font-size: 0.85rem; color: var(--text-secondary); margin-top: 2px; }
+    .order { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 20px; }
+    .order a { text-decoration: none; color: var(--text); border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 3px 10px; font-weight: 600; font-size: 0.85rem; }
+    .order a.done { border-color: var(--positive); }
+    .order .arr { color: var(--text-secondary); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { font-weight: 600; color: var(--text-secondary); }
+    .table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+    .two { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+    .two ul { margin-left: 20px; }
+    .two li { margin-bottom: 8px; font-size: 0.95rem; }
+    .risk { border-left: 4px solid var(--negative); }
+    footer { color: var(--text-secondary); font-size: 0.85rem; }
+    @media (max-width: 768px) { .wrap { padding: 32px 16px 64px; } h1 { font-size: 2.5rem; } }
+    @media (max-width: 375px) { body { overflow-x: hidden; } .stat { font-size: 2rem; } }
+    @media print { .nav, .filters { display: none; } .step[hidden] { display: block; } .step details { display: block; } }
+
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;z-index:10000;padding:8px 16px;background:var(--accent);color:white;text-decoration:none;border-radius:4px;" onfocus="this.style.cssText='position:fixed;left:16px;top:16px;z-index:10000;padding:8px 16px;background:var(--accent);color:white;text-decoration:none;border-radius:4px;'" onblur="this.style.cssText='position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;'">Skip to content</a>
+  <!-- MENU -->
+  <div class="viz-menu">
+    <button class="viz-menu-toggle" onclick="toggleMenu()" aria-label="Menu">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <line x1="3" y1="5" x2="17" y2="5"/><line x1="3" y1="10" x2="17" y2="10"/><line x1="3" y1="15" x2="17" y2="15"/>
+      </svg>
+    </button>
+    <div class="viz-menu-dropdown" id="vizMenuDropdown">
+      <button onclick="cycleTheme()"><span id="themeIcon">🌙</span><span id="themeLabel">Dark</span></button>
+      <button onclick="downloadImage()"><span>📥</span><span>Download PNG</span></button>
+      <button onclick="window.print()"><span>🖨️</span><span>Print / PDF</span></button>
+    </div>
+  </div>
+
+  <!-- SKIP TO CONTENT (accessibility) -->
+  <a href="#main-content" class="skip-to-content">Skip to content</a>
+
+  <main id="main-content">
+<div class="wrap">
+<header class="animate" id="top">
+  <p class="eyebrow">parser-router 설계 문서 · 2026-12-18 · 제안(구현은 5단계만)</p>
+  <h1>샘플 쪽으로 Jev 규칙을 찾는 웹서비스</h1>
+  <p class="lead">사용자가 자기 문서의 샘플 쪽을 올리고 파서 2개와 허용 오차를 정하면, 싼 파서가 비싼 파서를 대신해도 되는 Jev 규칙을 찾아 비용 절감 폭과 함께 보여 줍니다. 이 문서는 웹서비스 전제, 코드 변경 계획, 지금 진행 상태를 한곳에 모은 것입니다.</p>
+  <nav class="nav" aria-label="목차">
+    <a href="#product">제품</a><a href="#now">지금 구조</a><a href="#next">바뀌는 구조</a><a href="#plan">단계 계획</a><a href="#metric">차이 계산식</a><a href="#decisions">결정과 미정</a><a href="#status">현재 상태</a>
+  </nav>
+</header>
+
+<section id="summary" aria-label="요약">
+  <div class="grid">
+    <article class="card animate delay-1"><h4>제품</h4><p>샘플로 규칙을 찾고, 찾은 규칙으로 다른 문서를 파싱합니다.</p></article>
+    <article class="card animate delay-2"><h4>서비스 전제</h4><p>포트폴리오 시연용, 초대받은 소수, 접속 코드 하나, 사용자가 자기 API 키 입력.</p></article>
+    <article class="card animate delay-3"><div class="stat"><span data-count="1" data-suffix="/9">1/9</span><small>단계 완료(커밋 전)</small></div><p>5단계 <code>run()</code> 나누기. 테스트 103개 통과.</p></article>
+    <article class="card animate delay-4"><h4>막힌 것</h4><p>서버 입구, 반복마다 Jev 비용 한도. 표 계산식은 나중에 논의.</p></article>
+  </div>
+</section>
+
+<section id="product">
+  <h2>목표와 제품</h2>
+  <p class="lead">목표는 비용 절감을 위한 Jev 규칙 찾기입니다. 샘플을 돌려 규칙을 찾고, 다른 문서들은 그 규칙으로 처리합니다.</p>
+  <div class="two">
+    <article class="card"><h4>사용자가 넣는 것</h4><ul>
+      <li>자기 문서의 샘플 쪽(최소 2쪽)</li><li>파서 2개(싼 것, 비싼 것)</li><li>싼 파서가 비싼 파서와 얼마나 달라도 되는지(허용 오차)</li><li>각 서비스의 API 키, 접속 코드</li></ul></article>
+    <article class="card"><h4>서비스가 하는 것</h4><ul>
+      <li>샘플 모든 쪽에 두 파서와 Jev를 돌림</li><li>비싼 파서 출력을 기준으로 쪽마다 차이를 잼(정답 없음)</li><li>허용 오차 안에서 비용이 가장 적은 Jev 규칙을 찾음</li><li>질문이 부족하면 모델이 질문을 만들거나 고치고 반복(최대 10번)</li></ul></article>
+    <article class="card"><h4>결과로 보여 주는 것</h4><ul>
+      <li>규칙, 절감률, 질문을 고친 횟수</li><li>"샘플에서 잰 값이라 다른 문서에서는 다를 수 있음"</li><li>못 찾으면 규칙 대신 이유와 숫자</li><li>실행 전에 쪽 수와 비용 추정</li></ul></article>
+    <article class="card"><h4>하지 않는 것</h4><ul>
+      <li>20% 시험 쪽 나누기(하지 않기로 함)</li><li>사람이 질문을 확인하거나 직접 쓰기</li><li>파서 3개 이상 비교</li><li>벤치마크 점수로 규칙 정하기(벤치마크는 보여 주기용)</li></ul></article>
+  </div>
+  <h3 style="margin-top:32px">서비스 전제 (2026-12-18)</h3>
+  <div class="grid" style="margin-top:12px">
+    <article class="card"><h4>포트폴리오 시연용</h4><p>초대받은 소수만 접속 코드로 들어옵니다. 로그인과 가입 화면은 만들지 않습니다.</p></article>
+    <article class="card"><h4>사용자 키</h4><p>유료 호출 비용은 사용자 계정에 쌓이고 서비스는 비용을 내지 않습니다. 사용자는 Reducto, Jev, 쓰는 파서, Anthropic 계정이 있어야 합니다.</p></article>
+    <article class="card"><h4>서버</h4><p>시연할 때만 내 컴퓨터에서 켭니다. 초대받은 사람이 터널로 직접 접속할지 화면 공유로 볼지는 정하지 않았습니다.</p></article>
+    <article class="card"><h4>기준</h4><p>일단 사용자가 직접 돌려 보는 기준으로 만듭니다.</p></article>
+  </div>
+</section>
+
+<section id="now">
+  <h2>지금 구조</h2>
+  <p class="lead">터미널에서 <code>uv run parser-router &lt;PDF&gt; --page N</code>을 치면 <code>cli.py</code>의 <code>main()</code>이 <code>pipeline.py</code>의 <code>run()</code>을 부릅니다. 쪽 하나를 처리하고 끝납니다.</p>
+  <p class="fig-title">A. 지금의 흐름 (터미널에서 쪽 하나를 처리)</p>
+  <figure class="dfig"><svg viewBox="0 0 800 608" role="img" aria-label="지금 파이프라인: cli.py에서 시작해 run() 안의 여섯 단계를 거쳐 세 갈래로 나뉘고 마지막에 기록" style="width:100%;height:auto;max-width:800px"><defs><marker id="ar1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><rect x="44" y="8" width="746" height="44" rx="8" style="fill:var(--surface);stroke:#d97706;stroke-width:1.8;"/><text x="58" y="27" text-anchor="start" style="font-family:var(--font-mono);font-size:12px;font-weight:400;opacity:.65;" fill="currentColor">cli.py</text><text x="58" y="44" text-anchor="start" style="font-family:var(--font-mono);font-size:14px;font-weight:700;" fill="currentColor">main()</text><text x="344" y="35" text-anchor="start" style="font-size:13px;font-weight:400;" fill="currentColor">키 3개가 모두 있어야 시작함</text><line x1="60" y1="54" x2="60" y2="68" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar1)"/><rect x="44" y="70" width="746" height="44" rx="8" style="fill:var(--surface);stroke:var(--line);stroke-width:1.2;"/><circle cx="24" cy="92" r="12" fill="currentColor" opacity=".9"/><text x="24" y="97" text-anchor="middle" style="font-size:12px;font-weight:700" fill="var(--surface)">1</text><text x="58" y="89" text-anchor="start" style="font-family:var(--font-mono);font-size:12px;font-weight:400;opacity:.65;" fill="currentColor">pages.py</text><text x="58" y="106" text-anchor="start" style="font-family:var(--font-mono);font-size:14px;font-weight:700;" fill="currentColor">extract_page()</text><text x="344" y="97" text-anchor="start" style="font-size:13px;font-weight:400;" fill="currentColor">쪽 하나짜리 PDF를 만듦</text><line x1="60" y1="116" x2="60" y2="130" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar1)"/><rect x="44" y="132" width="746" height="44" rx="8" style="fill:var(--surface);stroke:#d97706;stroke-width:1.8;"/><circle cx="24" cy="154" r="12" fill="currentColor" opacity=".9"/><text x="24" y="159" text-anchor="middle" style="font-size:12px;font-weight:700" fill="var(--surface)">2</text><text x="58" y="151" text-anchor="start" style="font-family:var(--font-mono);font-size:12px;font-weight:400;opacity:.65;" fill="currentColor">decider.py</text><text x="58" y="168" text-anchor="start" style="font-family:var(--font-mono);font-size:14px;font-weight:700;" fill="currentColor">decide()</text><text x="344" y="159" text-anchor="start" style="font-size:13px;font-weight:400;" fill="currentColor">항상 r-1-mini. 고를 수 없음</text><line x1="60" y1="178" x2="60" y2="192" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar1)"/><rect x="44" y="194" width="746" height="44" rx="8" style="fill:var(--surface);stroke:var(--line);stroke-width:1.2;"/><circle cx="24" cy="216" r="12" fill="currentColor" opacity=".9"/><text x="24" y="221" text-anchor="middle" style="font-size:12px;font-weight:700" fill="var(--surface)">3</text><text x="58" y="213" text-anchor="start" style="font-family:var(--font-mono);font-size:12px;font-weight:400;opacity:.65;" fill="currentColor">reducto.py</text><text x="58" y="230" text-anchor="start" style="font-family:var(--font-mono);font-size:14px;font-weight:700;" fill="currentColor">parse_page(mini)</text><text x="344" y="221" text-anchor="start" style="font-size:13px;font-weight:400;" fill="currentColor">첫 파싱 → 글과 그림 목록</text><line x1="60" y1="240" x2="60" y2="254" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar1)"/><rect x="44" y="256" width="746" height="44" rx="8" style="fill:var(--surface);stroke:var(--line);stroke-width:1.2;"/><circle cx="24" cy="278" r="12" fill="currentColor" opacity=".9"/><text x="24" y="283" text-anchor="middle" style="font-size:12px;font-weight:700" fill="var(--surface)">4</text><text x="58" y="275" text-anchor="start" style="font-family:var(--font-mono);font-size:12px;font-weight:400;opacity:.65;" fill="currentColor">pipeline.py</text><text x="58" y="292" text-anchor="start" style="font-family:var(--font-mono);font-size:14px;font-weight:700;" fill="currentColor">_save()</text><text x="344" y="283" text-anchor="start" style="font-size:13px;font-weight:400;" fill="currentColor">결과를 먼저 저장(이후 실패에 대비)</text><line x1="60" y1="302" x2="60" y2="316" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar1)"/><rect x="44" y="318" width="746" height="44" rx="8" style="fill:none;stroke:var(--line);stroke-width:1.4;stroke-dasharray:5 4;"/><circle cx="24" cy="340" r="12" fill="currentColor" opacity=".9"/><text x="24" y="345" text-anchor="middle" style="font-size:12px;font-weight:700" fill="var(--surface)">5</text><text x="58" y="337" text-anchor="start" style="font-family:var(--font-mono);font-size:12px;font-weight:400;opacity:.65;" fill="currentColor">jev.py</text><text x="58" y="354" text-anchor="start" style="font-family:var(--font-mono);font-size:14px;font-weight:700;" fill="currentColor">judge_chart()</text><text x="344" y="345" text-anchor="start" style="font-size:13px;font-weight:400;" fill="currentColor">그림이 있을 때만. 질문은 &#x27;차트인가&#x27; 하나</text><line x1="60" y1="364" x2="60" y2="378" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar1)"/><rect x="44" y="380" width="746" height="44" rx="8" style="fill:var(--surface);stroke:var(--line);stroke-width:1.2;"/><circle cx="24" cy="402" r="12" fill="currentColor" opacity=".9"/><text x="24" y="407" text-anchor="middle" style="font-size:12px;font-weight:700" fill="var(--surface)">6</text><text x="58" y="399" text-anchor="start" style="font-family:var(--font-mono);font-size:12px;font-weight:400;opacity:.65;" fill="currentColor">decider.py</text><text x="58" y="416" text-anchor="start" style="font-family:var(--font-mono);font-size:14px;font-weight:700;" fill="currentColor">route()</text><text x="344" y="407" text-anchor="start" style="font-size:13px;font-weight:400;" fill="currentColor">정규식 + 차트 여부로 최종 모델을 정함</text><line x1="400" y1="424" x2="400" y2="446" stroke="currentColor" stroke-width="1.4"/><line x1="150" y1="446" x2="650" y2="446" stroke="currentColor" stroke-width="1.4"/><line x1="150" y1="446" x2="150" y2="470" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar1)"/><text x="158" y="462" text-anchor="start" style="font-size:12px;font-weight:600;" fill="currentColor">그대로</text><rect x="40" y="470" width="220" height="64" rx="8" style="fill:var(--surface);stroke:var(--line);stroke-width:1.2;"/><text x="52" y="488" text-anchor="start" style="font-family:var(--font-mono);font-size:12px;font-weight:400;opacity:.65;" fill="currentColor">(재파싱 없음)</text><text x="52" y="507" text-anchor="start" style="font-family:var(--font-mono);font-size:13px;font-weight:700;" fill="currentColor">mini 결과 사용</text><text x="52" y="525" text-anchor="start" style="font-size:12px;font-weight:400;" fill="currentColor">여기서 끝</text><line x1="400" y1="446" x2="400" y2="470" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar1)"/><text x="408" y="462" text-anchor="start" style="font-size:12px;font-weight:600;" fill="currentColor">복잡한 표(칸 합침)</text><rect x="290" y="470" width="220" height="64" rx="8" style="fill:var(--surface);stroke:var(--line);stroke-width:1.2;"/><text x="302" y="488" text-anchor="start" style="font-family:var(--font-mono);font-size:12px;font-weight:400;opacity:.65;" fill="currentColor">reducto.py</text><text x="302" y="507" text-anchor="start" style="font-family:var(--font-mono);font-size:13px;font-weight:700;" fill="currentColor">parse_page(r-1)</text><text x="302" y="525" text-anchor="start" style="font-size:12px;font-weight:400;" fill="currentColor">r-1로 다시 파싱</text><line x1="650" y1="446" x2="650" y2="470" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar1)"/><text x="658" y="462" text-anchor="start" style="font-size:12px;font-weight:600;" fill="currentColor">차트</text><rect x="540" y="470" width="220" height="64" rx="8" style="fill:var(--surface);stroke:var(--line);stroke-width:1.2;"/><text x="552" y="488" text-anchor="start" style="font-family:var(--font-mono);font-size:12px;font-weight:400;opacity:.65;" fill="currentColor">llamaparse.py</text><text x="552" y="507" text-anchor="start" style="font-family:var(--font-mono);font-size:13px;font-weight:700;" fill="currentColor">parse_page()</text><text x="552" y="525" text-anchor="start" style="font-size:12px;font-weight:400;" fill="currentColor">작업 ID를 먼저 기록</text><line x1="400" y1="534" x2="400" y2="556" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar1)"/><line x1="650" y1="534" x2="650" y2="556" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar1)"/><rect x="384" y="556" width="406" height="44" rx="8" style="fill:var(--surface);stroke:var(--line);stroke-width:1.2;"/><text x="398" y="575" text-anchor="start" style="font-family:var(--font-mono);font-size:12px;font-weight:400;opacity:.65;" fill="currentColor">pipeline.py</text><text x="398" y="592" text-anchor="start" style="font-family:var(--font-mono);font-size:14px;font-weight:700;" fill="currentColor">_save()</text><text x="514" y="583" text-anchor="start" style="font-size:13px;font-weight:400;" fill="currentColor">모델·비용·시간을 기록</text></svg><figcaption><span class="sw fixsw"></span>주황 테두리는 지금 <b>고정된 부분</b>(키 3개 필수, 첫 파서 고정)입니다. 점선은 조건이 맞을 때만 실행됩니다. 1~6은 <code>pipeline.py</code>의 <code>run()</code> 안에서 위에서 아래로 한 번씩 실행됩니다.</figcaption></figure>
+  <p class="lead">이 흐름을 부르는 다른 곳: <code>eval/strategies.py</code>, <code>eval/collect.py</code>, <code>eval/report.py</code>(<code>route()</code>, <code>CHART_MODEL</code>), 실험 두 개(<code>_MERGED_CELL</code>, <code>_TABLE</code>). 쪽당 비용은 <code>r-1-mini</code> $0.001, <code>r-1</code> $0.01, <code>llamaparse-agentic-plus</code> $0.0375이고 Jev는 입력 100만 토큰당 $0.042입니다.</p>
+</section>
+
+<section id="next">
+  <h2>바뀌는 구조</h2>
+  <p class="lead">웹서비스에서는 사용자가 터미널을 치지 않습니다. 화면이 서버에 요청하고, 서버가 엔진의 함수를 부릅니다. 먼저 전체를 도식 E 한 장으로 보고, E의 상자 셋을 B, C, D로 하나씩 펼쳐 봅니다.</p>
+  <p class="fig-title">E. 전체 구조: 누가 무엇을 돌리나</p>
+  <figure id="figE" class="dfig"><svg viewBox="0 0 900 624" role="img" aria-label="브라우저 화면이 서버에 요청하고, 서버가 find_rule()과 run()을 부르고, 이 둘이 부품을 거쳐 외부 API를 호출하는 전체 구조" style="width:100%;height:auto;max-width:900px"><defs><marker id="ar5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><text x="10" y="14" text-anchor="start" style="font-size:12px;font-weight:700;opacity:.65;" fill="currentColor">브라우저 화면</text><rect x="10" y="22" width="430" height="58" rx="8" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6;"/><text x="24" y="46" text-anchor="start" style="font-size:14px;font-weight:700;" fill="currentColor">입력 화면 (새로 만듦)</text><text x="24" y="66" text-anchor="start" style="font-size:12px;font-weight:400;" fill="currentColor">샘플 PDF · 파서 2개 · 허용 오차 · API 키 · 접속 코드</text><rect x="460" y="22" width="430" height="58" rx="8" style="fill:var(--surface);stroke:var(--line);stroke-width:1.2;"/><text x="474" y="46" text-anchor="start" style="font-size:14px;font-weight:700;" fill="currentColor">진행·결과 화면 (web/ 재사용)</text><text x="474" y="66" text-anchor="start" style="font-size:12px;font-weight:400;" fill="currentColor">진행률 · 찾은 규칙 · 절감률 · 쪽별 확률</text><line x1="225" y1="80" x2="225" y2="112" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar5)"/><text x="235" y="102" text-anchor="start" style="font-size:12px;font-weight:0;opacity:.65;" fill="currentColor">요청</text><line x1="675" y1="112" x2="675" y2="80" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar5)"/><text x="685" y="102" text-anchor="start" style="font-size:12px;font-weight:0;opacity:.65;" fill="currentColor">결과 파일을 읽음</text><text x="10" y="108" text-anchor="start" style="font-size:12px;font-weight:700;opacity:.65;" fill="currentColor">서버 (입구)</text><rect x="10" y="118" width="880" height="100" rx="8" style="fill:none;stroke:var(--line);stroke-width:1.4;stroke-dasharray:5 4;"/><text x="24" y="140" text-anchor="start" style="font-size:12px;font-weight:400;" fill="currentColor">요청을 받아 아래 함수를 부름. 서버 도구와 입구 모양은 아직 정하지 않음</text><circle cx="868" cy="134" r="11" style="fill:var(--text)"/><text x="868" y="138" text-anchor="middle" style="font-size:11px;font-weight:700;fill:var(--bg)">S</text><rect x="24" y="156" width="160" height="46" rx="8" style="fill:var(--surface);stroke:var(--line);stroke-width:1.2;"/><text x="104" y="184" text-anchor="middle" style="font-size:12px;font-weight:700;" fill="currentColor">비용 추정</text><rect x="254" y="156" width="160" height="46" rx="8" style="fill:var(--surface);stroke:#d97706;stroke-width:1.8;"/><text x="334" y="184" text-anchor="middle" style="font-size:12px;font-weight:700;" fill="currentColor">규칙 찾기 시작</text><rect x="484" y="156" width="160" height="46" rx="8" style="fill:var(--surface);stroke:var(--line);stroke-width:1.2;"/><text x="564" y="184" text-anchor="middle" style="font-size:12px;font-weight:700;" fill="currentColor">진행 상황 보기</text><rect x="714" y="156" width="160" height="46" rx="8" style="fill:var(--surface);stroke:var(--line);stroke-width:1.2;"/><text x="794" y="184" text-anchor="middle" style="font-size:12px;font-weight:700;" fill="currentColor">찾은 규칙으로 문서 파싱</text><text x="10" y="262" text-anchor="start" style="font-size:12px;font-weight:700;opacity:.65;" fill="currentColor">엔진 (parser_router)</text><line x1="334" y1="202" x2="334" y2="272" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar5)"/><text x="344" y="244" text-anchor="start" style="font-size:12px;font-weight:0;opacity:.65;" fill="currentColor">백그라운드로 실행</text><line x1="794" y1="202" x2="794" y2="272" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar5)"/><text x="804" y="244" text-anchor="start" style="font-size:12px;font-weight:0;opacity:.65;" fill="currentColor">쪽마다</text><rect x="10" y="272" width="560" height="108" rx="8" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6;"/><text x="24" y="296" text-anchor="start" style="font-family:var(--font-mono);font-size:14px;font-weight:700;" fill="currentColor">find_rule()</text><text x="24" y="320" text-anchor="start" style="font-size:12px;font-weight:400;" fill="currentColor">1) 샘플 파싱하기: 쪽마다 parse() 두 번 + ask()</text><text x="24" y="340" text-anchor="start" style="font-size:12px;font-weight:400;" fill="currentColor">2) 차이 재기: 비싼 파서 기준으로 싼 파서가 얼마나 다른가</text><text x="24" y="360" text-anchor="start" style="font-size:12px;font-weight:400;" fill="currentColor">3) 질문 만들기: 놓친 쪽을 모델에 보내 새 질문 → 1)로 (최대 10번)</text><circle cx="500" cy="288" r="11" style="fill:var(--text)"/><text x="500" y="292" text-anchor="middle" style="font-size:11px;font-weight:700;fill:var(--bg)">6</text><circle cx="526" cy="288" r="11" style="fill:var(--text)"/><text x="526" y="292" text-anchor="middle" style="font-size:11px;font-weight:700;fill:var(--bg)">7</text><circle cx="552" cy="288" r="11" style="fill:var(--text)"/><text x="552" y="292" text-anchor="middle" style="font-size:11px;font-weight:700;fill:var(--bg)">8</text><rect x="506" y="354" width="52" height="18" rx="9" style="fill:none;stroke:var(--accent);stroke-width:1.4"/><text x="532.0" y="367" text-anchor="middle" style="font-size:11px;font-weight:700;fill:var(--accent)">→ D</text><rect x="590" y="272" width="300" height="108" rx="8" style="fill:var(--surface);stroke:var(--line);stroke-width:1.2;"/><text x="604" y="296" text-anchor="start" style="font-family:var(--font-mono);font-size:14px;font-weight:700;" fill="currentColor">run()</text><text x="604" y="320" text-anchor="start" style="font-size:12px;font-weight:400;" fill="currentColor">첫 파싱 → 저장 → Jev 판정</text><text x="604" y="340" text-anchor="start" style="font-size:12px;font-weight:400;" fill="currentColor">→ 규칙으로 파서 고름 → 재파싱</text><text x="604" y="360" text-anchor="start" style="font-size:12px;font-weight:0;opacity:.65;" fill="currentColor">(쪽 하나를 처리)</text><circle cx="836" cy="288" r="11" style="fill:#10b981"/><text x="836" y="292" text-anchor="middle" style="font-size:11px;font-weight:700;fill:#ffffff">5</text><circle cx="862" cy="288" r="11" style="fill:var(--text)"/><text x="862" y="292" text-anchor="middle" style="font-size:11px;font-weight:700;fill:var(--bg)">9</text><rect x="826" y="354" width="52" height="18" rx="9" style="fill:none;stroke:var(--accent);stroke-width:1.4"/><text x="852.0" y="367" text-anchor="middle" style="font-size:11px;font-weight:700;fill:var(--accent)">→ B</text><text x="10" y="426" text-anchor="start" style="font-size:12px;font-weight:700;opacity:.65;" fill="currentColor">부품</text><rect x="52" y="413" width="52" height="18" rx="9" style="fill:none;stroke:var(--accent);stroke-width:1.4"/><text x="78.0" y="426" text-anchor="middle" style="font-size:11px;font-weight:700;fill:var(--accent)">→ C</text><line x1="290" y1="380" x2="290" y2="408" stroke="currentColor" stroke-width="1.4"/><line x1="740" y1="380" x2="740" y2="408" stroke="currentColor" stroke-width="1.4"/><line x1="112" y1="408" x2="787" y2="408" stroke="currentColor" stroke-width="1.4"/><line x1="112" y1="408" x2="112" y2="436" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar5)"/><rect x="10" y="436" width="205" height="64" rx="8" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6;"/><text x="22" y="460" text-anchor="start" style="font-family:var(--font-mono);font-size:12px;font-weight:700;" fill="currentColor">parse(page_pdf, key)</text><text x="22" y="482" text-anchor="start" style="font-size:11px;font-weight:0;opacity:.65;" fill="currentColor">parsers.py</text><circle cx="198" cy="484" r="11" style="fill:var(--text)"/><text x="198" y="488" text-anchor="middle" style="font-size:11px;font-weight:700;fill:var(--bg)">2</text><circle cx="172" cy="484" r="11" style="fill:var(--text)"/><text x="172" y="488" text-anchor="middle" style="font-size:11px;font-weight:700;fill:var(--bg)">1</text><line x1="337" y1="408" x2="337" y2="436" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar5)"/><rect x="235" y="436" width="205" height="64" rx="8" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6;"/><text x="247" y="460" text-anchor="start" style="font-family:var(--font-mono);font-size:12px;font-weight:700;" fill="currentColor">ask(..., questions, key)</text><text x="247" y="482" text-anchor="start" style="font-size:11px;font-weight:0;opacity:.65;" fill="currentColor">jev.py</text><circle cx="423" cy="484" r="11" style="fill:var(--text)"/><text x="423" y="488" text-anchor="middle" style="font-size:11px;font-weight:700;fill:var(--bg)">3</text><line x1="562" y1="408" x2="562" y2="436" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar5)"/><rect x="460" y="436" width="205" height="64" rx="8" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6;"/><text x="472" y="460" text-anchor="start" style="font-family:var(--font-mono);font-size:12px;font-weight:700;" fill="currentColor">rules.py</text><text x="472" y="482" text-anchor="start" style="font-size:11px;font-weight:0;opacity:.65;" fill="currentColor">Rule 목록 + 고르는 함수</text><circle cx="648" cy="484" r="11" style="fill:var(--text)"/><text x="648" y="488" text-anchor="middle" style="font-size:11px;font-weight:700;fill:var(--bg)">4</text><line x1="787" y1="408" x2="787" y2="436" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar5)"/><rect x="685" y="436" width="205" height="64" rx="8" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6;"/><text x="697" y="460" text-anchor="start" style="font-family:var(--font-mono);font-size:12px;font-weight:700;" fill="currentColor">질문 만들기 모델</text><text x="697" y="482" text-anchor="start" style="font-size:11px;font-weight:0;opacity:.65;" fill="currentColor">Claude Haiku 5.5, 글만</text><circle cx="873" cy="484" r="11" style="fill:var(--text)"/><text x="873" y="488" text-anchor="middle" style="font-size:11px;font-weight:700;fill:var(--bg)">8</text><line x1="112" y1="500" x2="112" y2="540" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar5)"/><line x1="337" y1="500" x2="337" y2="540" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar5)"/><line x1="787" y1="500" x2="787" y2="540" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar5)"/><rect x="10" y="540" width="880" height="72" rx="8" style="fill:none;stroke:var(--line);stroke-width:1.4;stroke-dasharray:5 4;"/><text x="24" y="562" text-anchor="start" style="font-size:12px;font-weight:700;opacity:.65;" fill="currentColor">외부 API (사용자가 입력한 자기 키로 호출)</text><text x="450" y="594" text-anchor="middle" style="font-size:14px;font-weight:700;" fill="currentColor">Reducto  ·  LlamaParse  ·  Jev  ·  Anthropic</text></svg><figcaption>전체 구조입니다. 사용자는 터미널 명령이 아니라 화면으로 돌립니다. <span class="sw newsw"></span>파란 칸은 새로 만드는 것, 주황 테두리는 "규칙 찾기"의 시작점입니다. <b>원 안의 숫자는 아래 단계 계획의 단계 번호</b>이고 초록 원은 완료입니다(S는 번호 없는 서버 입구). <b>→ B, → C, → D</b>는 그 상자를 아래에서 펼쳐 그렸다는 표시입니다. 함수와 부품 이름은 제안입니다.</figcaption></figure>
+  <div class="map">
+    <a href="#figB"><b>→ B</b> E의 <code>run()</code> 상자<span>쪽 하나를 처리하는 함수 6개가 순서대로 돕니다.</span></a>
+    <a href="#figC"><b>→ C</b> E의 부품 줄<span>부품 4개가 각각 무엇을 하고 누가 부르는지 봅니다.</span></a>
+    <a href="#figD"><b>→ D</b> E의 <code>find_rule()</code> 상자<span>샘플 파싱, 차이 재기, 질문 만들기가 반복됩니다.</span></a>
+  </div>
+  <div class="grid">
+    <article class="card"><h4>그대로 쓰는 것</h4><p><code>parse()</code>, <code>ask()</code>, <code>rules.py</code>, <code>run()</code>의 나눈 함수는 키를 인자로 받는 엔진이라 CLI든 서버든 부를 수 있습니다.</p></article>
+    <article class="card"><h4>새로 필요한 것</h4><p>서버 입구, 오래 걸리는 작업 실행(진행 표시, 이어하기, 비용 확인 후 실행), 입력 화면. 지금 <code>web/</code>은 파일을 읽어 보여 주는 화면이라 서버가 없습니다.</p></article>
+    <article class="card risk"><h4>키를 다룰 때</h4><p>키를 로그와 오류 메시지에 쓰지 않아야 합니다. 지금 코드의 오류 메시지에 키가 섞이는지는 아직 확인하지 않았습니다.</p></article>
+  </div>
+  <p class="fig-title">B. run()을 펼치면 (E의 오른쪽 상자)</p>
+  <figure id="figB" class="dfig"><svg viewBox="0 0 900 342" role="img" aria-label="run() 안에서 쪽 하나를 처리하는 함수 여섯 개가 순서대로 돌고, parse(), ask(), rules.py 부품을 부르는 모습" style="width:100%;height:auto;max-width:900px"><defs><marker id="ar6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><rect x="300" y="6" width="300" height="44" rx="8" style="fill:none;stroke:var(--line);stroke-width:1.4;stroke-dasharray:5 4;"/><text x="450" y="26" text-anchor="middle" style="font-size:12px;font-weight:700;" fill="currentColor">서버 · 찾은 규칙으로 문서 파싱</text><text x="450" y="42" text-anchor="middle" style="font-size:11px;font-weight:0;opacity:.65;" fill="currentColor">(E의 서버 칸)</text><line x1="450" y1="50" x2="450" y2="84" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar6)"/><text x="460" y="74" text-anchor="start" style="font-size:12px;font-weight:0;opacity:.65;" fill="currentColor">쪽마다 한 번씩</text><rect x="10" y="84" width="880" height="142" rx="8" style="fill:none;stroke:var(--line);stroke-width:1.4;stroke-dasharray:5 4;"/><text x="24" y="104" text-anchor="start" style="font-family:var(--font-mono);font-size:13px;font-weight:700;" fill="currentColor">run()  ·  pipeline.py  (E의 run()을 펼침)</text><rect x="24" y="116" width="128" height="64" rx="8" style="fill:var(--surface);stroke:var(--line);stroke-width:1.2;"/><text x="88" y="142" text-anchor="middle" style="font-family:var(--font-mono);font-size:12px;font-weight:700;" fill="currentColor">_first_parse()</text><text x="88" y="164" text-anchor="middle" style="font-size:11px;font-weight:0;opacity:.65;" fill="currentColor">싼 파서로 파싱</text><rect x="166" y="116" width="128" height="64" rx="8" style="fill:var(--surface);stroke:var(--line);stroke-width:1.2;"/><text x="230" y="142" text-anchor="middle" style="font-family:var(--font-mono);font-size:12px;font-weight:700;" fill="currentColor">_save()</text><text x="230" y="164" text-anchor="middle" style="font-size:11px;font-weight:0;opacity:.65;" fill="currentColor">.md·.json 먼저</text><line x1="152" y1="148" x2="166" y2="148" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar6)"/><rect x="308" y="116" width="128" height="64" rx="8" style="fill:var(--surface);stroke:#d97706;stroke-width:1.8;"/><text x="372" y="142" text-anchor="middle" style="font-family:var(--font-mono);font-size:12px;font-weight:700;" fill="currentColor">_judge_chart()</text><text x="372" y="164" text-anchor="middle" style="font-size:11px;font-weight:0;opacity:.65;" fill="currentColor">차트인가 한 질문</text><line x1="294" y1="148" x2="308" y2="148" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar6)"/><rect x="450" y="116" width="128" height="64" rx="8" style="fill:var(--surface);stroke:#d97706;stroke-width:1.8;"/><text x="514" y="142" text-anchor="middle" style="font-family:var(--font-mono);font-size:12px;font-weight:700;" fill="currentColor">route()</text><text x="514" y="164" text-anchor="middle" style="font-size:11px;font-weight:0;opacity:.65;" fill="currentColor">정규식 → 규칙</text><line x1="436" y1="148" x2="450" y2="148" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar6)"/><rect x="592" y="116" width="128" height="64" rx="8" style="fill:var(--surface);stroke:var(--line);stroke-width:1.2;"/><text x="656" y="142" text-anchor="middle" style="font-family:var(--font-mono);font-size:12px;font-weight:700;" fill="currentColor">_reparse()</text><text x="656" y="164" text-anchor="middle" style="font-size:11px;font-weight:0;opacity:.65;" fill="currentColor">비싼 파서로 다시</text><line x1="578" y1="148" x2="592" y2="148" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar6)"/><rect x="734" y="116" width="128" height="64" rx="8" style="fill:var(--surface);stroke:var(--line);stroke-width:1.2;"/><text x="798" y="142" text-anchor="middle" style="font-family:var(--font-mono);font-size:12px;font-weight:700;" fill="currentColor">_save()</text><text x="798" y="164" text-anchor="middle" style="font-size:11px;font-weight:0;opacity:.65;" fill="currentColor">결과·비용 기록</text><line x1="720" y1="148" x2="734" y2="148" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar6)"/><line x1="88" y1="180" x2="88" y2="250" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar6)"/><rect x="24" y="250" width="128" height="40" rx="8" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6;"/><text x="88" y="275" text-anchor="middle" style="font-family:var(--font-mono);font-size:12px;font-weight:700;" fill="currentColor">parse()</text><line x1="372" y1="180" x2="372" y2="250" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar6)"/><rect x="308" y="250" width="128" height="40" rx="8" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6;"/><text x="372" y="275" text-anchor="middle" style="font-family:var(--font-mono);font-size:12px;font-weight:700;" fill="currentColor">ask()</text><line x1="514" y1="180" x2="514" y2="250" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar6)"/><rect x="450" y="250" width="128" height="40" rx="8" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6;"/><text x="514" y="275" text-anchor="middle" style="font-family:var(--font-mono);font-size:12px;font-weight:700;" fill="currentColor">rules.py</text><line x1="656" y1="180" x2="656" y2="250" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar6)"/><rect x="592" y="250" width="128" height="40" rx="8" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6;"/><text x="656" y="275" text-anchor="middle" style="font-family:var(--font-mono);font-size:12px;font-weight:700;" fill="currentColor">parse()</text><text x="734" y="275" text-anchor="start" style="font-size:12px;font-weight:0;opacity:.65;" fill="currentColor">부품 → 도식 C</text><rect x="10" y="318" width="16" height="12" rx="8" style="fill:var(--surface);stroke:var(--line);stroke-width:1.2;"/><text x="32" y="329" text-anchor="start" style="font-size:12px;font-weight:400;" fill="currentColor">지금 있는 코드</text><rect x="170" y="318" width="16" height="12" rx="8" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6;"/><text x="192" y="329" text-anchor="start" style="font-size:12px;font-weight:400;" fill="currentColor">새로 만드는 부품</text><rect x="340" y="318" width="16" height="12" rx="8" style="fill:var(--surface);stroke:#d97706;stroke-width:1.8;"/><text x="362" y="329" text-anchor="start" style="font-size:12px;font-weight:400;" fill="currentColor">지금 있지만 동작이 바뀔 곳</text></svg><figcaption>E의 <code>run()</code>을 펼친 그림입니다. 쪽 하나를 처리하는 함수 6개가 위에서 아래가 아니라 왼쪽에서 오른쪽으로 순서대로 돕니다. 아래 파란 칸은 각 함수가 부르는 부품(도식 C)입니다. 색은 이전/현재가 아니라 <b>지금 있는지, 새로 만드는지</b>를 뜻합니다(아래 범례). 회색과 주황 칸은 모두 지금 코드에 있고, <b>주황 칸</b>만 동작이 바뀝니다. <code>route()</code>는 지금 정규식으로 파서를 고르는데 <code>rules.py</code>를 부르도록 바뀌고, <code>_judge_chart()</code>는 "차트인가" 한 질문만 묻는데 질문 목록을 받는 <code>ask()</code>로 넓어집니다. 파서 이름은 사용자가 고른 두 파서입니다.</figcaption></figure>
+  <p class="fig-title">C. 부품을 펼치면 (E의 부품 줄)</p>
+  <figure id="figC" class="dfig"><svg viewBox="0 0 900 288" role="img" aria-label="부품 네 개의 역할과 각각을 부르는 곳(run 또는 find_rule), 호출하는 외부 API" style="width:100%;height:auto;max-width:900px"><defs><marker id="ar7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><rect x="10" y="10" width="205" height="192" rx="8" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6;"/><text x="22" y="34" text-anchor="start" style="font-family:var(--font-mono);font-size:12px;font-weight:700;" fill="currentColor">parse(page_pdf, key)</text><text x="22" y="54" text-anchor="start" style="font-family:var(--font-mono);font-size:11px;font-weight:0;opacity:.65;" fill="currentColor">parsers.py</text><text x="22" y="82" text-anchor="start" style="font-size:12px;font-weight:400;" fill="currentColor">파서 목록: 이름 · 키 이름</text><text x="22" y="102" text-anchor="start" style="font-size:12px;font-weight:400;" fill="currentColor">· 쪽당 비용을 한곳에 둠</text><text x="22" y="122" text-anchor="start" style="font-size:12px;font-weight:400;" fill="currentColor">호출 대상: reducto.py,</text><text x="22" y="142" text-anchor="start" style="font-size:12px;font-weight:400;" fill="currentColor">llamaparse.py</text><line x1="22" y1="172" x2="203" y2="172" style="stroke:var(--line);stroke-width:1"/><text x="22" y="192" text-anchor="start" style="font-size:12px;font-weight:700;" fill="currentColor">부르는 곳: B, D</text><line x1="112" y1="202" x2="112" y2="236" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar7)"/><rect x="10" y="236" width="205" height="40" rx="8" style="fill:none;stroke:var(--line);stroke-width:1.4;stroke-dasharray:5 4;"/><text x="112" y="261" text-anchor="middle" style="font-size:12px;font-weight:700;" fill="currentColor">Reducto · LlamaParse</text><rect x="235" y="10" width="205" height="192" rx="8" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6;"/><text x="247" y="34" text-anchor="start" style="font-family:var(--font-mono);font-size:12px;font-weight:700;" fill="currentColor">ask(...)</text><text x="247" y="54" text-anchor="start" style="font-family:var(--font-mono);font-size:11px;font-weight:0;opacity:.65;" fill="currentColor">jev.py</text><text x="247" y="82" text-anchor="start" style="font-size:12px;font-weight:400;" fill="currentColor">넣는 것: 마크다운, 그림 목록,</text><text x="247" y="102" text-anchor="start" style="font-size:12px;font-weight:400;" fill="currentColor">질문 목록, 키</text><text x="247" y="122" text-anchor="start" style="font-size:12px;font-weight:400;" fill="currentColor">받는 것: 질문별 확률</text><text x="247" y="142" text-anchor="start" style="font-size:12px;font-weight:400;" fill="currentColor">judge_chart()는 이것을 감쌈</text><line x1="247" y1="172" x2="428" y2="172" style="stroke:var(--line);stroke-width:1"/><text x="247" y="192" text-anchor="start" style="font-size:12px;font-weight:700;" fill="currentColor">부르는 곳: B, D</text><line x1="337" y1="202" x2="337" y2="236" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar7)"/><rect x="235" y="236" width="205" height="40" rx="8" style="fill:none;stroke:var(--line);stroke-width:1.4;stroke-dasharray:5 4;"/><text x="337" y="261" text-anchor="middle" style="font-size:12px;font-weight:700;" fill="currentColor">Jev</text><rect x="460" y="10" width="205" height="192" rx="8" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6;"/><text x="472" y="34" text-anchor="start" style="font-family:var(--font-mono);font-size:12px;font-weight:700;" fill="currentColor">rules.py</text><text x="472" y="54" text-anchor="start" style="font-size:11px;font-weight:0;opacity:.65;" fill="currentColor">Rule 목록 + 고르는 함수</text><text x="472" y="82" text-anchor="start" style="font-size:12px;font-weight:400;" fill="currentColor">질문·기준값·파서를 묶은</text><text x="472" y="102" text-anchor="start" style="font-size:12px;font-weight:400;" fill="currentColor">Rule로 파서를 고름</text><text x="472" y="122" text-anchor="start" style="font-size:12px;font-weight:400;" fill="currentColor">(정규식 아님, 순수 함수)</text><text x="472" y="142" text-anchor="start" style="font-size:12px;font-weight:400;" fill="currentColor">만드는 곳은 D, 쓰는 곳은 B</text><line x1="472" y1="172" x2="653" y2="172" style="stroke:var(--line);stroke-width:1"/><text x="472" y="192" text-anchor="start" style="font-size:12px;font-weight:700;" fill="currentColor">부르는 곳: B</text><line x1="562" y1="202" x2="562" y2="236" stroke="currentColor" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#ar7)"/><rect x="460" y="236" width="205" height="40" rx="8" style="fill:none;stroke:var(--line);stroke-width:1.4;stroke-dasharray:5 4;"/><text x="562" y="261" text-anchor="middle" style="font-size:12px;font-weight:400;opacity:.65;" fill="currentColor">외부 호출 없음</text><rect x="685" y="10" width="205" height="192" rx="8" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6;"/><text x="697" y="34" text-anchor="start" style="font-family:var(--font-mono);font-size:12px;font-weight:700;" fill="currentColor">질문 만들기 모델</text><text x="697" y="54" text-anchor="start" style="font-size:11px;font-weight:0;opacity:.65;" fill="currentColor">Claude Haiku 5.5</text><text x="697" y="82" text-anchor="start" style="font-size:12px;font-weight:400;" fill="currentColor">놓친 쪽의 글만 보내</text><text x="697" y="102" text-anchor="start" style="font-size:12px;font-weight:400;" fill="currentColor">새·고친 질문을 받음</text><text x="697" y="122" text-anchor="start" style="font-size:12px;font-weight:400;" fill="currentColor">쪽 이미지는 보내지 않음</text><text x="697" y="142" text-anchor="start" style="font-size:12px;font-weight:400;" fill="currentColor"></text><line x1="697" y1="172" x2="878" y2="172" style="stroke:var(--line);stroke-width:1"/><text x="697" y="192" text-anchor="start" style="font-size:12px;font-weight:700;" fill="currentColor">부르는 곳: D만</text><line x1="787" y1="202" x2="787" y2="236" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar7)"/><rect x="685" y="236" width="205" height="40" rx="8" style="fill:none;stroke:var(--line);stroke-width:1.4;stroke-dasharray:5 4;"/><text x="787" y="261" text-anchor="middle" style="font-size:12px;font-weight:700;" fill="currentColor">Anthropic</text></svg><figcaption>E의 부품 4개를 펼친 그림입니다. 각 칸 아래쪽의 "부르는 곳"은 도식 B(<code>run()</code>)와 도식 D(<code>find_rule()</code>)를 가리킵니다. <code>parse()</code>와 <code>ask()</code>는 둘 다 부르고, <code>rules.py</code>는 D가 만들어 B가 쓰고, 질문 만들기 모델은 D만 씁니다. 사용자가 입력한 키로 아래 외부 API를 호출합니다.</figcaption></figure>
+  <p class="fig-title">D. find_rule()을 펼치면 (E의 왼쪽 상자)</p>
+  <figure id="figD" class="dfig"><svg viewBox="0 0 900 366" role="img" aria-label="find_rule() 안에서 샘플 파싱, 차이 재기와 규칙 찾기, 질문 만들기가 이어지고 반복한 뒤 결과 파일을 쓰는 모습" style="width:100%;height:auto;max-width:900px"><defs><marker id="ar8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><rect x="300" y="6" width="300" height="44" rx="8" style="fill:none;stroke:var(--line);stroke-width:1.4;stroke-dasharray:5 4;"/><text x="450" y="26" text-anchor="middle" style="font-size:12px;font-weight:700;" fill="currentColor">서버 · 규칙 찾기 시작</text><text x="450" y="42" text-anchor="middle" style="font-size:11px;font-weight:0;opacity:.65;" fill="currentColor">(E의 서버 칸)</text><line x1="450" y1="50" x2="450" y2="78" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar8)"/><text x="460" y="70" text-anchor="start" style="font-size:12px;font-weight:0;opacity:.65;" fill="currentColor">백그라운드로 실행</text><rect x="10" y="78" width="880" height="180" rx="8" style="fill:none;stroke:var(--line);stroke-width:1.4;stroke-dasharray:5 4;"/><text x="24" y="98" text-anchor="start" style="font-family:var(--font-mono);font-size:13px;font-weight:700;" fill="currentColor">find_rule()  (E의 find_rule()을 펼침)</text><rect x="24" y="112" width="270" height="114" rx="8" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6;"/><text x="38" y="134" text-anchor="start" style="font-size:13px;font-weight:700;" fill="currentColor">1) 샘플 파싱하기</text><text x="38" y="154" text-anchor="start" style="font-size:12px;font-weight:400;" fill="currentColor">쪽마다 두 파서로 파싱하고</text><text x="38" y="171" text-anchor="start" style="font-size:12px;font-weight:400;" fill="currentColor">기본 질문도 보냄</text><text x="38" y="188" text-anchor="start" style="font-size:12px;font-weight:400;" fill="currentColor">(저장본 있으면 건너뜀)</text><text x="38" y="216" text-anchor="start" style="font-size:12px;font-weight:700;" fill="currentColor">부품: parse() ×2 · ask()</text><rect x="315" y="112" width="270" height="114" rx="8" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6;"/><text x="329" y="134" text-anchor="start" style="font-size:13px;font-weight:700;" fill="currentColor">2) 차이 재고 규칙 찾기</text><text x="329" y="154" text-anchor="start" style="font-size:12px;font-weight:400;" fill="currentColor">API 호출 없음</text><text x="329" y="171" text-anchor="start" style="font-size:12px;font-weight:400;" fill="currentColor">비싼 파서 결과를 기준으로</text><text x="329" y="188" text-anchor="start" style="font-size:12px;font-weight:400;" fill="currentColor">허용 오차 안의 최선 규칙</text><text x="329" y="216" text-anchor="start" style="font-size:12px;font-weight:700;" fill="currentColor">부품: rules.py를 만듦</text><rect x="606" y="112" width="270" height="114" rx="8" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6;"/><text x="620" y="134" text-anchor="start" style="font-size:13px;font-weight:700;" fill="currentColor">3) 질문 만들기</text><text x="620" y="154" text-anchor="start" style="font-size:12px;font-weight:400;" fill="currentColor">놓친 쪽의 글을 모델에 보내</text><text x="620" y="171" text-anchor="start" style="font-size:12px;font-weight:400;" fill="currentColor">새·고친 질문을 받음</text><text x="620" y="188" text-anchor="start" style="font-size:12px;font-weight:400;" fill="currentColor">(최대 10번 반복)</text><text x="620" y="216" text-anchor="start" style="font-size:12px;font-weight:700;" fill="currentColor">부품: 질문 만들기 모델</text><line x1="294" y1="168" x2="315" y2="168" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar8)"/><line x1="585" y1="168" x2="606" y2="168" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar8)"/><polyline points="741,226 741,251 159,251 159,226" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#ar8)"/><text x="450" y="245" text-anchor="middle" style="font-size:12px;font-weight:700;" fill="currentColor">새 질문으로 다시 (최대 10번)</text><line x1="450" y1="258" x2="450" y2="292" stroke="currentColor" stroke-width="1.4" marker-end="url(#ar8)"/><rect x="190" y="292" width="520" height="62" rx="8" style="fill:var(--surface);stroke:var(--line);stroke-width:1.2;"/><text x="204" y="314" text-anchor="start" style="font-size:13px;font-weight:700;" fill="currentColor">결과 파일</text><text x="204" y="334" text-anchor="start" style="font-size:12px;font-weight:400;" fill="currentColor">규칙 또는 &#x27;못 찾음 + 이유&#x27; · 절감률 · 질문 수정 횟수</text><text x="204" y="350" text-anchor="start" style="font-size:12px;font-weight:400;" fill="currentColor">&#x27;샘플에서 잰 값이라 다른 문서에서는 다를 수 있음&#x27; 표시</text><text x="726" y="328" text-anchor="start" style="font-size:12px;font-weight:0;opacity:.65;" fill="currentColor">→ E의 진행·결과 화면이 읽음</text></svg><figcaption>E의 <code>find_rule()</code>을 펼친 그림입니다. 규칙을 찾으려면 먼저 <b>샘플을 두 파서로 파싱</b>해야 합니다(1). 그 결과로 쪽마다 차이를 재고 규칙을 찾고(2), 규칙이 놓친 쪽이 있으면 질문을 만들어 1로 돌아갑니다(3). 파란 칸 아래 "부품"은 도식 C의 것입니다. 한도에 닿거나 규칙을 찾으면 결과 파일을 씁니다.</figcaption></figure>
+</section>
+
+<section id="plan">
+  <h2>단계 계획</h2>
+  <p class="lead sm">번호는 도식 E의 원 안 숫자와 같습니다. 카드의 "도식 B·C·D·E" 링크를 누르면 그 단계가 도식의 어느 상자인지 볼 수 있습니다. 5단계는 끝났고 남은 순서는 1 → 2 → 3 → 4 → 6 → 7 → 8 → 9입니다(S는 번호가 없는 서버 입구).</p>
+  <div class="order" aria-label="진행 순서">
+    <a class="done" href="#s5">5 ✓</a><span class="arr">·</span><a href="#s1">1</a><span class="arr">→</span><a href="#s2">2</a><span class="arr">→</span><a href="#s3">3</a><span class="arr">→</span><a href="#s4">4</a><span class="arr">→</span><a href="#s6">6</a><span class="arr">→</span><a href="#s7">7</a><span class="arr">→</span><a href="#s8">8</a><span class="arr">→</span><a href="#s9">9</a><span class="arr">·</span><a href="#sS">S</a>
+  </div>
+  <div class="filters" role="group" aria-label="단계 거르기">
+    <button type="button" data-filter="all" aria-pressed="true">전체 10</button>
+    <button type="button" data-filter="done" aria-pressed="false">완료 1</button>
+    <button type="button" data-filter="ready" aria-pressed="false">바로 시작 5</button>
+    <button type="button" data-filter="blocked" aria-pressed="false">먼저 정할 것이 있음 4</button>
+  </div>
+  <div class="steps" id="steps">
+<article class="step card" id="s5" data-state="done"><header><span class="num done">5</span><h4>run() 나누기</h4><span class="tags"><a class="where" href="#figB">도식 B · run() 안: 함수로 나눔</a><span class="pill">♻️ Refactor</span><span class="pill ok">완료 · 커밋 전</span></span></header><p>첫 파싱, Jev 판정, 재파싱을 각각 함수로 나눴습니다. <code>_first_parse()</code>, <code>_judge_chart()</code>, <code>_reparse()</code>를 <code>run()</code>이 같은 순서로 부릅니다.</p><details><summary>자세히</summary><ul><li>테스트 103개가 나누기 전과 후 모두 통과했습니다. 실제 API는 호출하지 않았습니다.</li><li>옛 동작을 그대로 보존한 발판입니다. <code>_judge_chart()</code>(차트 하나만 묻기), <code>route()</code>(정규식), <code>CHART_MODEL</code> 분기는 새 방향과 맞지 않아 3·4·9단계에서 교체합니다.</li><li><code>ruff check</code>의 기존 오류 2개(<code>eval/cli.py</code>)는 건드리지 않았습니다.</li></ul></details></article>
+<article class="step card" id="s1" data-state="ready"><header><span class="num">1</span><h4>파서 목록</h4><span class="tags"><a class="where" href="#figC">도식 C · parse(): 파서 목록</a><span class="pill">♻️ Refactor</span><span class="pill ready">바로 시작</span></span></header><p><code>parsers.py</code>를 만들어 파서의 이름, 키 이름, 쪽당 비용을 한곳에 둡니다. <code>pricing.page_cost()</code>가 이 목록을 읽습니다.</p><details><summary>자세히</summary><ul><li>LlamaParse도 같은 방식으로 등록합니다. 호출 함수는 이 단계에서 묶지 않고 2단계에서 묶습니다.</li><li>확인: 기존 테스트(<code>test_pricing.py</code>, <code>test_pipeline.py</code>)가 그대로 통과. 모르는 이름은 지금처럼 <code>RouterError</code>.</li></ul></details></article>
+<article class="step card" id="s2" data-state="ready"><header><span class="num">2</span><h4>parse() 묶기</h4><span class="tags"><a class="where" href="#figC">도식 C · parse(): 하나로 묶기</a><span class="pill">⭐ Feature</span><span class="pill ready">바로 시작</span></span></header><p>모든 파서가 <code>parse(page_pdf, key)</code> 모양을 갖게 묶습니다. 웹서비스가 쓰는 것은 이 함수입니다.</p><details><summary>자세히</summary><ul><li>LlamaParse의 작업 재조회(<code>on_job</code>, <code>job_id</code>)는 선택 인자로 넘겨 지금 동작을 바꾸지 않습니다. 작업 ID 먼저 기록하는 두 번 과금 방지도 그대로.</li><li><code>--parser</code> 옵션은 웹에는 덜 필요한 명령줄 편의 기능입니다. 작게 두거나 뒤로 미루는 쪽을 제안합니다(아직 결정 전).</li><li>미정: <code>.md</code> 이름에 파서 이름이 안 들어가서(<code>pipeline.py:69</code>) 같은 폴더로 파서를 바꿔 돌리면 파일이 겹칠 수 있습니다. 덮어쓰는지 건너뛰는지는 확인 전.</li></ul></details></article>
+<article class="step card" id="s3" data-state="ready"><header><span class="num">3</span><h4>Jev 일반화</h4><span class="tags"><a class="where" href="#figC">도식 C · ask(): 질문 목록 받기</a><span class="pill">♻️ Refactor</span><span class="pill ready">바로 시작</span></span></header><p><code>jev.ask(markdown, figures, questions, key)</code>로 질문 목록을 받게 합니다. <code>judge_chart()</code>는 이것을 감싼 얇은 함수로 남습니다.</p><details><summary>자세히</summary><ul><li>기본 질문 목록(병합 칸, 빈 칸, 중첩 표, 디자인된 레이아웃, 손글씨, 차트 등)은 실험의 <code>questions.py</code>에서 옮깁니다.</li><li>확인: 기존 테스트가 그대로 통과.</li></ul></details></article>
+<article class="step card" id="s4" data-state="ready"><header><span class="num">4</span><h4>규칙 표</h4><span class="tags"><a class="where" href="#figC">도식 C · rules.py</a><span class="pill">⭐ Feature</span><span class="pill ready">바로 시작</span></span></header><p><code>rules.py</code>에 <code>Rule(question, threshold, parser)</code>와 규칙을 고르는 순수 함수를 만듭니다.</p><details><summary>자세히</summary><ul><li>정규식이 아니라 Jev 확률로 고릅니다. 8~9단계 전까지 <code>run()</code>에 연결하지 않고 만들어 두기만 합니다.</li><li>규칙 표를 설정 파일로 둘지 코드에 둘지는 8단계에서 결과 파일 형식과 함께 정합니다.</li></ul></details></article>
+<article class="step card" id="s6" data-state="blocked"><header><span class="num">6</span><h4>샘플 파싱하기</h4><span class="tags"><a class="where" href="#figD">도식 D · 1) 샘플 파싱하기</a><span class="pill">⭐ Feature</span><span class="pill warn">먼저 정할 것: 서버 입구</span></span></header><p>샘플 쪽마다 싼 파서와 비싼 파서, 기본 질문 Jev를 돌려 저장합니다. 저장본이 있고 질문 내용(digest)이 같으면 다시 보내지 않습니다.</p><details><summary>자세히</summary><ul><li>실행 전에 쪽 수와 두 파서를 모두 돌리는 비용 추정을 먼저 보여 주고, 확인 없이는 호출하지 않습니다.</li><li>웹에서는 오래 걸리는 작업이므로 진행 표시, 중단 후 이어하기를 전제로 설계합니다.</li></ul></details></article>
+<article class="step card" id="s7" data-state="ready"><header><span class="num">7</span><h4>차이 재고 규칙 찾기</h4><span class="tags"><a class="where" href="#figD">도식 D · 2) 차이 재기</a><span class="pill">⭐ Feature</span><span class="pill ready">바로 시작 · 글 점수만</span></span></header><p>쪽마다 싼 파서가 비싼 파서와 얼마나 다른지 재고, 허용 오차를 지키면서 비싼 파서로 보내는 쪽이 가장 적은 질문과 기준값을 찾습니다. API를 부르지 않는 순수 계산입니다.</p><details><summary>자세히</summary><ul><li>차이는 글 점수(ParseBench <code>text_next</code>)만 씁니다. <b>표 계산식은 나중에 논의</b>하므로 기준에 표가 있는 쪽도 지금은 글 점수로만 잽니다.</li><li>실험의 <code>simulate.py</code>(세 조건 계산, 규칙 탐색)를 참고합니다.</li><li>최소 샘플은 2쪽입니다. 쪽 수가 적을수록 규칙이 샘플에만 맞기 쉬우므로 결과에 쪽 수를 눈에 띄게 적습니다.</li></ul></details></article>
+<article class="step card" id="s8" data-state="blocked"><header><span class="num">8</span><h4>질문 만들기·반복</h4><span class="tags"><a class="where" href="#figD">도식 D · 3) 질문 만들기</a><span class="pill">⭐ Feature</span><span class="pill warn">먼저 정할 것: 반복마다 Jev 비용 한도</span></span></header><p>7단계가 놓친 쪽(싼 파서가 크게 달랐는데 규칙이 안 보낸 쪽)을 질문 만들기 모델에 넘기고, 새 질문으로 다시 합니다. 최대 10번입니다.</p><details><summary>자세히</summary><ul><li>모델은 Claude Haiku 5.5, 글만 보냅니다. 구현 전에 모델 이름과 가격을 공식 문서로 다시 확인합니다.</li><li>결과 파일: 규칙 또는 "못 찾음 + 이유", 절감률, 질문 수정 횟수, "샘플에서 잰 값" 표시. 형식은 <code>docs/output-format.md</code>에 씁니다.</li></ul></details></article>
+<article class="step card" id="s9" data-state="blocked"><header><span class="num">9</span><h4>옛 규칙 정리</h4><span class="tags"><a class="where" href="#figB">도식 B · route() 교체</a><span class="pill">🧹 Chore</span><span class="pill warn">나중에 정함: 벤치마크 시연 라우터</span></span></header><p><code>decider.py</code>의 정규식과 <code>route()</code>, <code>review()</code>를 지웁니다.</p><details><summary>자세히</summary><ul><li>선행: 실험 두 개가 가져다 쓰는 <code>_MERGED_CELL</code>, <code>_TABLE</code>을 각 실험 폴더로 복사합니다(결과를 바꾸지 않음).</li><li>평가(<code>eval/</code>)가 새 규칙 표를 쓸지, 시연용으로 옛 라우터를 남길지는 나중에 정합니다.</li></ul></details></article>
+<article class="step card" id="sS" data-state="blocked"><header><span class="num">S</span><h4>서버 입구</h4><span class="tags"><a class="where" href="#figE">도식 E · 서버 칸</a><span class="pill">⭐ Feature</span><span class="pill warn">정하지 않음</span></span></header><p>화면의 요청을 받아 <code>find_rule()</code>과 <code>run()</code>을 부르는 함수들입니다. 요청 4개: 비용 추정, 규칙 찾기 시작, 진행 상황 보기, 찾은 규칙으로 문서 파싱.</p><details><summary>자세히</summary><ul><li>번호가 없는 항목입니다. 서버를 어떤 도구로 만들지, 작업을 어떻게 돌릴지는 정하지 않았습니다.</li><li>사용자가 입력한 키는 작업 중에만 서버 메모리에 두는 안이 안전하지만, 그러면 중단 후 이어할 때 키를 다시 받아야 합니다(미정).</li></ul></details></article>
+  </div>
+</section>
+
+<section id="metric">
+  <h2>차이 계산식 (7단계)</h2>
+  <p class="lead">비싼 파서의 출력을 기준으로 놓고, 쪽마다 싼 파서의 출력이 얼마나 다른지 잽니다. 일단 <b>글 점수만</b> 쓰고, <b>표 계산식은 나중에 논의</b>합니다.</p>
+  <div class="two">
+    <article class="card"><h4>지금 정한 것</h4><ul>
+      <li>글 점수: ParseBench의 <code>text_next</code>(낱말 겹침, 숫자·식별자 같은 중요 토큰, 읽는 순서)</li>
+      <li>기준에 표가 있는 쪽도 지금은 글 점수로만 잼</li>
+      <li><code>parse-bench</code>가 마크다운 두 개를 받는 점수 함수를 이미 갖고 있음(설치된 패키지에서 확인)</li></ul></article>
+    <article class="card"><h4>나중에 논의</h4><ul>
+      <li>표 계산식: <code>table_next</code>(구조와 칸 글자)를 쓸지, 직접 만들지</li>
+      <li>글 점수와 표 점수를 한 쪽 점수로 합치는 방법</li>
+      <li>쪽 점수를 "차이"로 바꾸는 식(점수가 낮을수록 차이가 큼)의 세부</li></ul></article>
+  </div>
+  <div class="table-wrap" style="margin-top:16px"><table>
+    <thead><tr><th>후보</th><th>내용</th><th>장점</th><th>단점</th><th>지금</th></tr></thead>
+    <tbody>
+      <tr><td><b>A.</b> ParseBench <code>text_next</code> + <code>table_next</code></td><td>글은 낱말 겹침, 중요 토큰, 읽는 순서. 표는 구조와 칸 글자.</td><td>ParseBench-2가 쓰는 점수와 같은 잣대. 블록이 옮겨져도 견딤.</td><td>내부 함수라 버전이 바뀌면 깨질 수 있음. 의존성이 무거움. 기준에 표가 없으면 표 점수가 비어 있음.</td><td><b>글 부분만 사용</b></td></tr>
+      <tr><td><b>B.</b> 글 편집 거리(Levenshtein)</td><td>두 출력의 글을 정리해 편집 거리로 비교.</td><td>단순하고 의존성이 작음.</td><td>읽는 순서나 표 모양(HTML 대 마크다운)이 다르면 내용이 같아도 크게 다르다고 나옴.</td><td>보류</td></tr>
+      <tr><td><b>C.</b> 직접 만든 낱말·칸 비교</td><td>글은 낱말 F1, 표는 칸 글자 F1을 직접 계산.</td><td>의존성이 없고 이유를 설명할 수 있음.</td><td>만드는 비용이 크고 검증이 필요함.</td><td>보류</td></tr>
+    </tbody></table></div>
+  <p class="lead sm" style="margin-top:16px">한계: 이 값은 "틀렸나"가 아니라 "다른가"입니다. 비싼 파서가 틀리고 싼 파서가 맞아도 다르다고 나옵니다. 정답이 있는 layout 514쪽과 표 1,753쪽에는 mini와 r-1 결과가 이미 있으므로, 글 점수가 실제 정답 점수 차와 얼마나 맞는지 무료로 재 보고 정하길 권합니다.</p>
+</section>
+
+<section id="decisions">
+  <h2>결정한 것과 아직 정하지 않은 것</h2>
+  <div class="two">
+    <article class="card"><h4>결정함</h4><ul>
+      <li>웹서비스로 제공, 사용자가 자기 API 키를 입력</li>
+      <li>포트폴리오 시연용, 접속 코드 하나, 서버는 시연할 때 내 컴퓨터에서 켬(잠정)</li>
+      <li>일단 사용자가 직접 돌려 보는 기준(잠정)</li>
+      <li>질문 만드는 모델은 Claude Haiku 5.5, 글만 보냄</li>
+      <li>반복은 최대 10번, 최소 샘플은 2쪽</li>
+      <li>20% 시험 쪽 나누기는 하지 않음. 비싼 파서 출력을 기준으로 잼</li>
+      <li>남은 순서: 1 → 2 → 3 → 4 → 6 → 7 → 8 → 9 (5단계 완료)</li>
+      <li>차이 계산식은 글 점수(<code>text_next</code>)로 시작하고, 표 계산식은 나중에 논의</li>
+      <li>벤치마크는 보여 주기용. 어느 라우터를 보여 줄지는 나중에</li></ul></article>
+    <article class="card"><h4>아직 정하지 않음</h4><ul>
+      <li>서버 입구: 서버 도구, 작업 실행 방식</li>
+      <li>초대받은 사람의 접속 방식(터널 또는 화면 공유)</li>
+      <li>키 보관: 작업 중 메모리에만 둘지, 질문 만들기(Anthropic)도 사용자 키로 할지</li>
+      <li>사용자 문서 보관 기간과 외부 API로 보내진다는 안내</li>
+      <li>표 계산식과 글·표 점수를 합치는 방법(나중에 논의)</li>
+      <li>평가(<code>eval/</code>)가 새 규칙 표를 쓸지, 시연용으로 옛 라우터를 남길지(9단계 전)</li>
+      <li>반복마다 Jev 비용 한도</li>
+      <li>규칙 표를 설정 파일로 둘지 코드에 둘지(4단계 코드는 어느 쪽이든 같음)</li>
+      <li>2단계 <code>--parser</code> 옵션의 범위와 출력 위치(파일 겹침)</li></ul></article>
+  </div>
+  <article class="card risk" style="margin-top:16px"><h4>알아 둘 위험</h4><ul style="margin-left:20px">
+    <li>최소 2쪽이면 규칙이 그 쪽에만 맞기 쉽고, 20% 시험도 없어서 거를 장치가 없습니다. 그래서 결과에 쪽 수와 "샘플에서 잰 값"을 눈에 띄게 적습니다.</li>
+    <li>사용자가 Reducto, Jev, LlamaParse, Anthropic 계정을 가져야 써 볼 수 있어서 시연을 보는 사람에게는 진입 장벽입니다.</li>
+    <li>사용자의 키와 문서가 내 컴퓨터를 지나갑니다. 로그와 오류 메시지에 키가 남지 않게 만들고 사용자에게 안내해야 합니다.</li></ul></article>
+</section>
+
+<section id="status">
+  <h2>현재 상태</h2>
+  <div class="grid">
+    <article class="card"><h4>완료: 5단계</h4><p><code>pipeline.py</code>의 <code>run()</code>을 <code>_first_parse()</code>, <code>_judge_chart()</code>, <code>_reparse()</code>로 나눴습니다. 호출 순서와 동작은 같고, 테스트 103개가 통과했습니다. 커밋은 하지 않았습니다.</p></article>
+    <article class="card"><h4>한계</h4><p>실제 Reducto, Jev, LlamaParse 호출은 돌려 보지 않았습니다(유료라 직접 실행하지 않음). 동작 보존은 흉내 낸 파서로 확인했습니다.</p></article>
+    <article class="card"><h4>교체 대상</h4><p>5단계에서 나눈 <code>_judge_chart()</code>(질문 하나), <code>route()</code>(정규식), <code>CHART_MODEL</code> 분기는 옛 파이프라인의 동작입니다. 3·4·9단계에서 새 방향으로 바꿉니다.</p></article>
+    <article class="card"><h4>커밋 전</h4><p><code>pipeline.py</code>의 변경과 계획 문서 두 개(<code>docs/superpowers/plans/</code>), 이 설계 문서가 모두 커밋 전입니다. 커밋은 요청할 때만 합니다.</p></article>
+  </div>
+</section>
+
+<footer>이 문서는 코드 변경 계획 아티팩트와 웹서비스 전제 논의를 합쳐 다시 만든 것입니다. 함수와 파일 이름 중 새로 만드는 것은 모두 제안입니다.</footer>
+</div>
+  </main>
+
+  <!--
+  <details name="faq" open>
+    <summary>Section 1</summary>
+    <div class="section-body"><p>Content</p></div>
+  </details>
+  <details name="faq">
+    <summary>Section 2</summary>
+    <div class="section-body"><p>Content</p></div>
+  </details>
+  -->
+
+  <!--
+  <button popovertarget="info-panel">Details</button>
+  <div id="info-panel" popover>
+    <h3>More Information</h3>
+    <p>Content shown on click, no JS needed.</p>
+  </div>
+  -->
+
+  <script>
+    // === Menu ===
+    function toggleMenu() { 
+      var dropdown = document.getElementById('vizMenuDropdown') || document.getElementById('vizMenu');
+      if (dropdown) dropdown.classList.toggle('open'); 
+    }
+    document.addEventListener('click', e => { 
+      if (!e.target.closest('.viz-menu')) {
+        var dropdown = document.getElementById('vizMenuDropdown') || document.getElementById('vizMenu');
+        if (dropdown) dropdown.classList.remove('open');
+      }
+    });
+    document.addEventListener('keydown', e => { 
+      if (e.key === 'Escape') {
+        var dropdown = document.getElementById('vizMenuDropdown') || document.getElementById('vizMenu');
+        if (dropdown) dropdown.classList.remove('open');
+      }
+    });
+
+    // === Theme (class-based, OS detection on first visit) ===
+    var savedTheme = localStorage.getItem('viz-theme');
+    var currentTheme = savedTheme || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    function applyTheme(t) {
+      document.documentElement.className = 'theme-' + t;
+      document.getElementById('themeIcon').textContent = t === 'dark' ? '🌙' : '☀️';
+      document.getElementById('themeLabel').textContent = t === 'dark' ? 'Dark' : 'Light';
+      localStorage.setItem('viz-theme', t);
+      currentTheme = t;
+      if (typeof onThemeChange === 'function') onThemeChange();
+    }
+    function cycleTheme() { applyTheme(currentTheme === 'dark' ? 'light' : 'dark'); }
+    applyTheme(currentTheme);
+
+    // === Scroll Reveal (adds .reveal then .visible — content visible without JS) ===
+    document.querySelectorAll('[data-reveal]').forEach(el => el.classList.add('reveal'));
+    var revealObserver = new IntersectionObserver(function(entries) {
+      entries.forEach(function(e) { if (e.isIntersecting) { e.target.classList.add('visible'); revealObserver.unobserve(e.target); } });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+    // === Number Counter (use data-count="77" data-suffix="%" on elements) ===
+    function animateCounters() {
+      document.querySelectorAll('[data-count]').forEach(function(el) {
+        if (el.dataset.counted) return;
+        el.dataset.counted = '1';
+        var target = parseFloat(el.dataset.count), prefix = el.dataset.prefix || '', suffix = el.dataset.suffix || '';
+        var start = performance.now(), duration = 1200;
+        (function tick(now) {
+          var p = Math.min((now - start) / duration, 1), eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = prefix + Math.round(target * eased).toLocaleString() + suffix;
+          if (p < 1) requestAnimationFrame(tick);
+        })(start);
+      });
+    }
+    var counterEl = document.querySelector('[data-count]');
+    if (counterEl) {
+      var cObs = new IntersectionObserver(function(entries) {
+        entries.forEach(function(e) { if (e.isIntersecting) { animateCounters(); cObs.disconnect(); } });
+      }, { threshold: 0.3 });
+      cObs.observe(counterEl);
+    }
+
+    // === Download PNG ===
+    async function downloadImage() {
+      var menu = document.querySelector('.viz-menu');
+      menu.style.display = 'none';
+      try {
+        var url = await htmlToImage.toPng(document.body, { quality: 1, pixelRatio: 2, filter: function(n) { return !n.classList || !n.classList.contains('viz-menu'); } });
+        var a = document.createElement('a'); a.href = url;
+        a.download = document.title.replace(/\s+/g, '-').toLowerCase() + '.png'; a.click();
+      } catch(e) { console.error('Download failed:', e); }
+      menu.style.display = '';
+    }
+
+    // === Chart.js Pattern (use when file has Chart.js) ===
+    // var chartsBuilt = false;
+    // function buildCharts() {
+    //   if (chartsBuilt || typeof Chart === 'undefined') return;
+    //   var isDark = document.documentElement.classList.contains('theme-dark');
+    //   var textColor = isDark ? '#EDEDED' : '#0f172a';
+    //   var borderColor = isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)';
+    //   // Create charts with theme-aware colors
+    //   chartsBuilt = true;
+    // }
+    // function onThemeChange() { chartsBuilt = false; buildCharts(); }
+    // window.addEventListener('load', buildCharts);
+
+
+    // === 단계 거르기 ===
+    var filterButtons = document.querySelectorAll('.filters button');
+    filterButtons.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var f = b.getAttribute('data-filter');
+        filterButtons.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        document.querySelectorAll('.step').forEach(function (s) {
+          s.hidden = !(f === 'all' || s.getAttribute('data-state') === f);
+        });
+      });
+    });
+    // 순서 링크로 이동하면 그 단계의 상세를 연다
+    document.querySelectorAll('.order a').forEach(function (a) {
+      a.addEventListener('click', function () {
+        var el = document.querySelector(a.getAttribute('href'));
+        var d = el && el.querySelector('details');
+        if (el && el.hidden) { document.querySelector('.filters button[data-filter="all"]').click(); }
+        if (d) d.open = true;
+      });
+    });
+
+  </script>
+</body>
+</html>
