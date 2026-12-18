@@ -1,0 +1,928 @@
+complex_table_headers/complex_header_017
+complex_table_headers/complex_header_020
+complex_table_headers/complex_header_021
+complex_table_headers/complex_header_022
+complex_table_headers/complex_header_028
+complex_table_headers/complex_header_031
+complex_table_headers/complex_header_037
+complex_table_headers/complex_header_039
+complex_table_headers/complex_header_046
+complex_table_headers/complex_header_047
+complex_table_headers/complex_header_049
+complex_table_headers/complex_header_050
+complex_table_headers/complex_header_051
+complex_table_headers/complex_header_061
+complex_table_headers/complex_header_062
+complex_table_headers/complex_header_063
+complex_table_headers/complex_header_077
+complex_table_headers/complex_header_084
+complex_table_headers/complex_header_099
+complex_table_headers/complex_header_100
+complex_table_headers/complex_header_101
+complex_table_headers/complex_header_103
+complex_table_headers/complex_header_105
+complex_table_headers/complex_header_106
+complex_table_headers/complex_header_108
+complex_table_headers/complex_header_111
+complex_table_headers/complex_header_112
+complex_table_headers/complex_header_113
+complex_table_headers/complex_header_115
+complex_table_headers/complex_header_117
+complex_table_headers/complex_header_123
+complex_table_headers/complex_header_124
+complex_table_headers/complex_header_126
+complex_table_headers/complex_header_128
+complex_table_headers/complex_header_131
+complex_table_headers/complex_header_135
+complex_table_headers/complex_header_138
+complex_table_headers/complex_header_139
+complex_table_headers/complex_header_140
+complex_table_headers/complex_header_141
+complex_table_headers/complex_header_144
+complex_table_headers/complex_header_146
+complex_table_headers/complex_header_148
+complex_table_headers/complex_header_149
+complex_table_headers/complex_header_150
+complex_table_headers/complex_header_153
+complex_table_headers/complex_header_155
+complex_table_headers/complex_header_157
+complex_table_headers/complex_header_160
+complex_table_headers/complex_header_161
+complex_table_headers/complex_header_163
+complex_table_headers/complex_header_164
+complex_table_headers/complex_header_165
+complex_table_headers/complex_header_166
+complex_table_headers/complex_header_167
+complex_table_headers/complex_header_168
+complex_table_headers/complex_header_169
+complex_table_headers/complex_header_170
+complex_table_headers/complex_header_172
+complex_table_headers/complex_header_173
+complex_table_headers/complex_header_177
+complex_table_headers/complex_header_179
+complex_table_headers/complex_header_180
+complex_table_headers/complex_header_182
+complex_table_headers/complex_header_183
+complex_table_headers/complex_header_184
+complex_table_headers/complex_header_186
+complex_table_headers/complex_header_190
+complex_table_headers/complex_header_191
+complex_table_headers/complex_header_194
+complex_table_headers/complex_header_195
+complex_table_headers/complex_header_196
+complex_table_headers/complex_header_198
+complex_table_headers/complex_header_200
+dense_tables/dense_table_002
+dense_tables/dense_table_006
+dense_tables/dense_table_008
+dense_tables/dense_table_012
+dense_tables/dense_table_017
+dense_tables/dense_table_022
+dense_tables/dense_table_023
+dense_tables/dense_table_029
+dense_tables/dense_table_034
+dense_tables/dense_table_038
+dense_tables/dense_table_039
+dense_tables/dense_table_045
+dense_tables/dense_table_047
+dense_tables/dense_table_052
+dense_tables/dense_table_061
+dense_tables/dense_table_065
+dense_tables/dense_table_068
+dense_tables/dense_table_069
+dense_tables/dense_table_071
+dense_tables/dense_table_074
+dense_tables/dense_table_076
+dense_tables/dense_table_078
+dense_tables/dense_table_080
+dense_tables/dense_table_081
+dense_tables/dense_table_084
+dense_tables/dense_table_085
+dense_tables/dense_table_086
+dense_tables/dense_table_089
+dense_tables/dense_table_109
+dense_tables/dense_table_113
+dense_tables/dense_table_121
+dense_tables/dense_table_131
+dense_tables/dense_table_135
+dense_tables/dense_table_137
+dense_tables/dense_table_146
+dense_tables/dense_table_148
+dense_tables/dense_table_150
+dense_tables/dense_table_152
+dense_tables/dense_table_153
+dense_tables/dense_table_158
+dense_tables/dense_table_159
+dense_tables/dense_table_161
+dense_tables/dense_table_162
+dense_tables/dense_table_163
+dense_tables/dense_table_164
+dense_tables/dense_table_165
+dense_tables/dense_table_167
+dense_tables/dense_table_170
+dense_tables/dense_table_177
+dense_tables/dense_table_178
+dense_tables/dense_table_185
+dense_tables/dense_table_187
+dense_tables/dense_table_190
+dense_tables/dense_table_191
+dense_tables/dense_table_197
+dense_tables/dense_table_200
+dense_tables/dense_table_201
+dense_tables/dense_table_202
+dense_tables/dense_table_204
+dense_tables/dense_table_206
+dense_tables/dense_table_211
+dense_tables/dense_table_214
+dense_tables/dense_table_220
+dense_tables/dense_table_223
+dense_tables/dense_table_225
+dense_tables/dense_table_226
+dense_tables/dense_table_227
+dense_tables/dense_table_229
+dense_tables/dense_table_233
+dense_tables/dense_table_235
+dense_tables/dense_table_236
+dense_tables/dense_table_237
+dense_tables/dense_table_238
+dense_tables/dense_table_239
+dense_tables/dense_table_242
+dense_tables/dense_table_244
+dense_tables/dense_table_245
+dense_tables/dense_table_247
+dense_tables/dense_table_248
+dense_tables/dense_table_249
+dense_tables/dense_table_250
+dense_tables/dense_table_251
+dense_tables/dense_table_252
+dense_tables/dense_table_255
+dense_tables/dense_table_256
+dense_tables/dense_table_257
+dense_tables/dense_table_262
+dense_tables/dense_table_267
+dense_tables/dense_table_268
+dense_tables/dense_table_269
+dense_tables/dense_table_271
+dense_tables/dense_table_272
+dense_tables/dense_table_273
+dense_tables/dense_table_274
+dense_tables/dense_table_277
+dense_tables/dense_table_280
+dense_tables/dense_table_283
+dense_tables/dense_table_284
+dense_tables/dense_table_285
+dense_tables/dense_table_287
+dense_tables/dense_table_290
+dense_tables/dense_table_291
+dense_tables/dense_table_292
+dense_tables/dense_table_294
+dense_tables/dense_table_295
+dense_tables/dense_table_300
+dense_tables/dense_table_305
+dense_tables/dense_table_307
+dense_tables/dense_table_312
+dense_tables/dense_table_313
+dense_tables/dense_table_316
+dense_tables/dense_table_319
+dense_tables/dense_table_320
+dense_tables/dense_table_322
+dense_tables/dense_table_323
+dense_tables/dense_table_324
+dense_tables/dense_table_326
+dense_tables/dense_table_330
+dense_tables/dense_table_333
+dense_tables/dense_table_335
+dense_tables/dense_table_336
+dense_tables/dense_table_338
+dense_tables/dense_table_340
+dense_tables/dense_table_342
+dense_tables/dense_table_346
+dense_tables/dense_table_348
+dense_tables/dense_table_351
+dense_tables/dense_table_353
+dense_tables/dense_table_354
+dense_tables/dense_table_357
+dense_tables/dense_table_360
+dense_tables/dense_table_363
+dense_tables/dense_table_365
+dense_tables/dense_table_366
+dense_tables/dense_table_367
+dense_tables/dense_table_368
+dense_tables/dense_table_372
+dense_tables/dense_table_374
+dense_tables/dense_table_375
+dense_tables/dense_table_377
+dense_tables/dense_table_382
+dense_tables/dense_table_387
+dense_tables/dense_table_388
+dense_tables/dense_table_389
+dense_tables/dense_table_390
+dense_tables/dense_table_392
+dense_tables/dense_table_395
+dense_tables/dense_table_396
+dense_tables/dense_table_397
+dense_tables/dense_table_398
+dense_tables/dense_table_400
+dense_tables/dense_table_402
+dense_tables/dense_table_407
+dense_tables/dense_table_412
+dense_tables/dense_table_413
+dense_tables/dense_table_414
+dense_tables/dense_table_416
+dense_tables/dense_table_418
+dense_tables/dense_table_421
+dense_tables/dense_table_422
+dense_tables/dense_table_425
+dense_tables/dense_table_432
+dense_tables/dense_table_433
+dense_tables/dense_table_435
+dense_tables/dense_table_443
+dense_tables/dense_table_445
+dense_tables/dense_table_446
+dense_tables/dense_table_449
+dense_tables/dense_table_450
+dense_tables/dense_table_452
+dense_tables/dense_table_460
+dense_tables/dense_table_461
+dense_tables/dense_table_464
+dense_tables/dense_table_465
+dense_tables/dense_table_466
+dense_tables/dense_table_470
+dense_tables/dense_table_473
+dense_tables/dense_table_481
+dense_tables/dense_table_484
+dense_tables/dense_table_487
+dense_tables/dense_table_489
+dense_tables/dense_table_490
+dense_tables/dense_table_493
+dense_tables/dense_table_494
+dense_tables/dense_table_495
+dense_tables/dense_table_498
+dense_tables/dense_table_500
+financial_tables/10katt3-2026-08-13_page1
+financial_tables/2025-cisco-full-annual-report-2026-08-21_page46
+financial_tables/2025-cisco-full-annual-report-2026-08-21_page48
+financial_tables/2025-cisco-full-annual-report-2026-08-21_page57
+financial_tables/2025-cisco-full-annual-report-2026-08-21_page65
+financial_tables/2025-cisco-full-annual-report-2026-08-21_page77
+financial_tables/22-2026-08-12_page1
+financial_tables/22-2026-08-12_page2
+financial_tables/2Q05FS-2026-08-11_page1
+financial_tables/2Q05FS-2026-08-11_page2
+financial_tables/2Q05FS-2026-08-11_page4
+financial_tables/2Q05FS-2026-08-11_page5
+financial_tables/2Q05FS-2026-08-11_page6
+financial_tables/2Q05FS-2026-08-11_page8
+financial_tables/2Q05FS-2026-08-11_page9
+financial_tables/5t-2026-08-12_page1
+financial_tables/5t-2026-08-12_page2
+financial_tables/5t-2026-08-12_page3
+financial_tables/5t-2026-08-12_page5
+financial_tables/Q206EarningsAdobe-2026-08-13_page1
+financial_tables/Q206EarningsAdobe-2026-08-13_page2
+financial_tables/Q206EarningsAdobe-2026-08-13_page3
+financial_tables/Tata-Sons-Annual-Report-FY26v1-2026-08-21_page124
+financial_tables/Tata-Sons-Annual-Report-FY26v1-2026-08-21_page37
+financial_tables/Tata-Sons-Annual-Report-FY26v1-2026-08-21_page38
+financial_tables/Tata-Sons-Annual-Report-FY26v1-2026-08-21_page40
+financial_tables/Tata-Sons-Annual-Report-FY26v1-2026-08-21_page66
+financial_tables/Visa-Fiscal-2025-Annual-Report-1-2026-08-21_page127
+financial_tables/Visa-Fiscal-2025-Annual-Report-1-2026-08-21_page32
+financial_tables/Visa-Fiscal-2025-Annual-Report-1-2026-08-21_page4
+financial_tables/Visa-Fiscal-2025-Annual-Report-1-2026-08-21_page62
+financial_tables/Visa-Fiscal-2025-Annual-Report-1-2026-08-21_page63
+financial_tables/Visa-Fiscal-2025-Annual-Report-1-2026-08-21_page99
+financial_tables/aa2-2026-08-14_page1
+financial_tables/aa3-2026-08-14_page1
+financial_tables/airnz-2026-08-14_page1
+financial_tables/airnz3-2026-08-14_page1
+financial_tables/airnz4-2026-08-14_page1
+financial_tables/alegro2-2026-08-13_page1
+financial_tables/ame-2026-08-11_page1
+financial_tables/apple1-2026-08-19_page1
+financial_tables/apple2-2026-08-19_page1
+financial_tables/apple3-2026-08-19_page1
+financial_tables/arins-2026-08-14_page1
+financial_tables/arinsurance-2026-08-14_page1
+financial_tables/asic-2026-08-14_page1
+financial_tables/asic2-2026-08-14_page1
+financial_tables/asic5-2026-08-14_page1
+financial_tables/asx-2026-08-14_page1
+financial_tables/australia2-2026-08-14_page1
+financial_tables/australia3-2026-08-14_page1
+financial_tables/bag3-2026-08-14_page1
+financial_tables/bank-negara-malaysia-annual-report-2025-2026-08-21_page156
+financial_tables/bank-negara-malaysia-annual-report-2025-2026-08-21_page182
+financial_tables/bank-negara-malaysia-annual-report-2025-2026-08-21_page189
+financial_tables/capital-2026-08-13_page1
+financial_tables/chaos-2026-08-12_page1
+financial_tables/chevron2-2026-08-14_page1
+financial_tables/chevron3-2026-08-14_page1
+financial_tables/chevron4-2026-08-14_page1
+financial_tables/circled-2026-08-14_page1
+financial_tables/con-2026-08-14_page1
+financial_tables/currency-2026-08-13_page1
+financial_tables/d2-2026-08-12_page1
+financial_tables/delhivery2-2026-08-14_page1
+financial_tables/dhl3-2026-08-14_page1
+financial_tables/disney1-2026-08-19_page1
+financial_tables/dkkm-2026-08-13_page1
+financial_tables/en-allianz-group-annual-report-2025-2026-08-21_page227
+financial_tables/en-allianz-group-annual-report-2025-2026-08-21_page286
+financial_tables/en-allianz-group-annual-report-2025-2026-08-21_page322
+financial_tables/en-allianz-group-annual-report-2025-2026-08-21_page47
+financial_tables/en-allianz-group-annual-report-2025-2026-08-21_page52
+financial_tables/en-allianz-group-annual-report-2025-2026-08-21_page56
+financial_tables/en-allianz-group-annual-report-2025-2026-08-21_page65
+financial_tables/entwicklung-2026-08-13_page1
+financial_tables/es-2026-08-13_page1
+financial_tables/f-2026-08-12_page1
+financial_tables/f19kcross-2026-08-14_page1
+financial_tables/fidelity5-2026-08-14_page1
+financial_tables/fii-2026-08-13_page1
+financial_tables/ge1-2026-08-14_page1
+financial_tables/incentive-2026-08-13_page1
+financial_tables/infosys1-2026-08-14_page1
+financial_tables/infosys2-2026-08-14_page1
+financial_tables/infosys3-2026-08-14_page1
+financial_tables/infosys4-2026-08-14_page1
+financial_tables/infosys6-2026-08-14_page1
+financial_tables/interim-2026-08-13_page1
+financial_tables/jpmorgan-2026-08-14_page1
+financial_tables/jyoti-2026-08-12_page2
+financial_tables/keki-2026-08-14_page1
+financial_tables/kf-2026-08-13_page1
+financial_tables/laon-2026-08-13_page1
+financial_tables/marsh-2026-08-14_page1
+financial_tables/marsh-2026-08-14_page2
+financial_tables/mr-2026-08-14_page1
+financial_tables/mr3-2026-08-14_page1
+financial_tables/mr5-2026-08-14_page1
+financial_tables/mulberry2-2026-08-14_page1
+financial_tables/nem-2026-08-13_page1
+financial_tables/niti1-2026-08-14_page1
+financial_tables/niti2-2026-08-14_page1
+financial_tables/oralb-2026-08-14_page1
+financial_tables/pen-2026-08-12_page1
+financial_tables/per-2026-08-13_page1
+financial_tables/phase2-2026-08-13_page1
+financial_tables/pla-2026-08-13_page1
+financial_tables/ppt-2026-08-14_page1
+financial_tables/ppt4-2026-08-14_page1
+financial_tables/pptdouble-2026-08-14_page1
+financial_tables/q205data_sum-2026-08-13_page1
+financial_tables/qt-2026-08-13_page1
+financial_tables/r-2026-08-12_page1
+financial_tables/r-2026-08-12_page2
+financial_tables/r-2026-08-12_page3
+financial_tables/rakp2-2026-08-14_page1
+financial_tables/rh-2026-08-13_page1
+financial_tables/rh-2026-08-13_page2
+financial_tables/rh-2026-08-13_page3
+financial_tables/ri-2026-08-13_page1
+financial_tables/ri-2026-08-13_page2
+financial_tables/rot-2026-08-13_page1
+financial_tables/sap-2024-q3-statement-2026-08-13_page1
+financial_tables/sap-2026-08-13_page1
+financial_tables/sbs-2026-08-12_page1
+financial_tables/sd-2026-08-13_page1
+financial_tables/shell-2026-08-14_page1
+financial_tables/shell3-2026-08-14_page1
+financial_tables/small-2026-08-12_page1
+financial_tables/sparse2-2026-08-13_page1
+financial_tables/ss-2026-08-12_page1
+financial_tables/stag-2026-08-13_page1
+financial_tables/sustain-2026-08-13_page1
+financial_tables/tata2-2026-08-14_page1
+financial_tables/tata2-2026-08-14_page2
+financial_tables/tata3-2026-08-14_page1
+financial_tables/tata3-2026-08-14_page2
+financial_tables/tata3-2026-08-14_page3
+financial_tables/tata3-2026-08-14_page4
+financial_tables/tata3-2026-08-14_page5
+financial_tables/td2-2026-08-14_page1
+financial_tables/teqsa3-2026-08-14_page1
+financial_tables/teqsa4-2026-08-14_page1
+financial_tables/thd-2026-08-14_page1
+financial_tables/tsqa-2026-08-14_page1
+financial_tables/tt-2026-08-11_page1
+financial_tables/tu-2026-08-13_page1
+financial_tables/tw-2026-08-11_page1
+financial_tables/umzast-2026-08-13_page1
+financial_tables/wam-2026-08-14_page1
+financial_tables/wartsila-2026-08-13_page1
+financial_tables/widerhill-2026-08-13_page1
+financial_tables/zoo-2026-08-12_page1
+financial_tables/zoo-2026-08-12_page3
+financial_tables/zoo-2026-08-12_page4
+insurance_filing_tables/004415fd25ce863b_p30
+insurance_filing_tables/004415fd25ce863b_p4
+insurance_filing_tables/004415fd25ce863b_p5
+insurance_filing_tables/00fe22d77bff0df7_p11
+insurance_filing_tables/00fe22d77bff0df7_p3
+insurance_filing_tables/00fe22d77bff0df7_p4
+insurance_filing_tables/00fe22d77bff0df7_p6
+insurance_filing_tables/00fe22d77bff0df7_p7
+insurance_filing_tables/00fe22d77bff0df7_p8
+insurance_filing_tables/00fe22d77bff0df7_p9
+insurance_filing_tables/011841b8c29b8982_p50
+insurance_filing_tables/01a7f7cf7a1f060b_p1
+insurance_filing_tables/01a7f7cf7a1f060b_p12
+insurance_filing_tables/01fafde097f9dcea_p1
+insurance_filing_tables/023cd5be5a4338e4_p30
+insurance_filing_tables/023cd5be5a4338e4_p5
+insurance_filing_tables/023cd5be5a4338e4_p6
+insurance_filing_tables/023cd5be5a4338e4_p7
+insurance_filing_tables/0247c3a71bb42c04_p12
+insurance_filing_tables/0247c3a71bb42c04_p13
+insurance_filing_tables/0247c3a71bb42c04_p23
+insurance_filing_tables/0247c3a71bb42c04_p58
+insurance_filing_tables/0247c3a71bb42c04_p72
+insurance_filing_tables/041a80f335e66cbe_p1
+insurance_filing_tables/05feb05ac7e6f04c_p2
+insurance_filing_tables/06b9e8f0fd51b27c_p10
+insurance_filing_tables/06b9e8f0fd51b27c_p18
+insurance_filing_tables/06b9e8f0fd51b27c_p21
+insurance_filing_tables/06b9e8f0fd51b27c_p4
+insurance_filing_tables/06b9e8f0fd51b27c_p6
+insurance_filing_tables/06b9e8f0fd51b27c_p8
+insurance_filing_tables/06b9e8f0fd51b27c_p9
+insurance_filing_tables/07a249e6ce0da54f_p10
+insurance_filing_tables/07a249e6ce0da54f_p13
+insurance_filing_tables/07a249e6ce0da54f_p16
+insurance_filing_tables/07a249e6ce0da54f_p17
+insurance_filing_tables/07a249e6ce0da54f_p21
+insurance_filing_tables/07a249e6ce0da54f_p22
+insurance_filing_tables/07a249e6ce0da54f_p4
+insurance_filing_tables/088558765c2257a3_p5
+insurance_filing_tables/0c4cd0ca1a0cad4d_p1
+insurance_filing_tables/0c4cd0ca1a0cad4d_p10
+insurance_filing_tables/0c4cd0ca1a0cad4d_p4
+insurance_filing_tables/0db7ba4c0a46435b_p1
+insurance_filing_tables/0db7ba4c0a46435b_p2
+insurance_filing_tables/10eeb62c10e2abee_p10
+insurance_filing_tables/10eeb62c10e2abee_p3
+insurance_filing_tables/10eeb62c10e2abee_p5
+insurance_filing_tables/10eeb62c10e2abee_p8
+insurance_filing_tables/10eeb62c10e2abee_p9
+insurance_filing_tables/127b1ccddb6eda45_p1
+insurance_filing_tables/127b1ccddb6eda45_p2
+insurance_filing_tables/127b1ccddb6eda45_p3
+insurance_filing_tables/150bc31d9c681a52_p10
+insurance_filing_tables/150bc31d9c681a52_p4
+insurance_filing_tables/150bc31d9c681a52_p7
+insurance_filing_tables/15de200907385527_p11
+insurance_filing_tables/15e4eead570e748b_p5
+insurance_filing_tables/17a0d925b4c522f6_p4
+insurance_filing_tables/17a0d925b4c522f6_p5
+insurance_filing_tables/19cdca80fbc86ab0_p14
+insurance_filing_tables/19cdca80fbc86ab0_p20
+insurance_filing_tables/1a458e0324657e28_p16
+insurance_filing_tables/1c6c550a2f10e871_p7
+insurance_filing_tables/1d5c8e9953db1d24_p1
+insurance_filing_tables/1fea2f2540c835bf_p1
+insurance_filing_tables/2320b253bfb283b0_p14
+insurance_filing_tables/2320b253bfb283b0_p143
+insurance_filing_tables/2325405dba6e613c_p143
+insurance_filing_tables/24ea9b8ca357975f_p6
+insurance_filing_tables/285fac5b4f5be190_p1
+insurance_filing_tables/285fac5b4f5be190_p10
+insurance_filing_tables/285fac5b4f5be190_p11
+insurance_filing_tables/2c5871845c5862a8_p2
+insurance_filing_tables/2f2c782c0efd3479_p1
+insurance_filing_tables/2f2c782c0efd3479_p20
+insurance_filing_tables/2f2c782c0efd3479_p4
+insurance_filing_tables/2f2c782c0efd3479_p9
+insurance_filing_tables/2f8d10e8fcc90060_p188
+insurance_filing_tables/2f8d10e8fcc90060_p34
+insurance_filing_tables/31cb3bc5575396c3_p5
+insurance_filing_tables/31cb3bc5575396c3_p6
+insurance_filing_tables/31cb3bc5575396c3_p8
+insurance_filing_tables/31cb3bc5575396c3_p9
+insurance_filing_tables/326d73c3bb76cebc_p4
+insurance_filing_tables/327f7e2b18066cc1_p6
+insurance_filing_tables/327f7e2b18066cc1_p7
+insurance_filing_tables/3422c3a1afff0240_p6
+insurance_filing_tables/34d6b4a53d441056_p2
+insurance_filing_tables/376efde56bde69b9_p1
+insurance_filing_tables/37a0180cc1a618f0_p5
+insurance_filing_tables/4712995c09c36224_p26
+insurance_filing_tables/4712995c09c36224_p28
+insurance_filing_tables/47fe533389bca57c_p1
+insurance_filing_tables/47fe533389bca57c_p11
+insurance_filing_tables/47fe533389bca57c_p18
+insurance_filing_tables/48b709caee46f284_p8
+insurance_filing_tables/49192203046c0ef0_p10
+insurance_filing_tables/49192203046c0ef0_p14
+insurance_filing_tables/49192203046c0ef0_p8
+insurance_filing_tables/49bf65d13ef9e04f_p14
+insurance_filing_tables/49bf65d13ef9e04f_p15
+insurance_filing_tables/49bf65d13ef9e04f_p16
+insurance_filing_tables/49bf65d13ef9e04f_p17
+insurance_filing_tables/49bf65d13ef9e04f_p19
+insurance_filing_tables/49bf65d13ef9e04f_p22
+insurance_filing_tables/49bf65d13ef9e04f_p24
+insurance_filing_tables/49bf65d13ef9e04f_p27
+insurance_filing_tables/49bf65d13ef9e04f_p28
+insurance_filing_tables/49bf65d13ef9e04f_p6
+insurance_filing_tables/4c2dddf4f8897477_p2
+insurance_filing_tables/4c2dddf4f8897477_p5
+insurance_filing_tables/55509fbe4ccb7f43_p8
+insurance_filing_tables/655c05d366587b86_p11
+insurance_filing_tables/655c05d366587b86_p12
+insurance_filing_tables/655c05d366587b86_p9
+insurance_filing_tables/6c2139962c5dfc40_p5
+insurance_filing_tables/7e460fa2efaa8f69_p6
+insurance_filing_tables/8076c426f4e25b66_p1
+insurance_filing_tables/828913b25ce2983b_p1
+insurance_filing_tables/844720ec7fcc8214_p142
+insurance_filing_tables/84593c5009dbfb47_p4
+insurance_filing_tables/84593c5009dbfb47_p5
+insurance_filing_tables/8a02d522e7414565_p16
+insurance_filing_tables/8bb51feb52d265d8_p6
+insurance_filing_tables/8c434518c0dbe65f_p22
+insurance_filing_tables/8c434518c0dbe65f_p24
+insurance_filing_tables/96f7d62b3499d281_p1
+insurance_filing_tables/96f7d62b3499d281_p11
+insurance_filing_tables/96f7d62b3499d281_p12
+insurance_filing_tables/96f7d62b3499d281_p13
+insurance_filing_tables/96f7d62b3499d281_p17
+insurance_filing_tables/96f7d62b3499d281_p2
+insurance_filing_tables/96f7d62b3499d281_p23
+insurance_filing_tables/96f7d62b3499d281_p24
+insurance_filing_tables/96f7d62b3499d281_p9
+insurance_filing_tables/98c74160f2d0f156_p1
+insurance_filing_tables/98ff26078e67aa7a_p18
+insurance_filing_tables/9ecca83d3d223580_p143
+insurance_filing_tables/a1b5db411821ccee_p16
+insurance_filing_tables/a1b5db411821ccee_p18
+insurance_filing_tables/a21887691b9f6d56_p1
+insurance_filing_tables/a21887691b9f6d56_p2
+insurance_filing_tables/a4636b98e9f20c59_p175
+insurance_filing_tables/a4636b98e9f20c59_p24
+insurance_filing_tables/a4636b98e9f20c59_p3
+insurance_filing_tables/a5f9a6b1470cff47_p1
+insurance_filing_tables/a6051a8405563b92_p2
+insurance_filing_tables/a6051a8405563b92_p3
+insurance_filing_tables/a6051a8405563b92_p9
+insurance_filing_tables/a7aa277e1b254d90_p1
+insurance_filing_tables/a7aa277e1b254d90_p16
+insurance_filing_tables/a7aa277e1b254d90_p17
+insurance_filing_tables/a7aa277e1b254d90_p6
+insurance_filing_tables/a7b26a53830bec42_p1
+insurance_filing_tables/a9842bc4421afe75_p6
+insurance_filing_tables/a9842bc4421afe75_p7
+insurance_filing_tables/afe4efa8af59d686_p1
+insurance_filing_tables/b39964521b26f233_p1
+insurance_filing_tables/b4dd261dd192264f_p10
+insurance_filing_tables/b4dd261dd192264f_p11
+insurance_filing_tables/b4dd261dd192264f_p12
+insurance_filing_tables/b4dd261dd192264f_p5
+insurance_filing_tables/b4dd261dd192264f_p9
+insurance_filing_tables/b5cf58a6d92720b2_p143
+insurance_filing_tables/b6cd92be582ee34c_p1
+insurance_filing_tables/b7707494aa49636c_p6
+insurance_filing_tables/b995874dc26b251b_p1
+insurance_filing_tables/bad9468664f5d4e0_p14
+insurance_filing_tables/bad9468664f5d4e0_p143
+insurance_filing_tables/bad9468664f5d4e0_p49
+insurance_filing_tables/bad9468664f5d4e0_p77
+insurance_filing_tables/c6225e2a7447b728_p21
+insurance_filing_tables/d9f2714bf3335e0f_p15
+insurance_filing_tables/dfd4ff4c2d471817_p17
+insurance_filing_tables/e597bf5a7127d252_p1
+insurance_filing_tables/e860d28410e46c37_p1
+insurance_filing_tables/ebcf6d3553ded300_p10
+insurance_filing_tables/ebcf6d3553ded300_p14
+insurance_filing_tables/ebcf6d3553ded300_p15
+insurance_filing_tables/ebcf6d3553ded300_p3
+insurance_filing_tables/ebcf6d3553ded300_p7
+insurance_filing_tables/ebcf6d3553ded300_p8
+insurance_filing_tables/ed8313efd6128785_p20
+insurance_filing_tables/ed8313efd6128785_p54
+insurance_filing_tables/ed8313efd6128785_p6
+insurance_filing_tables/f0afe149d0c2c60f_p31
+insurance_filing_tables/f2195809587e31bc_p10
+insurance_filing_tables/f2195809587e31bc_p6
+insurance_filing_tables/fcf941428374b6db_p101
+insurance_filing_tables/fcf941428374b6db_p24
+insurance_filing_tables/fcf941428374b6db_p36
+insurance_filing_tables/fcf941428374b6db_p5
+insurance_filing_tables/fcf941428374b6db_p64
+insurance_filing_tables/fcf941428374b6db_p73
+insurance_filing_tables/fcf941428374b6db_p91
+insurance_filing_tables/fcf941428374b6db_p93
+insurance_filing_tables/fcf941428374b6db_p94
+insurance_filing_tables/fcf941428374b6db_p97
+insurance_filing_tables/ffafdded984fbf3c_p1
+tables/15_blackrock_strategic_funds_page29
+tables/1634690602__p10_page1
+tables/1653739079_page2
+tables/1653739079_page34
+tables/1653739079_page36
+tables/1653739079_page37
+tables/1653739079_page39
+tables/1653739079_page40
+tables/1657221585__p19_page1
+tables/2023.02.07_Walmart_Settlement_Agreement__p27_page1
+tables/222876fb_page2
+tables/222876fb_page21
+tables/222876fb_page22
+tables/222876fb_page28
+tables/222876fb_page3
+tables/222876fb_page4
+tables/222876fb_page5
+tables/7bbe366d-1e09-b2c3-e969-c45940fc5d71_page2
+tables/AMZN.2005.page_32.pdf_61783_page1
+tables/AONR32314_page1
+tables/AONR32314_page2
+tables/AZ LIC Rate Tables 2.0.v2_page100
+tables/AZ LIC Rate Tables 2.0.v2_page101
+tables/AZ LIC Rate Tables 2.0.v2_page103
+tables/AZ LIC Rate Tables 2.0.v2_page105
+tables/AZ LIC Rate Tables 2.0.v2_page47
+tables/AZ LIC Rate Tables 2.0.v2_page57
+tables/AZ LIC Rate Tables 2.0.v2_page60
+tables/AZ LIC Rate Tables 2.0.v2_page62
+tables/AZ LIC Rate Tables 2.0.v2_page78
+tables/AZ LIC Rate Tables 2.0.v2_page80
+tables/AZ LIC Rate Tables 2.0.v2_page89
+tables/AZ LIC Rate Tables 2.0.v2_page90
+tables/AZ LIC Rate Tables 2.0.v2_page93
+tables/AZ_LIC_Rate_Tables_2.0.v2__p48_page1
+tables/Apple 10-k_page1
+tables/Apple 10-k_page22
+tables/Apple 10-k_page23
+tables/Apple 10-k_page26
+tables/Apple 10-k_page27
+tables/Apple 10-k_page28
+tables/Apple 10-k_page3
+tables/Apple 10-k_page30
+tables/Apple 10-k_page43
+tables/Apple 10-k_page45
+tables/Apple 10-k_page50
+tables/Apple 10-k_page51
+tables/Apple 10-k_page57
+tables/Apple 10-k_page76
+tables/BRWS-134565917__p1100_page1
+tables/CINF.2006.page_93.pdf_140594_page1
+tables/Cost_Estimating_Guideline (1)_page3
+tables/Cost_Estimating_Guideline (1)_page6
+tables/DLR.2004.page_61.pdf_21918_page1
+tables/DS5795A-06__p13_page1
+tables/FBLB-134215544__p110_page1
+tables/Goldman Sachs 10-k_page106
+tables/Goldman Sachs 10-k_page107
+tables/Goldman Sachs 10-k_page113
+tables/Goldman Sachs 10-k_page118
+tables/Goldman Sachs 10-k_page122
+tables/Goldman Sachs 10-k_page136
+tables/Goldman Sachs 10-k_page137
+tables/Goldman Sachs 10-k_page411
+tables/Goldman Sachs 10-k_page432
+tables/Goldman Sachs 10-k_page433
+tables/Goldman Sachs 10-k_page74
+tables/Goldman Sachs 10-k_page79
+tables/Goldman Sachs 10-k_page84
+tables/Goldman Sachs 10-k_page85
+tables/Goldman Sachs 10-k_page94
+tables/Home Depot 10-k unrestricted_page106
+tables/Home Depot 10-k unrestricted_page31
+tables/Home Depot 10-k unrestricted_page33
+tables/Home Depot 10-k unrestricted_page46
+tables/Home Depot 10-k unrestricted_page47
+tables/Home Depot 10-k unrestricted_page57
+tables/Home Depot 10-k unrestricted_page58
+tables/Home Depot 10-k unrestricted_page71
+tables/Home Depot 10-k unrestricted_page72
+tables/JNPR.2008.page_50.pdf_110961_page1
+tables/JNPR.2011.page_82.pdf_110673_page1
+tables/JNPR.2017.page_127.pdf_110920_page1
+tables/JNPR.2018.page_212.pdf_110717_page1
+tables/KEY.2014.page_103.pdf_98246_page1
+tables/Kimco-Realty-2023-Annual-Report-Web__p43_page1
+tables/LTCprodkitLincolnStateAvailabilty0216_page1
+tables/LTCprodkitLincolnStateAvailabilty0216_page2
+tables/METLIFE-10Q-20240205 unrestricted_page16
+tables/METLIFE-10Q-20240205 unrestricted_page8
+tables/NEE.2011.page_47.pdf_133659_page1
+tables/NFLX.2005.page_70.pdf_72335_page1
+tables/SERFF_CA_random_pages 1_page1020
+tables/SERFF_CA_random_pages 1_page106
+tables/SERFF_CA_random_pages 1_page1131
+tables/SERFF_CA_random_pages 1_page115
+tables/SERFF_CA_random_pages 1_page1187
+tables/SERFF_CA_random_pages 1_page1213
+tables/SERFF_CA_random_pages 1_page1220
+tables/SERFF_CA_random_pages 1_page1221
+tables/SERFF_CA_random_pages 1_page1226
+tables/SERFF_CA_random_pages 1_page1261
+tables/SERFF_CA_random_pages 1_page1262
+tables/SERFF_CA_random_pages 1_page1377
+tables/SERFF_CA_random_pages 1_page1387
+tables/SERFF_CA_random_pages 1_page1414
+tables/SERFF_CA_random_pages 1_page1423
+tables/SERFF_CA_random_pages 1_page1433
+tables/SERFF_CA_random_pages 1_page1434
+tables/SERFF_CA_random_pages 1_page1492
+tables/SERFF_CA_random_pages 1_page1498
+tables/SERFF_CA_random_pages 1_page1551
+tables/SERFF_CA_random_pages 1_page1634
+tables/SERFF_CA_random_pages 1_page1637
+tables/SERFF_CA_random_pages 1_page1661
+tables/SERFF_CA_random_pages 1_page168
+tables/SERFF_CA_random_pages 1_page1682
+tables/SERFF_CA_random_pages 1_page1724
+tables/SERFF_CA_random_pages 1_page1751
+tables/SERFF_CA_random_pages 1_page179
+tables/SERFF_CA_random_pages 1_page1800
+tables/SERFF_CA_random_pages 1_page1801
+tables/SERFF_CA_random_pages 1_page1869
+tables/SERFF_CA_random_pages 1_page1870
+tables/SERFF_CA_random_pages 1_page1878
+tables/SERFF_CA_random_pages 1_page1961
+tables/SERFF_CA_random_pages 1_page1999
+tables/SERFF_CA_random_pages 1_page2005
+tables/SERFF_CA_random_pages 1_page2024
+tables/SERFF_CA_random_pages 1_page2029
+tables/SERFF_CA_random_pages 1_page204
+tables/SERFF_CA_random_pages 1_page2069
+tables/SERFF_CA_random_pages 1_page2104
+tables/SERFF_CA_random_pages 1_page2139
+tables/SERFF_CA_random_pages 1_page22
+tables/SERFF_CA_random_pages 1_page223
+tables/SERFF_CA_random_pages 1_page2248
+tables/SERFF_CA_random_pages 1_page2321
+tables/SERFF_CA_random_pages 1_page2323
+tables/SERFF_CA_random_pages 1_page2324
+tables/SERFF_CA_random_pages 1_page2326
+tables/SERFF_CA_random_pages 1_page2329
+tables/SERFF_CA_random_pages 1_page2402
+tables/SERFF_CA_random_pages 1_page2443
+tables/SERFF_CA_random_pages 1_page2467
+tables/SERFF_CA_random_pages 1_page2475
+tables/SERFF_CA_random_pages 1_page2526
+tables/SERFF_CA_random_pages 1_page2538
+tables/SERFF_CA_random_pages 1_page2561
+tables/SERFF_CA_random_pages 1_page2600
+tables/SERFF_CA_random_pages 1_page2706
+tables/SERFF_CA_random_pages 1_page2747
+tables/SERFF_CA_random_pages 1_page275
+tables/SERFF_CA_random_pages 1_page283
+tables/SERFF_CA_random_pages 1_page2861
+tables/SERFF_CA_random_pages 1_page2867
+tables/SERFF_CA_random_pages 1_page2884
+tables/SERFF_CA_random_pages 1_page2893
+tables/SERFF_CA_random_pages 1_page2905
+tables/SERFF_CA_random_pages 1_page2930
+tables/SERFF_CA_random_pages 1_page310
+tables/SERFF_CA_random_pages 1_page316
+tables/SERFF_CA_random_pages 1_page330
+tables/SERFF_CA_random_pages 1_page36
+tables/SERFF_CA_random_pages 1_page37
+tables/SERFF_CA_random_pages 1_page408
+tables/SERFF_CA_random_pages 1_page41
+tables/SERFF_CA_random_pages 1_page449
+tables/SERFF_CA_random_pages 1_page46
+tables/SERFF_CA_random_pages 1_page513
+tables/SERFF_CA_random_pages 1_page523
+tables/SERFF_CA_random_pages 1_page536
+tables/SERFF_CA_random_pages 1_page569
+tables/SERFF_CA_random_pages 1_page622
+tables/SERFF_CA_random_pages 1_page647
+tables/SERFF_CA_random_pages 1_page65
+tables/SERFF_CA_random_pages 1_page687
+tables/SERFF_CA_random_pages 1_page696
+tables/SERFF_CA_random_pages 1_page728
+tables/SERFF_CA_random_pages 1_page756
+tables/SERFF_CA_random_pages 1_page822
+tables/SERFF_CA_random_pages 1_page844
+tables/SERFF_CA_random_pages 1_page883
+tables/SERFF_CA_random_pages 1_page887
+tables/SERFF_CA_random_pages 1_page890
+tables/SERFF_CA_random_pages 1_page900
+tables/SERFF_CA_random_pages 1_page917
+tables/SERFF_CA_random_pages 1_page965
+tables/SERFF_CA_random_pages 1_page995
+tables/SERFF_CA_random_pages_1__p1201_page1
+tables/SERFF_CA_random_pages_1__p1915_page1
+tables/SERFF_CA_random_pages_1__p2373_page1
+tables/SERFF_CA_random_pages_1__p748_page1
+tables/SERFF_CA_random_pages_1__p96_page1
+tables/SERFF_TX_random_pages 1_page1028
+tables/SERFF_TX_random_pages 1_page1029
+tables/SERFF_TX_random_pages 1_page1036
+tables/SERFF_TX_random_pages 1_page1045
+tables/SERFF_TX_random_pages 1_page1051
+tables/SERFF_TX_random_pages 1_page1056
+tables/SERFF_TX_random_pages 1_page1057
+tables/SERFF_TX_random_pages 1_page1072
+tables/SERFF_TX_random_pages 1_page1075
+tables/SERFF_TX_random_pages 1_page1124
+tables/SERFF_TX_random_pages 1_page1139
+tables/SERFF_TX_random_pages 1_page1168
+tables/SERFF_TX_random_pages 1_page1193
+tables/SERFF_TX_random_pages 1_page1197
+tables/SERFF_TX_random_pages 1_page1209
+tables/SERFF_TX_random_pages 1_page1212
+tables/SERFF_TX_random_pages 1_page1214
+tables/SERFF_TX_random_pages 1_page1220
+tables/SERFF_TX_random_pages 1_page1282
+tables/SERFF_TX_random_pages 1_page1284
+tables/SERFF_TX_random_pages 1_page1288
+tables/SERFF_TX_random_pages 1_page1299
+tables/SERFF_TX_random_pages 1_page159
+tables/SERFF_TX_random_pages 1_page173
+tables/SERFF_TX_random_pages 1_page201
+tables/SERFF_TX_random_pages 1_page244
+tables/SERFF_TX_random_pages 1_page284
+tables/SERFF_TX_random_pages 1_page298
+tables/SERFF_TX_random_pages 1_page3
+tables/SERFF_TX_random_pages 1_page300
+tables/SERFF_TX_random_pages 1_page384
+tables/SERFF_TX_random_pages 1_page402
+tables/SERFF_TX_random_pages 1_page414
+tables/SERFF_TX_random_pages 1_page43
+tables/SERFF_TX_random_pages 1_page434
+tables/SERFF_TX_random_pages 1_page453
+tables/SERFF_TX_random_pages 1_page455
+tables/SERFF_TX_random_pages 1_page461
+tables/SERFF_TX_random_pages 1_page563
+tables/SERFF_TX_random_pages 1_page568
+tables/SERFF_TX_random_pages 1_page587
+tables/SERFF_TX_random_pages 1_page706
+tables/SERFF_TX_random_pages 1_page754
+tables/SERFF_TX_random_pages 1_page783
+tables/SERFF_TX_random_pages 1_page810
+tables/SERFF_TX_random_pages 1_page824
+tables/SERFF_TX_random_pages 1_page827
+tables/SERFF_TX_random_pages 1_page830
+tables/SERFF_TX_random_pages 1_page831
+tables/SERFF_TX_random_pages 1_page838
+tables/SERFF_TX_random_pages 1_page847
+tables/SERFF_TX_random_pages 1_page848
+tables/SERFF_TX_random_pages 1_page857
+tables/SERFF_TX_random_pages 1_page865
+tables/SERFF_TX_random_pages 1_page891
+tables/SERFF_TX_random_pages 1_page898
+tables/SERFF_TX_random_pages 1_page905
+tables/SERFF_TX_random_pages 1_page92
+tables/SERFF_TX_random_pages 1_page964
+tables/SERFF_TX_random_pages 1_page975
+tables/SERFF_TX_random_pages 1_page985
+tables/SERFF_TX_random_pages 1_page993
+tables/SERFF_TX_random_pages_1__p1213_page1
+tables/SERFF_TX_random_pages_1__p1293_page1
+tables/SERFF_TX_random_pages_1__p301_page1
+tables/SERFF_TX_random_pages_1__p398_page1
+tables/SERFF_TX_random_pages_1__p650_page1
+tables/SERFF_TX_random_pages_1__p823_page1
+tables/Tables - Apple Def 14a_page102
+tables/Tables - Apple Def 14a_page18
+tables/Tables - Apple Def 14a_page67
+tables/Tables - Apple Def 14a_page75
+tables/Tables - Apple Def 14a_page8
+tables/Tables_-_Apple_Def_14a__p40_page1
+tables/UNM.2007.page_51.pdf_45297__p1_page1
+tables/USPS 10-k_page29
+tables/USPS 10-k_page3
+tables/USPS 10-k_page36
+tables/USPS 10-k_page37
+tables/USPS 10-k_page47
+tables/USPS 10-k_page49
+tables/USPS 10-k_page50
+tables/USPS_10-k__p27_page1
+tables/VRSK.2018.page_141.pdf_105144_page1
+tables/Victoria Secret 10-k_page1
+tables/Victoria Secret 10-k_page39
+tables/Victoria Secret 10-k_page4
+tables/Victoria Secret 10-k_page41
+tables/Victoria Secret 10-k_page54
+tables/Victoria Secret 10-k_page55
+tables/Victoria Secret 10-k_page72
+tables/Victoria_Secret_10-k__p5_page1
+tables/axa_urd2024_accessible_va_page21
+tables/blackrock-funds-i-icav-annual-report-2022_page13
+tables/blackrock-funds-i-icav-annual-report-2022_page42
+tables/corp-q1-2025__p13_page1
+tables/corp-q1-2025_page10
+tables/drill angle hierarchical table header_page5
+tables/drill angle hierarchical table header_page7
+tables/drought-tolerant-plant-list_page1
+tables/drought-tolerant-plant-list_page3
+tables/fqr-retail-blackrock-global-allocation-fund-inc_page4
+tables/fqr-retail-blackrock-global-allocation-fund-inc_page8
+tables/gallagherre-reinsurance-market-report-2024_page20
+tables/iCoolPSC Blower Catalog 2024__p33_page1
+tables/llama__p6_page1
+tables/metlife_sustainability_report_2024_non_gaap_and_other_financial_disclosures_page3
+tables/p29_page1
+tables/pub-derivatives-quarterly-qtr1-2019__p6_page1
+tables/sample_page_16_page1
+tables/synthetic_invoice_page1
+tables/synthetic_invoice_page2
+tables/synthetic_page81_detached_cells_page1
+tables/tabular_2_page2
+tables/test_page1
+tables/xl-re-europe-se-sfcr-2024_page10
+tables/xl-re-europe-se-sfcr-2024_page19
