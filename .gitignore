@@ -6,3 +6,6 @@ __pycache__/
 .ruff_cache/
 .claude/output-styles/
 .claude/skills/chief-of-staff/
+# 실험의 Jev 답변 캐시(collect_jev.py로 다시 만들 수 있다)
+experiments/*/results/jev/
+experiments/*/results/jev-image/
