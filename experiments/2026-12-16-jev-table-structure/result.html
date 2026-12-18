@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="ko" class="theme-light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jev 라우팅 규칙 실험 결과</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script>Chart.defaults.animation = false;</script>
+  <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { interpolate-size: allow-keywords; }
+
+    html.theme-dark {
+      --bg: #0A0A0A; --surface: #141414; --surface-hover: #1C1C1C;
+      --border: rgba(255,255,255,0.08);
+      --text: #EDEDED; --text-secondary: #9a9a9a;
+      --accent: #3b82f6; --accent-secondary: #8b5cf6;
+      --positive: #10b981; --negative: #f43f5e; --warning: #f59e0b;
+    }
+    html.theme-light {
+      --bg: #FAFAF9; --surface: #FFFFFF; --surface-hover: #F5F5F4;
+      --border: rgba(0,0,0,0.09);
+      --text: #0f172a; --text-secondary: #64748b;
+      --accent: #2563eb; --accent-secondary: #7c3aed;
+      --positive: #059669; --negative: #e11d48; --warning: #d97706;
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg); color: var(--text);
+      line-height: 1.6; -webkit-font-smoothing: antialiased;
+      transition: background 0.3s, color 0.3s; scrollbar-gutter: stable;
+    }
+    html[lang="ko"] body { line-height: 1.65; }
+    h1, h2, h3 { color: var(--text); letter-spacing: -0.03em; line-height: 1.15; text-wrap: balance; }
+    h1 { font-size: 3rem; font-weight: 700; }
+    h2 { font-size: 2rem; font-weight: 600; margin-bottom: 8px; }
+    h3 { font-size: 1.5rem; font-weight: 500; margin-bottom: 8px; }
+    p, li, td, th, span, label { font-weight: 400; color: var(--text); }
+    .text-secondary { color: var(--text-secondary); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; background: var(--surface-hover); padding: 1px 6px; border-radius: 4px; }
+
+    .container { max-width: 1080px; margin: 0 auto; padding: 56px 24px 96px; }
+    section { margin-bottom: 64px; }
+    .lead { font-size: 1.125rem; color: var(--text-secondary); max-width: 760px; margin-top: 12px; }
+    .section-note { color: var(--text-secondary); margin-bottom: 24px; max-width: 760px; }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 24px; transition: box-shadow 0.2s ease; }
+    .card:hover { box-shadow: 0 0 0 1px var(--border), 0 8px 16px rgba(0,0,0,0.08); }
+    .grid { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+    .grid-3 { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+
+    /* 판정 배지 */
+    .verdict { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; font-size: 0.875rem; font-weight: 600; border: 1px solid var(--negative); color: var(--negative); }
+    .ok { color: var(--positive); font-weight: 600; }
+    .no { color: var(--negative); font-weight: 600; }
+
+    /* 핵심 숫자 */
+    .stat-label { font-size: 0.875rem; color: var(--text-secondary); }
+    .stat-value { font-size: 2.5rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; margin: 4px 0; }
+    .stat-sub { font-size: 0.875rem; color: var(--text-secondary); }
+    .hero-stat { border-left: 4px solid var(--negative); }
+
+    /* 표 */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; min-width: 640px; }
+    th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { font-weight: 600; color: var(--text-secondary); font-size: 0.8125rem; background: var(--surface-hover); }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--surface-hover); }
+    tr.pick td { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+    td.wrap { white-space: normal; min-width: 220px; }
+
+    /* 탭 */
+    .tabs { display: inline-flex; gap: 4px; padding: 4px; background: var(--surface-hover); border-radius: 10px; margin-bottom: 16px; border: 1px solid var(--border); }
+    .tabs button { font-family: inherit; font-size: 0.9375rem; padding: 8px 18px; border: none; border-radius: 8px; background: transparent; color: var(--text-secondary); cursor: pointer; font-weight: 500; transition: background 0.15s, color 0.15s; }
+    .tabs button:hover { color: var(--text); }
+    .tabs button[aria-selected="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+    .panel[hidden] { display: none; }
+
+    /* 조건 막대 */
+    .gauge { margin: 14px 0; }
+    .gauge-top { display: flex; justify-content: space-between; font-size: 0.9375rem; margin-bottom: 6px; gap: 12px; }
+    .gauge-track { position: relative; height: 10px; background: var(--surface-hover); border-radius: 5px; border: 1px solid var(--border); }
+    .gauge-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; background: var(--accent); }
+    .gauge-fill.bad { background: var(--negative); }
+    .gauge-fill.good { background: var(--positive); }
+    .gauge-mark { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--text); }
+
+    .chart-box { height: 340px; padding: 24px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); position: relative; }
+    .q-card h3 { font-size: 1.5rem; }
+    .q-field { margin-top: 14px; }
+    .q-field b { display: block; font-size: 0.8125rem; color: var(--text-secondary); font-weight: 600; letter-spacing: 0.02em; margin-bottom: 2px; text-transform: uppercase; }
+    .q-field p { font-family: 'Inter', sans-serif; }
+    ul.plain { list-style: none; }
+    ul.plain li { padding: 10px 0 10px 20px; border-bottom: 1px solid var(--border); position: relative; }
+    ul.plain li:last-child { border-bottom: none; }
+    ul.plain li::before { content: ""; position: absolute; left: 0; top: 20px; width: 8px; height: 8px; border-radius: 50%; background: var(--warning); }
+
+    details.fold { border: 1px solid var(--border); border-radius: 8px; background: var(--surface); margin-bottom: 12px; }
+    details.fold summary { padding: 14px 20px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+    details.fold summary::after { content: "+"; font-size: 1.25rem; color: var(--text-secondary); }
+    details.fold[open] summary::after { content: "−"; }
+    details.fold .body { padding: 0 20px 18px; color: var(--text); }
+
+    /* 메뉴 */
+    .viz-menu { position: fixed; top: 16px; right: 16px; z-index: 9999; }
+    .viz-menu-toggle { width: 44px; height: 44px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); color: var(--text); cursor: pointer; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(12px); transition: all 0.2s; }
+    .viz-menu-toggle:hover { background: var(--surface-hover); }
+    .viz-menu-dropdown { position: absolute; top: 52px; right: 0; min-width: 200px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 8px; opacity: 0; visibility: hidden; transform: translateY(-8px); transition: all 0.2s; backdrop-filter: blur(16px); }
+    .viz-menu-dropdown.open { opacity: 1; visibility: visible; transform: translateY(0); }
+    .viz-menu-dropdown button { width: 100%; padding: 10px 14px; border: none; border-radius: 8px; background: transparent; color: var(--text); font-size: 14px; font-family: inherit; cursor: pointer; text-align: left; display: flex; align-items: center; gap: 10px; transition: background 0.15s; }
+    .viz-menu-dropdown button:hover { background: var(--surface-hover); }
+    .skip-to-content { position: absolute; top: -40px; left: 6px; background: var(--accent); color: white; padding: 8px 12px; text-decoration: none; border-radius: 4px; opacity: 0; pointer-events: none; transition: all 0.2s; z-index: 10000; }
+    .skip-to-content:focus { top: 6px; opacity: 1; pointer-events: auto; }
+
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+    .animate { animation: fadeInUp 0.6s ease-out both; }
+    .animate.delay-1 { animation-delay: 0.1s; }
+    .animate.delay-2 { animation-delay: 0.2s; }
+    .animate.delay-3 { animation-delay: 0.3s; }
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+    @media (max-width: 768px) {
+      h1 { font-size: 2.5rem; }
+      .container { padding: 40px 16px 72px; }
+      .grid, .grid-3 { grid-template-columns: 1fr; gap: 16px; }
+    }
+    @media (max-width: 375px) {
+      body { overflow-x: hidden; }
+      .card { padding: 16px; }
+      .stat-value { font-size: 2rem; }
+      .chart-box { padding: 12px; }
+    }
+    @media print {
+      body { background: white !important; color: black !important; }
+      .viz-menu { display: none; }
+      .reveal { opacity: 1 !important; transform: none !important; }
+      .card { break-inside: avoid; box-shadow: none; }
+      .tabs { display: none; }
+      .panel[hidden] { display: block; }
+      * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    }
+    @page { margin: 1in; }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-to-content">본문으로 건너뛰기</a>
+
+  <div class="viz-menu">
+    <button class="viz-menu-toggle" onclick="toggleMenu()" aria-label="메뉴">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="5" x2="17" y2="5"/><line x1="3" y1="10" x2="17" y2="10"/><line x1="3" y1="15" x2="17" y2="15"/></svg>
+    </button>
+    <div class="viz-menu-dropdown" id="vizMenuDropdown">
+      <button onclick="cycleTheme()"><span id="themeIcon">☀️</span><span id="themeLabel">Light</span></button>
+      <button onclick="downloadImage()"><span>📥</span><span>PNG 내려받기</span></button>
+      <button onclick="window.print()"><span>🖨️</span><span>인쇄 / PDF</span></button>
+    </div>
+  </div>
+
+  <main id="main-content" class="container">
+
+    <!-- 요약 -->
+    <section aria-labelledby="summary-title">
+      <p class="stat-label animate">2026-12-16 · experiments/2026-12-16-jev-table-structure</p>
+      <h1 id="summary-title" class="animate delay-1" style="margin-top:8px;">Jev로 r-1에 보낼 쪽을 골랐더니, dev는 통과하고 holdout은 불합격</h1>
+      <p class="lead animate delay-2">r-1-mini로 먼저 파싱하고, Jev가 고른 쪽만 r-1로 다시 보내는 규칙을 찾았습니다. 비용은 r-1만 쓸 때의 절반이지만, 같은 쪽 수를 무작위로 보냈을 때보다 점수가 낮았습니다.</p>
+      <div style="margin-top:20px;" class="animate delay-3"><span class="verdict">holdout 불합격 · 무작위보다 낮음</span></div>
+
+      <div class="grid-3" style="margin-top:32px;">
+        <div class="card hero-stat animate delay-1">
+          <div class="stat-label">holdout 점수</div>
+          <div class="stat-value">0.8870</div>
+          <div class="stat-sub">기준 0.8915 · 무작위 기대 0.8895</div>
+        </div>
+        <div class="card animate delay-2">
+          <div class="stat-label">holdout 비용</div>
+          <div class="stat-value">$1.27</div>
+          <div class="stat-sub">r-1만 $2.54의 50% · 한도 $1.78</div>
+        </div>
+        <div class="card animate delay-3">
+          <div class="stat-label">Jev 호출 비용 합계</div>
+          <div class="stat-value">$0.113</div>
+          <div class="stat-sub">한도 $2 중 · 라운드 1회 + holdout 1회</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 목적과 조건 -->
+    <section aria-labelledby="goal-title" data-reveal>
+      <h2 id="goal-title">목적과 세 조건</h2>
+      <p class="section-note">r-1-mini 출력과 쪽 이미지를 Jev에 보내 r-1로 다시 보낼 쪽을 고릅니다. 시뮬레이션은 저장된 layout_grounding_pass_rate로 했습니다(무료). 아래 세 조건을 모두 만족해야 합격입니다. 기준은 그 쪽 목록 안에서 계산했습니다.</p>
+      <div class="grid-3">
+        <div class="card"><h3>점수</h3><p>r-1만 쓴 평균 점수의 99.5% 이상(0.5% 이내).</p><p class="stat-sub" style="margin-top:8px;">dev 0.8866 · holdout 0.8915<br>(514쪽 전체 기준은 0.889)</p></div>
+        <div class="card"><h3>비용</h3><p>mini 전부 + Jev 호출 + r-1 재파싱의 합이 r-1만 쓴 비용의 70% 이하.</p><p class="stat-sub" style="margin-top:8px;">dev $1.82 · holdout $1.78</p></div>
+        <div class="card"><h3>무작위 대비</h3><p>같은 쪽 수를 무작위로 보냈을 때의 기대 점수보다 높을 것.</p><p class="stat-sub" style="margin-top:8px;">순열 5,000번의 p값을 함께 기록</p></div>
+      </div>
+      <p class="section-note" style="margin-top:16px;">방법: 반복은 dev 260쪽으로만 하고, holdout 254쪽은 규칙을 고정한 뒤 한 번만 시험했습니다. Jev에는 mini 출력과 쪽 이미지(글+이미지)를 보냈고 r-1 출력은 보내지 않았습니다.</p>
+    </section>
+
+    <!-- 라운드 0 -->
+    <section aria-labelledby="r0-title" data-reveal>
+      <h2 id="r0-title">라운드 0: 질문을 만들기 전에 쪽을 비교</h2>
+      <p class="section-note">dev에서 r-1이 mini보다 크게 이긴 쪽 6곳과 이득이 없는 쪽 3곳을 쪽 이미지와 두 모델의 출력으로 나란히 봤습니다. 이득은 표 구조가 아니라 디자인된 쪽(아이콘·패널 많음)과 손글씨에 몰렸습니다. 본 쪽이 9곳뿐이라 일반화하기엔 적습니다.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>구분</th><th>본 것</th><th>mini와 r-1의 차이</th></tr></thead>
+          <tbody>
+            <tr><td class="num">+0.727</td><td class="wrap">인포그래픽(컬러 패널 3단, 아이콘 다수)</td><td class="wrap">mini는 쪽 전체를 <code>&lt;figure&gt;</code> 하나로 요약(136자), r-1은 3,220자로 나눔</td></tr>
+            <tr><td class="num">+0.597</td><td class="wrap">디자인된 사업 모델 쪽</td><td class="wrap">r-1이 아이콘 figure와 글 블록을 더 잘게 나눔</td></tr>
+            <tr><td class="num">+0.389</td><td class="wrap">항목 줄 + 작은 표가 반복되는 보고서</td><td class="wrap">구조는 비슷, r-1이 제목 단계를 다르게 매김</td></tr>
+            <tr><td class="num">+0.227</td><td class="wrap">손글씨 메모</td><td class="wrap">mini가 글자를 잘못 읽음</td></tr>
+            <tr><td class="num">+0.195</td><td class="wrap">아이콘·내비게이션이 많은 지속가능성 보고서</td><td class="wrap">mini는 아이콘 figure를 많이 만들고 글을 놓침</td></tr>
+            <tr><td class="num">≈ 0</td><td class="wrap">참고문헌, 신문 기사, 평범한 글 쪽</td><td class="wrap">두 출력이 거의 같음</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- dev / holdout 결과 -->
+    <section aria-labelledby="result-title" data-reveal>
+      <h2 id="result-title">라운드 1과 holdout 결과</h2>
+      <p class="section-note">질문 10개(표 6 + 새 4)를 한 요청에 담아 보냈습니다. dev에서 질문 1~3개의 OR × 기준 {0.3, 0.5, 0.7}, 모두 525개 규칙을 비교하고, 비용 조건을 넘지 않는 규칙 중 <code>점수 − 무작위 기대</code>가 큰 것을 골랐습니다.</p>
+
+      <div class="tabs" role="tablist" aria-label="데이터 구분">
+        <button role="tab" id="tab-dev" aria-selected="true" aria-controls="panel-dev" onclick="showTab('dev')">dev 260쪽</button>
+        <button role="tab" id="tab-hold" aria-selected="false" aria-controls="panel-hold" onclick="showTab('hold')">holdout 254쪽</button>
+      </div>
+
+      <div class="panel" id="panel-dev" role="tabpanel" aria-labelledby="tab-dev">
+        <p class="stat-sub" style="margin-bottom:12px;">mini만 0.8765 · r-1만 0.8911($2.60) · 점수 기준 0.8866 · 비용 한도 $1.82</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>규칙</th><th class="num">보냄</th><th class="num">점수</th><th class="num">비용</th><th class="num">무작위 기대</th><th class="num">p</th><th>점수 / 비용 / 무작위</th></tr></thead>
+            <tbody>
+              <tr class="pick"><td>handwritten_text OR many_icons ≥ 0.7</td><td class="num">87</td><td class="num">0.8888</td><td class="num">$1.19</td><td class="num">0.8814</td><td class="num">0.004</td><td><span class="ok">✓ ✓ ✓</span></td></tr>
+              <tr><td>many_icons ≥ 0.7</td><td class="num">83</td><td class="num">0.8872</td><td class="num">$1.15</td><td class="num">0.8811</td><td class="num">0.014</td><td><span class="ok">✓ ✓ ✓</span></td></tr>
+              <tr><td>many_icons를 규칙으로(&lt;figure&gt; ≥ 5개)</td><td class="num">72</td><td class="num">0.8830</td><td class="num">$1.04</td><td class="num">0.8805</td><td class="num">0.192</td><td><span class="no">✗</span> <span class="ok">✓ ✓</span></td></tr>
+              <tr><td>handwritten_text ≥ 0.7</td><td class="num">4</td><td class="num">0.8780</td><td class="num">$0.36</td><td class="num">0.8767</td><td class="num">0.040</td><td><span class="no">✗</span> <span class="ok">✓ ✓</span></td></tr>
+              <tr><td>designed_layout ≥ 0.7</td><td class="num">161</td><td class="num">0.8875</td><td class="num">$1.93</td><td class="num">0.8855</td><td class="num">0.264</td><td><span class="ok">✓</span> <span class="no">✗</span> <span class="ok">✓</span></td></tr>
+              <tr><td>text_missing_in_page_text ≥ 0.7</td><td class="num">38</td><td class="num">0.8779</td><td class="num">$0.70</td><td class="num">0.8786</td><td class="num">0.659</td><td><span class="no">✗</span> <span class="ok">✓</span> <span class="no">✗</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="stat-sub" style="margin-top:12px;">강조한 행이 holdout용으로 고정한 규칙입니다. 같은 <code>many_icons</code> 신호를 마크다운의 <code>&lt;figure&gt;</code> 개수 규칙으로 하면 점수 조건을 못 넘었습니다(0.8830). 이미지를 같이 본 Jev가 이 신호에서는 규칙보다 나았습니다.</p>
+      </div>
+
+      <div class="panel" id="panel-hold" role="tabpanel" aria-labelledby="tab-hold" hidden>
+        <p class="stat-sub" style="margin-bottom:12px;">mini만 0.8856 · r-1만 0.8960($2.54) · 점수 기준 0.8915 · 비용 한도 $1.78</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>규칙</th><th class="num">보냄</th><th class="num">점수</th><th class="num">비용</th><th class="num">무작위 기대</th><th class="num">p</th><th>점수 / 비용 / 무작위</th></tr></thead>
+            <tbody>
+              <tr class="pick"><td>handwritten_text OR many_icons ≥ 0.7 (고정한 규칙)</td><td class="num">96</td><td class="num">0.8870</td><td class="num">$1.27</td><td class="num">0.8895</td><td class="num">0.882</td><td><span class="no">✗</span> <span class="ok">✓</span> <span class="no">✗</span></td></tr>
+              <tr><td>many_icons ≥ 0.7 (참고)</td><td class="num">94</td><td class="num">0.8866</td><td class="num">$1.25</td><td class="num">0.8894</td><td class="num">0.916</td><td><span class="no">✗</span> <span class="ok">✓</span> <span class="no">✗</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="stat-sub" style="margin-top:12px;">holdout은 한 번만 시험했고, 이 결과에 맞춰 질문이나 기준을 고치지 않았습니다.</p>
+      </div>
+    </section>
+
+    <!-- 비용 대비 비교 -->
+    <section aria-labelledby="cost-title" data-reveal>
+      <h2 id="cost-title">비용을 줄인 것은 맞지만, 무작위로 보내도 줄어든다</h2>
+      <p class="section-note">holdout 254쪽에서 같은 규칙을 네 가지 방식과 비교했습니다. 점수 축은 0.88부터 시작하므로 막대 길이를 차이의 크기로 읽으면 과장됩니다.</p>
+      <div class="grid">
+        <div>
+          <div class="chart-box" role="img" aria-label="holdout 점수 비교. mini만 0.8856, 이 규칙 0.8870, 무작위 96쪽 기대 0.8895, r-1만 0.8960. 점수 축은 0.88부터 시작"><canvas id="scoreChart"></canvas></div>
+        </div>
+        <div>
+          <div class="chart-box" role="img" aria-label="holdout 비용 비교. mini만 0.25달러, 무작위 96쪽 약 1.21달러, 이 규칙 1.27달러, r-1만 2.54달러"><canvas id="costChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="table-wrap" style="margin-top:24px;">
+        <table>
+          <thead><tr><th>방식 (holdout 254쪽)</th><th class="num">점수</th><th class="num">비용</th></tr></thead>
+          <tbody>
+            <tr><td>r-1만</td><td class="num">0.8960</td><td class="num">$2.54</td></tr>
+            <tr class="pick"><td>이 규칙(96쪽 보냄)</td><td class="num">0.8870</td><td class="num">$1.27</td></tr>
+            <tr><td>무작위로 96쪽 보냄(기대값)</td><td class="num">0.8895</td><td class="num">약 $1.21 (Jev 없이)</td></tr>
+            <tr><td>mini만</td><td class="num">0.8856</td><td class="num">$0.25</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="plain" style="margin-top:20px;">
+        <li><b>r-1만 대비:</b> 비용은 절반, 점수는 0.0090(약 1%) 낮습니다.</li>
+        <li><b>무작위 대비:</b> 비용은 비슷한데 점수가 0.0025 낮습니다. 규칙이 쪽을 고르는 데 도움이 되지 않았습니다.</li>
+        <li><b>mini만 대비:</b> 점수는 0.0014 오르는데 비용은 $1.02 더 듭니다.</li>
+      </ul>
+      <p class="section-note" style="margin-top:12px;">처음 의도 문서(<code>docs/intent/page-router.md</code>)의 "비용이 줄고 점수 하락은 작다(예: 2~3점)" 기준으로는 통과로 볼 수 있습니다. 이번에 세운 0.5% 이내 + 무작위 대비 조건으로는 불합격입니다. 무작위 대비 조건이 막는 것이 "보낸 쪽을 줄이기만 해도 비용은 준다"는 착시입니다.</p>
+    </section>
+
+    <!-- 약점 -->
+    <section aria-labelledby="weak-title" data-reveal>
+      <h2 id="weak-title">dev 통과가 믿기 어려웠던 이유</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>탐색이 많았다</h3>
+          <p>규칙 525개를 dev 260쪽에서 비교해 골랐습니다. 순열 p값은 탐색 횟수를 보정하지 않았습니다.</p>
+        </div>
+        <div class="card">
+          <h3>몇 쪽에 기댔다</h3>
+          <p>보낸 87쪽의 이득 합 중 상위 3쪽이 49%였습니다. 그 3쪽을 안 보냈다면 점수 0.8828로 기준 0.8866 아래입니다. 이득이 큰 상위 10쪽 중 규칙이 잡은 쪽은 6쪽이었습니다.</p>
+        </div>
+        <div class="card">
+          <h3>손해 본 쪽도 있다</h3>
+          <p>보낸 87쪽 중 10쪽은 오히려 점수가 0.01 넘게 내려갔습니다.</p>
+        </div>
+        <div class="card">
+          <h3>질문의 근거가 적다</h3>
+          <p>질문 두 개는 눈으로 본 9쪽에서 만들었고, 기준값 0.7은 측정으로 정한 값이 아니라 세 값 중 dev에서 가장 좋았던 값입니다.</p>
+        </div>
+      </div>
+      <p class="section-note" style="margin-top:16px;">holdout 실패가 과적합 때문인지 dev 몇 쪽에 의존한 탓인지는 이 데이터로 가를 수 없습니다.</p>
+    </section>
+
+    <!-- Jev 질문 -->
+    <section aria-labelledby="q-title" data-reveal>
+      <h2 id="q-title">규칙에 쓴 Jev 질문 2개</h2>
+      <p class="section-note">한 쪽에 요청 한 번, 요청 하나에 질문 10개를 담았고 규칙에는 아래 두 개만 썼습니다. 입력은 <code>page_text</code>(mini 마크다운, 최대 20,000자)와 <code>page_image</code>(가로 약 1000px)이고, 답은 "예"일 확률(0~1)입니다. 둘 중 하나라도 0.7 이상이면 r-1로 보냅니다.</p>
+      <div class="grid">
+        <article class="card q-card">
+          <h3><code>handwritten_text</code></h3>
+          <div class="q-field"><b>instructions</b><p>Is a significant part of the text on this page handwritten?</p></div>
+          <div class="q-field"><b>true</b><p>Handwriting or handwritten annotations make up a large share of the text.</p></div>
+          <div class="q-field"><b>false</b><p>All or nearly all text is typeset or printed.</p></div>
+        </article>
+        <article class="card q-card">
+          <h3><code>many_icons</code></h3>
+          <div class="q-field"><b>instructions</b><p>Does the page contain five or more separate icons, logos or small pictures?</p></div>
+          <div class="q-field"><b>true</b><p>Five or more distinct small graphics such as icons, logos, badges or thumbnails are scattered on the page.</p></div>
+          <div class="q-field"><b>false</b><p>Fewer than five small graphics, or only text and tables.</p></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 기타 -->
+    <section aria-labelledby="misc-title" data-reveal>
+      <h2 id="misc-title">그 밖의 기록</h2>
+      <details class="fold" name="misc">
+        <summary>표 구조 질문은 어떻게 됐나</summary>
+        <div class="body"><p>처음 만든 표 구조 질문 6개(표 있음, 병합 칸, header 여러 행, 중첩 표, 표가 줄로 풀림, 빈 칸)는 라운드 0 관찰에서 근거가 나오지 않아 기준선으로만 남겼고, 고른 규칙에도 들어가지 않았습니다. 514쪽에서 표는 모두 HTML <code>&lt;table&gt;</code>였고 마크다운 표만 있는 쪽은 0쪽이라, "마크다운이라 병합이 안 보이는 경우"는 이 데이터로 시험할 수 없습니다(표 있는 쪽 mini 170쪽·r-1 240쪽, 병합 쪽 mini 71쪽·r-1 76쪽).</p></div>
+      </details>
+      <details class="fold" name="misc">
+        <summary>비용 실측과 이미지 요청 오류</summary>
+        <div class="body"><p>쪽 글과 이미지는 질문 수와 무관하게 요청당 한 번만 세어졌고, 이미지 포함 요청 하나가 약 5,000토큰(쪽당 약 $0.00022)이었습니다. 세로가 1568px을 넘는 쪽 3개에서 HTTP 400("Invalid image dimensions")이 나, 세로 상한에 맞춰 줄이도록 고쳤습니다. Jev 호출 비용 합계는 약 $0.113입니다(한도 $2).</p></div>
+      </details>
+      <details class="fold" name="misc">
+        <summary>이 실험이 하지 않은 것</summary>
+        <div class="body"><p>holdout 이후 질문이나 기준을 고치지 않았습니다. Jev 외의 유료 호출은 하지 않았습니다. 514쪽 전체 기준 수치(0.889, $3.60)가 아니라 dev와 holdout 각각의 r-1 점수에 맞춘 상대 기준을 썼습니다. 자세한 과정은 <code>ROUNDS.md</code>에 있습니다.</p></div>
+      </details>
+    </section>
+
+  </main>
+
+  <script>
+    // === 메뉴 ===
+    function toggleMenu() {
+      var dropdown = document.getElementById('vizMenuDropdown');
+      if (dropdown) dropdown.classList.toggle('open');
+    }
+    document.addEventListener('click', function(e) {
+      var dropdown = document.getElementById('vizMenuDropdown');
+      if (!e.target.closest('.viz-menu') && dropdown) dropdown.classList.remove('open');
+    });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        var dropdown = document.getElementById('vizMenuDropdown');
+        if (dropdown) dropdown.classList.remove('open');
+      }
+    });
+
+    // === 테마 ===
+    var savedTheme = localStorage.getItem('viz-theme');
+    var currentTheme = savedTheme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    function applyTheme(t) {
+      document.documentElement.className = 'theme-' + t;
+      document.getElementById('themeIcon').textContent = t === 'dark' ? '🌙' : '☀️';
+      document.getElementById('themeLabel').textContent = t === 'dark' ? 'Dark' : 'Light';
+      localStorage.setItem('viz-theme', t);
+      currentTheme = t;
+      if (typeof onThemeChange === 'function') onThemeChange();
+    }
+    function cycleTheme() { applyTheme(currentTheme === 'dark' ? 'light' : 'dark'); }
+
+    // === 스크롤 등장 ===
+    document.querySelectorAll('[data-reveal]').forEach(function(el) { el.classList.add('reveal'); });
+    var revealObserver = new IntersectionObserver(function(entries) {
+      entries.forEach(function(e) { if (e.isIntersecting) { e.target.classList.add('visible'); revealObserver.unobserve(e.target); } });
+    }, { threshold: 0.08 });
+    document.querySelectorAll('.reveal').forEach(function(el) { revealObserver.observe(el); });
+
+    // === PNG 내려받기 ===
+    async function downloadImage() {
+      var menu = document.querySelector('.viz-menu');
+      menu.style.display = 'none';
+      try {
+        document.querySelectorAll('.reveal').forEach(function(el) { el.classList.add('visible'); });
+        var url = await htmlToImage.toPng(document.body, { quality: 1, pixelRatio: 2 });
+        var a = document.createElement('a'); a.href = url;
+        a.download = 'jev-routing-result.png'; a.click();
+      } catch (e) { console.error('Download failed:', e); }
+      menu.style.display = '';
+    }
+
+    // === dev / holdout 탭 ===
+    function showTab(which) {
+      var map = { dev: ['tab-dev', 'panel-dev'], hold: ['tab-hold', 'panel-hold'] };
+      Object.keys(map).forEach(function(k) {
+        var on = k === which;
+        document.getElementById(map[k][0]).setAttribute('aria-selected', on ? 'true' : 'false');
+        document.getElementById(map[k][1]).hidden = !on;
+      });
+    }
+
+    // === 차트 (holdout 254쪽 실측값) ===
+    var chartsBuilt = false;
+    var scoreChart = null;
+    var costChart = null;
+    var LABELS = ['mini만', '이 규칙 (96쪽)', '무작위 96쪽 (기대)', 'r-1만'];
+    var SCORES = [0.8856, 0.8870, 0.8895, 0.8960];
+    var COSTS = [0.25, 1.27, 1.21, 2.54];
+
+    function resetCanvas(id) {
+      var old = document.getElementById(id);
+      if (!old) return null;
+      var canvas = document.createElement('canvas');
+      canvas.id = id;
+      old.parentNode.replaceChild(canvas, old);
+      return canvas;
+    }
+
+    function buildCharts() {
+      if (typeof Chart === 'undefined') { console.error('Chart.js not loaded'); return; }
+      var s = getComputedStyle(document.documentElement);
+      var text = s.getPropertyValue('--text').trim();
+      var textSecondary = s.getPropertyValue('--text-secondary').trim();
+      var border = s.getPropertyValue('--border').trim();
+      var accent = s.getPropertyValue('--accent').trim();
+      var neg = s.getPropertyValue('--negative').trim();
+      var pos = s.getPropertyValue('--positive').trim();
+      var muted = s.getPropertyValue('--text-secondary').trim();
+      var colors = [muted, neg, accent, pos];
+
+      if (scoreChart) { try { scoreChart.destroy(); } catch (e) {} }
+      if (costChart) { try { costChart.destroy(); } catch (e) {} }
+
+      var common = {
+        responsive: true, maintainAspectRatio: false, animation: false,
+        layout: { padding: 12 },
+        plugins: { legend: { display: false }, tooltip: { enabled: true, padding: 12, cornerRadius: 8 } }
+      };
+
+      var c1 = resetCanvas('scoreChart');
+      if (c1) {
+        scoreChart = new Chart(c1, {
+          type: 'bar',
+          data: { labels: LABELS, datasets: [{ data: SCORES, backgroundColor: colors, borderRadius: 4 }] },
+          options: Object.assign({}, common, {
+            plugins: Object.assign({}, common.plugins, { title: { display: true, text: '점수 (축 0.88부터)', color: text, font: { size: 16, weight: '600' } } }),
+            scales: {
+              x: { ticks: { color: textSecondary, font: { size: 13 }, maxRotation: 0 }, grid: { display: false } },
+              y: { min: 0.88, max: 0.9, ticks: { color: textSecondary, font: { size: 13 }, callback: function(v) { return v.toFixed(3); } }, grid: { color: border } }
+            }
+          })
+        });
+      }
+      var c2 = resetCanvas('costChart');
+      if (c2) {
+        costChart = new Chart(c2, {
+          type: 'bar',
+          data: { labels: LABELS, datasets: [{ data: COSTS, backgroundColor: colors, borderRadius: 4 }] },
+          options: Object.assign({}, common, {
+            plugins: Object.assign({}, common.plugins, { title: { display: true, text: '비용 (USD, 축 0부터)', color: text, font: { size: 16, weight: '600' } } }),
+            scales: {
+              x: { ticks: { color: textSecondary, font: { size: 13 }, maxRotation: 0 }, grid: { display: false } },
+              y: { min: 0, ticks: { color: textSecondary, font: { size: 13 }, callback: function(v) { return '$' + v.toFixed(2); } }, grid: { color: border } }
+            }
+          })
+        });
+      }
+      chartsBuilt = true;
+    }
+    function onThemeChange() { if (chartsBuilt) { chartsBuilt = false; buildCharts(); } }
+
+    applyTheme(currentTheme);
+    document.addEventListener('DOMContentLoaded', buildCharts);
+    if (document.readyState !== 'loading') buildCharts();
+  </script>
+</body>
+</html>
