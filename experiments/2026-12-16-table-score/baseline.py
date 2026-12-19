@@ -8,7 +8,7 @@ import random
 
 import common
 
-from parser_router.decider import _MERGED_CELL
+from frozen import _MERGED_CELL
 
 MINI, BIG = "reducto_r1_mini", "reducto_r1"
 TOLERANCE = (

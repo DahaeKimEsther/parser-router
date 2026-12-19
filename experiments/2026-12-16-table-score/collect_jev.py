@@ -19,9 +19,7 @@ from datetime import datetime
 
 import common
 
-from parser_router.cli import load_api_keys
-from parser_router.jev import MAX_TEXT_CHARS, MODEL, URL
-from parser_router.pricing import jev_cost
+from frozen import MAX_TEXT_CHARS, MODEL, URL, jev_cost, load_api_keys
 
 JEV_DIR = common.HERE / "results" / "jev"
 IMAGE_DIR = common.HERE / "results" / "jev-image"
