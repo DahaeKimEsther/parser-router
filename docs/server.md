@@ -60,3 +60,4 @@ uv run pytest tests/server -q
 - `RouterError`는 `failed`와, 키·서버 경로를 뺀 메시지로 둔다. 질문 만들기 오류는 엔진이 `stop_reason`에 담아 돌려주므로 `stop_reason`(과 `rule.reason`)의 키 값을 `save_result`로 쓰기 전에 가린다(임시 파일에도 키가 닿지 않는다).
 - 결과 dict는 `question_loop.save_result`를 임시 폴더에 써서 읽은 값이다(`save_result`와 같은 모양). 작업 폴더에 `result.json`을 두면 `rule_search.load_samples`가 폴더의 `*.json`을 샘플로 읽어 이어하기가 깨지기 때문이다.
 - 비용 확인(`confirm`)은 항상 통과시킨다. 사용자가 확인한 금액(`accepted_estimate_usd`)은 작업을 받을 때 한 번 검사하고, 반복마다 질문이 늘어 Jev 추정이 커지는 것은 다시 검사하지 않는다(`max_jev_usd`로만 막는다).
+- `GET /api/jobs/{job_id}` 응답에는 화면이 이어하기·지우기에 쓰는 작업 설정(`upload_id`, `cheap`, `expensive`, `tolerance`, `max_iterations`)이 들어 있다. 키·접속 코드·파일 이름은 넣지 않는다.

@@ -237,6 +237,8 @@ e5 = endpoint(
         """{
   "job_id": "j_...",
   "status": "running",
+  "upload_id": "u_...", "cheap": "r-1-mini", "expensive": "r-1",
+  "tolerance": 0.02, "max_iterations": 10,
   "progress": {
     "page": 3, "pages": 20,
     "iteration": 2, "max_iterations": 10,
@@ -248,7 +250,7 @@ e5 = endpoint(
   "next_after": 7
 }"""
     )
-    + "<ul class='plain'><li>이벤트와 진행 값에 키를 넣지 않습니다.</li>"
+    + "<ul class='plain'><li>이벤트와 진행 값에 키를 넣지 않습니다.</li><li><code>upload_id</code>, <code>cheap</code>, <code>expensive</code>, <code>tolerance</code>, <code>max_iterations</code>는 화면이 이어하기·지우기를 부르는 데 쓰는 작업 설정입니다. 키·접속 코드·파일 이름은 없습니다.</li>"
     "<li>서버를 다시 켜면 메모리의 작업 상태는 사라집니다. 저장 폴더의 저장본은 남아 이어하기로 재개할 수 있습니다.</li></ul>",
     "api-jobs-get",
 )
