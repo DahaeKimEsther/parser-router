@@ -24,6 +24,7 @@ docker compose -f docker/docker-compose.yml up --build      # http://localhost:8
 
 - 환경 변수: `PARSER_ROUTER_ACCESS_CODE`(필수. 없으면 서버가 뜨지 않는다), `PARSER_ROUTER_DATA_DIR`(올린 PDF와 작업 저장 폴더, 기본 `data/server`), `HOST`, `PORT`, `PARSER_ROUTER_ENGINE`(`fake` 또는 `real`, 기본 `fake`. 실수로 유료 호출이 나가지 않게 `real`은 일부러 골라야 한다. 그 밖의 값이면 서버가 뜨지 않는다).
 - 모든 요청에 헤더 `X-Access-Code`가 필요하다.
+- `GET /api/parsers` 응답 최상위의 `engine`(`fake` 또는 `real`)으로 화면이 가짜 엔진인지 알 수 있다. 값은 설정이 아니라 실제로 쓰는 엔진 객체의 `kind`다.
 
 ## 구조 (`src/parser_router/server/`)
 

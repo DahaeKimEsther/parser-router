@@ -147,9 +147,11 @@ e1 = endpoint(
     {"name": "llamaparse-agentic-plus", "key_name": "LLAMA_CLOUD_API_KEY", "cost_per_page": 0.0375}
   ],
   "jev_key_name": "JEV_API_KEY",
-  "anthropic_key_name": "ANTHROPIC_API_KEY"
+  "anthropic_key_name": "ANTHROPIC_API_KEY",
+  "engine": "real"
 }"""
-    ),
+    )
+    + "<ul class='plain'><li><code>engine</code>은 서버가 쓰는 엔진입니다. <code>fake</code>(가짜 엔진, 결과가 가짜)이면 화면이 알려 줄 수 있습니다.</li></ul>",
     "api-parsers",
 )
 

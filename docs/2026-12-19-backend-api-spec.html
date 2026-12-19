@@ -221,8 +221,9 @@ details summary::-webkit-details-marker { display: none; }
     {"name": "llamaparse-agentic-plus", "key_name": "LLAMA_CLOUD_API_KEY", "cost_per_page": 0.0375}
   ],
   "jev_key_name": "JEV_API_KEY",
-  "anthropic_key_name": "ANTHROPIC_API_KEY"
-}</code></pre></div></div></details><details class="endpoint card searchable" data-method="POST" id="api-uploads" open><summary><span class="num">2</span><span class="method m-POST">POST</span><code class="path">/api/uploads</code><span class="etitle">샘플 올리기</span></summary><div class="ebody"><p><code>multipart/form-data</code>, 파일 여러 개(<code>files</code>). PDF를 받아 서버에 저장하고 쪽 수를 알려 줍니다. 쪽 이미지와 쪽별 PDF는 이 단계에서 만들지 않고 규칙 찾기를 시작할 때 만듭니다.</p><h4>응답</h4><div class="code"><button class="copy" onclick="copyCode(this)" aria-label="복사">복사</button><pre><code>{
+  "anthropic_key_name": "ANTHROPIC_API_KEY",
+  "engine": "real"
+}</code></pre></div><ul class='plain'><li><code>engine</code>은 서버가 쓰는 엔진입니다. <code>fake</code>(가짜 엔진, 결과가 가짜)이면 화면이 알려 줄 수 있습니다.</li></ul></div></details><details class="endpoint card searchable" data-method="POST" id="api-uploads" open><summary><span class="num">2</span><span class="method m-POST">POST</span><code class="path">/api/uploads</code><span class="etitle">샘플 올리기</span></summary><div class="ebody"><p><code>multipart/form-data</code>, 파일 여러 개(<code>files</code>). PDF를 받아 서버에 저장하고 쪽 수를 알려 줍니다. 쪽 이미지와 쪽별 PDF는 이 단계에서 만들지 않고 규칙 찾기를 시작할 때 만듭니다.</p><h4>응답</h4><div class="code"><button class="copy" onclick="copyCode(this)" aria-label="복사">복사</button><pre><code>{
   "upload_id": "u_...",
   "files": [{"name": "report.pdf", "pages": 12}]
 }</code></pre></div><ul class='plain'><li>PDF가 아니거나 깨졌으면 <code>400</code>. 크기·쪽 수 상한을 넘으면 <code>413</code>.</li><li>어느 쪽을 샘플로 쓸지는 이어지는 요청의 <code>pages</code>로 고릅니다.</li><li>올린 파일을 지우려면 <code>DELETE /api/uploads/{upload_id}</code>.</li></ul></div></details><details class="endpoint card searchable" data-method="POST" id="api-estimate" open><summary><span class="num">3</span><span class="method m-POST">POST</span><code class="path">/api/estimate</code><span class="etitle">비용 추정</span></summary><div class="ebody"><h4>요청</h4><div class="code"><button class="copy" onclick="copyCode(this)" aria-label="복사">복사</button><pre><code>{
