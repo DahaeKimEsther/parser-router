@@ -30,7 +30,7 @@ instructions와 criteria(true/false)는 영어로 `questions.py`에 있다. 요�
 | 파일 | 역할 |
 |---|---|
 | `questions.py` | 질문 후보와 이유 |
-| `rules.py` | 같은 질문을 규칙으로 계산(`decider.py`의 `_TABLE`, `_MERGED_CELL`을 가져다 씀) |
+| `rules.py` | 같은 질문을 규칙으로 계산(`frozen.py`에 고정한 실험 당시 `_TABLE`, `_MERGED_CELL`을 씀) |
 | `common.py` | 쪽 선택(dev 목록에서 표 있는 쪽·없는 쪽 반반, seed 고정)과 저장 위치 |
 | `collect_jev.py` | 질문을 Jev에 보내 확률을 모은다. `--run`이 있을 때만 호출 |
 | `compare_rules.py` | 규칙 값을 계산해 저장하고, Jev 답이 있으면 일치율 표를 만든다. 무료 |
@@ -86,3 +86,11 @@ Jev는 입력 토큰만 과금한다(1백만 토큰당 $0.042). 아래는 `--run
 - 확인: 규칙 20쪽 실행, `test_rules.py` 5개 통과, `ruff` 통과, `--run` 없는 dry-run, 쪽 20개의 PDF가 모두 있음.
 - 2차에서 확인: 이미지 요청 동작(세로 1568px 초과 쪽은 HTTP 400 "Invalid image dimensions", 세로에 맞춰 줄여 해결), 쪽당 입력 토큰. 못 함: 규칙과 Jev의 일치율 표(`compare_rules.py`)는 새 질문으로 다시 만들지 않았다.
 - Jev 이미지 입력은 문서가 "프로토타입용, 형식과 한도가 바뀔 수 있다"고 적었다(2026-12-16 확인).
+
+## frozen.py의 출처
+
+`frozen.py`는 실험 당시 `src/parser_router`의 값을 글자 그대로 복사해 고정한 것이다. 이후 src가 바뀌어도 이 실험은 영향을 받지 않는다.
+
+- 복사한 기준 commit: `87437e53286639e4942c891453feade848af2925` (2026-12-19, 복사한 파일은 모두 이 commit과 같았다)
+- 복사한 원본: `decider.py`(`_TABLE`, `_MERGED_CELL`), `jev.py`(`URL`, `MODEL`, `MAX_TEXT_CHARS`), `pricing.py`(`jev_cost`), `cli.py`(`load_api_key(s)`), `errors.py`(`RouterError`)
+- 문제가 생기면 `git diff 87437e5 -- src/parser_router/<파일>`로 그 뒤 src가 어떻게 바뀌었는지 비교한다.

@@ -1,4 +1,4 @@
-"""질문 후보와 같은 신호를 규칙으로 계산한다. 비용이 없다. 기존 src/는 고치지 않고 가져다 쓰기만 한다.
+"""질문 후보와 같은 신호를 규칙으로 계산한다. 비용이 없다. 표·병합 칸 정규식은 실험 당시 값을 고정한 frozen.py의 것을 쓴다.
 
 HTML 표는 정확히 셀 수 있고, 마크다운 표는 병합·header 행 수가 글에 드러나지 않아 근사만 가능하다.
 근사인 규칙은 함수 설명에 적는다.
@@ -6,7 +6,7 @@ HTML 표는 정확히 셀 수 있고, 마크다운 표는 병합·header 행 수
 
 import re
 
-from parser_router.decider import _MERGED_CELL, _TABLE
+from frozen import _MERGED_CELL, _TABLE
 
 _MD_ROW = re.compile(r"^\s*\|.*\|\s*$")
 _MD_SEPARATOR = re.compile(r"^\s*\|?(?:\s*:?-+:?\s*\|)+(?:\s*:?-+:?)?\s*$")
@@ -14,12 +14,12 @@ _NUMBER = re.compile(r"[-+(]?\d[\d,]*\.?\d*%?\)?")
 
 
 def has_table(markdown: str) -> bool:
-    """decider.py의 표 정규식과 같다(HTML <table> 또는 마크다운 구분 줄)."""
+    """frozen.py의 _TABLE과 같다(실험 당시 decider.py의 표 정규식. HTML <table> 또는 마크다운 구분 줄)."""
     return bool(_TABLE.search(markdown))
 
 
 def has_merged_cells(markdown: str) -> bool:
-    """decider.py의 _MERGED_CELL과 같다. HTML의 rowspan/colspan >= 2만 잡고 마크다운 표의 병합은 못 본다."""
+    """frozen.py의 _MERGED_CELL과 같다(실험 당시 decider.py의 값). HTML의 rowspan/colspan >= 2만 잡고 마크다운 표의 병합은 못 본다."""
     return bool(_MERGED_CELL.search(markdown))
 
 
