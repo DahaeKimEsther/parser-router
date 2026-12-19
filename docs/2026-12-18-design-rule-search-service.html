@@ -268,8 +268,8 @@
   <div class="grid">
     <article class="card animate delay-1"><h4>제품</h4><p>샘플로 규칙을 찾고, 찾은 규칙으로 다른 문서를 파싱합니다.</p></article>
     <article class="card animate delay-2"><h4>서비스 전제</h4><p>포트폴리오 시연용, 초대받은 소수, 접속 코드 하나, 사용자가 자기 API 키 입력.</p></article>
-    <article class="card animate delay-3"><div class="stat"><span data-count="1" data-suffix="/9">1/9</span><small>단계 완료(커밋 전)</small></div><p>5단계 <code>run()</code> 나누기. 테스트 103개 통과.</p></article>
-    <article class="card animate delay-4"><h4>막힌 것</h4><p>서버 입구, 반복마다 Jev 비용 한도. 표 계산식은 나중에 논의.</p></article>
+    <article class="card animate delay-3"><div class="stat"><span data-count="8" data-suffix="/9">8/9</span><small>단계 완료(2026-12-19 기준)</small></div><p>1~8단계 커밋 완료. 9단계(라우터 연결)만 남음. 서버 골격도 커밋됨. 테스트 268개 통과.</p></article>
+    <article class="card animate delay-4"><h4>막힌 것</h4><p>엔진의 진행 콜백(<code>on_progress</code>)과 중단 확인(<code>should_stop</code>), 반복마다 Jev 비용 한도. 표 계산식은 나중에 논의.</p></article>
   </div>
 </section>
 
@@ -348,7 +348,7 @@
 <article class="step card" id="s7" data-state="ready"><header><span class="num">7</span><h4>차이 재고 규칙 찾기</h4><span class="tags"><a class="where" href="#figD">도식 D · 2) 차이 재기</a><span class="pill">⭐ Feature</span><span class="pill ready">바로 시작 · 글 점수만</span></span></header><p>쪽마다 싼 파서가 비싼 파서와 얼마나 다른지 재고, 허용 오차를 지키면서 비싼 파서로 보내는 쪽이 가장 적은 질문과 기준값을 찾습니다. API를 부르지 않는 순수 계산입니다.</p><details><summary>자세히</summary><ul><li>차이는 글 점수(ParseBench <code>text_next</code>)만 씁니다. <b>표 계산식은 나중에 논의</b>하므로 기준에 표가 있는 쪽도 지금은 글 점수로만 잽니다.</li><li>실험의 <code>simulate.py</code>(세 조건 계산, 규칙 탐색)를 참고합니다.</li><li>최소 샘플은 2쪽입니다. 쪽 수가 적을수록 규칙이 샘플에만 맞기 쉬우므로 결과에 쪽 수를 눈에 띄게 적습니다.</li></ul></details></article>
 <article class="step card" id="s8" data-state="blocked"><header><span class="num">8</span><h4>질문 만들기·반복</h4><span class="tags"><a class="where" href="#figD">도식 D · 3) 질문 만들기</a><span class="pill">⭐ Feature</span><span class="pill warn">먼저 정할 것: 반복마다 Jev 비용 한도</span></span></header><p>7단계가 놓친 쪽(싼 파서가 크게 달랐는데 규칙이 안 보낸 쪽)을 질문 만들기 모델에 넘기고, 새 질문으로 다시 합니다. 최대 10번입니다.</p><details><summary>자세히</summary><ul><li>모델은 Claude Haiku 5.5, 글만 보냅니다. 구현 전에 모델 이름과 가격을 공식 문서로 다시 확인합니다.</li><li>결과 파일: 규칙 또는 "못 찾음 + 이유", 절감률, 질문 수정 횟수, "샘플에서 잰 값" 표시. 형식은 <code>docs/output-format.md</code>에 씁니다.</li></ul></details></article>
 <article class="step card" id="s9" data-state="blocked"><header><span class="num">9</span><h4>옛 규칙 정리</h4><span class="tags"><a class="where" href="#figB">도식 B · route() 교체</a><span class="pill">🧹 Chore</span><span class="pill warn">나중에 정함: 벤치마크 시연 라우터</span></span></header><p><code>decider.py</code>의 정규식과 <code>route()</code>, <code>review()</code>를 지웁니다.</p><details><summary>자세히</summary><ul><li>선행: 실험 두 개가 가져다 쓰는 <code>_MERGED_CELL</code>, <code>_TABLE</code>을 각 실험 폴더로 복사합니다(결과를 바꾸지 않음).</li><li>평가(<code>eval/</code>)가 새 규칙 표를 쓸지, 시연용으로 옛 라우터를 남길지는 나중에 정합니다.</li></ul></details></article>
-<article class="step card" id="sS" data-state="blocked"><header><span class="num">S</span><h4>서버 입구</h4><span class="tags"><a class="where" href="#figE">도식 E · 서버 칸</a><span class="pill">⭐ Feature</span><span class="pill warn">정하지 않음</span></span></header><p>화면의 요청을 받아 <code>find_rule()</code>과 <code>run()</code>을 부르는 함수들입니다. 요청 4개: 비용 추정, 규칙 찾기 시작, 진행 상황 보기, 찾은 규칙으로 문서 파싱.</p><details><summary>자세히</summary><ul><li>번호가 없는 항목입니다. 서버를 어떤 도구로 만들지, 작업을 어떻게 돌릴지는 정하지 않았습니다.</li><li>사용자가 입력한 키는 작업 중에만 서버 메모리에 두는 안이 안전하지만, 그러면 중단 후 이어할 때 키를 다시 받아야 합니다(미정).</li></ul></details></article>
+<article class="step card" id="sS" data-state="blocked"><header><span class="num">S</span><h4>서버 입구</h4><span class="tags"><a class="where" href="#figE">도식 E · 서버 칸</a><span class="pill">⭐ Feature</span><span class="pill ready">골격 완료 · 가짜 엔진</span></span></header><p>화면의 요청을 받아 <code>find_rule()</code>과 <code>run()</code>을 부르는 함수들입니다. 요청 4개: 비용 추정, 규칙 찾기 시작, 진행 상황 보기, 찾은 규칙으로 문서 파싱.</p><details><summary>자세히</summary><ul><li>2026-12-19 결정: FastAPI를 Docker로 띄우고, 작업은 서버 안 스레드(동시 2개, 넘치면 queued 대기)로 돌립니다. 나중에 작업 큐로 바꿀 수 있게 시작 함수와 저장소를 분리했습니다. 요청은 11개(주소 13개)이고 <code>docs/2026-12-19-backend-api-spec.html</code>에 있습니다.</li><li>사용자가 입력한 키는 작업 중에만 서버 메모리에 두는 안이 안전하지만, 그러면 중단 후 이어할 때 키를 다시 받아야 합니다(미정).</li></ul></details></article>
   </div>
 </section>
 
@@ -357,7 +357,7 @@
   <p class="lead">비싼 파서의 출력을 기준으로 놓고, 쪽마다 싼 파서의 출력이 얼마나 다른지 잽니다. 일단 <b>글 점수만</b> 쓰고, <b>표 계산식은 나중에 논의</b>합니다.</p>
   <div class="two">
     <article class="card"><h4>지금 정한 것</h4><ul>
-      <li>글 점수: ParseBench의 <code>text_next</code>(낱말 겹침, 숫자·식별자 같은 중요 토큰, 읽는 순서)</li>
+      <li>글 점수: ParseBench의 <code>text_next</code>(낱말 겹침, 숫자·식별자 같은 중요 토큰, 읽는 순서) <b>— 2026-12-19 현재 구현은 이것이 아니라 직접 만든 낱말 F1(<code>rule_search.word_f1</code>)입니다. 정답 점수 차이와의 상관이 약해(표 Pearson 0.110, 글 0.217) "차이 0"이 "싼 파서로 충분"을 뜻하지 않습니다.</b></li>
       <li>기준에 표가 있는 쪽도 지금은 글 점수로만 잼</li>
       <li><code>parse-bench</code>가 마크다운 두 개를 받는 점수 함수를 이미 갖고 있음(설치된 패키지에서 확인)</li></ul></article>
     <article class="card"><h4>나중에 논의</h4><ul>
@@ -408,10 +408,10 @@
 <section id="status">
   <h2>현재 상태</h2>
   <div class="grid">
-    <article class="card"><h4>완료: 5단계</h4><p><code>pipeline.py</code>의 <code>run()</code>을 <code>_first_parse()</code>, <code>_judge_chart()</code>, <code>_reparse()</code>로 나눴습니다. 호출 순서와 동작은 같고, 테스트 103개가 통과했습니다. 커밋은 하지 않았습니다.</p></article>
+    <article class="card"><h4>완료: 1~8단계와 서버 골격</h4><p>1~8단계와 FastAPI 서버 골격(가짜 엔진)을 커밋했습니다. 테스트 268개가 통과합니다(2026-12-19). 남은 것은 9단계 라우터와 엔진 콜백, 실제 엔진 연결, 화면 연결입니다.</p></article>
     <article class="card"><h4>한계</h4><p>실제 Reducto, Jev, LlamaParse 호출은 돌려 보지 않았습니다(유료라 직접 실행하지 않음). 동작 보존은 흉내 낸 파서로 확인했습니다.</p></article>
     <article class="card"><h4>교체 대상</h4><p>5단계에서 나눈 <code>_judge_chart()</code>(질문 하나), <code>route()</code>(정규식), <code>CHART_MODEL</code> 분기는 옛 파이프라인의 동작입니다. 3·4·9단계에서 새 방향으로 바꿉니다.</p></article>
-    <article class="card"><h4>커밋 전</h4><p><code>pipeline.py</code>의 변경과 계획 문서 두 개(<code>docs/superpowers/plans/</code>), 이 설계 문서가 모두 커밋 전입니다. 커밋은 요청할 때만 합니다.</p></article>
+    <article class="card"><h4>이 문서의 기준일</h4><p>본문 단계 카드는 2026-12-18 시점 그대로입니다. 최신 상태는 이 상태 칸과 위 요약 카드를 기준으로 봅니다.</p></article>
   </div>
 </section>
 
