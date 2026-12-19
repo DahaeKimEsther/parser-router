@@ -15,3 +15,8 @@
 - 복사한 기준 commit: `87437e53286639e4942c891453feade848af2925` (2026-12-19, 복사한 파일은 모두 이 commit과 같았다)
 - 복사한 원본: `decider.py`(`_MERGED_CELL`), `jev.py`(`URL`, `MODEL`, `MAX_TEXT_CHARS`), `pricing.py`(`jev_cost`), `cli.py`(`load_api_key(s)`), `errors.py`(`RouterError`)
 - 문제가 생기면 `git diff 87437e5 -- src/parser_router/<파일>`로 그 뒤 src가 어떻게 바뀌었는지 비교한다.
+
+## 참고
+
+- 이 폴더에는 원래 README가 없었다(`PLAN.md`만 있었다). `frozen.py`를 두면서 이 파일을 만들었다.
+- `frozen.py`로 바꾼 뒤 `baseline.py`와 `collect_jev.py`(`--run` 없이)의 출력은 바꾸기 전과 같았다.

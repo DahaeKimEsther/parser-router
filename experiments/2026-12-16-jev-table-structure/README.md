@@ -94,3 +94,9 @@ Jev는 입력 토큰만 과금한다(1백만 토큰당 $0.042). 아래는 `--run
 - 복사한 기준 commit: `87437e53286639e4942c891453feade848af2925` (2026-12-19, 복사한 파일은 모두 이 commit과 같았다)
 - 복사한 원본: `decider.py`(`_TABLE`, `_MERGED_CELL`), `jev.py`(`URL`, `MODEL`, `MAX_TEXT_CHARS`), `pricing.py`(`jev_cost`), `cli.py`(`load_api_key(s)`), `errors.py`(`RouterError`)
 - 문제가 생기면 `git diff 87437e5 -- src/parser_router/<파일>`로 그 뒤 src가 어떻게 바뀌었는지 비교한다.
+
+## 참고
+
+- `results/agreement.md`: 커밋돼 있던 표는 쪽 5개 기준의 옛 값이었다. 저장된 Jev 답(20쪽)으로 `compare_rules.py`를 다시 돌려 갱신했다. 이 값은 이 실험의 결과를 바꾸지 않는다.
+- `frozen.py`로 바꾼 뒤 `compare_rules.py`, `simulate.py`, `pytest`, `collect_jev.py`(`--run` 없이)의 출력은 바꾸기 전과 같았다.
+- `rules.py`의 표 정규식과 병합 칸 정규식은 `frozen.py`의 것을 쓴다. 현재 src와 다를 수 있다.
