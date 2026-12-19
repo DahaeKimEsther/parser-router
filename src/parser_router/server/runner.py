@@ -22,6 +22,7 @@ from parser_router.server.engine import (
     Secrets,
 )
 from parser_router.server.logs import job_context, logger
+from parser_router.server.page_images import render_page_images
 from parser_router.server.store import JobStore
 from parser_router.server.uploads import UploadStore
 
@@ -72,6 +73,7 @@ def _run(job_id: str, store: JobStore, engine: SearchEngine, uploads: UploadStor
         view.store_dir,
     )
     logger.info("작업 시작: 쪽 %d개", len(request.samples))
+    render_page_images(request.samples, request.store_dir)  # 화면의 '원본 쪽' 그림. 엔진은 그림을 저장하지 않는다
     try:
         result = engine.search(request, secrets, lambda event: store.add_event(job_id, event), lambda: store.should_stop(job_id))
     except SearchStopped:

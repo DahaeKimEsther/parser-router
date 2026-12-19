@@ -4,8 +4,6 @@
 `RealEngine`은 `question_loop.search_rule`을 그대로 부른다(엔진 모듈은 건드리지 않는다).
 """
 
-import base64
-import hashlib
 import json
 import tempfile
 import time
@@ -21,6 +19,7 @@ from parser_router.questions import QUESTIONS, Question
 from parser_router.rule_search import SAMPLE_NOTE, page_difference
 from parser_router.sampling import Estimate, SamplePage, estimate_cost
 from parser_router.server.config import FAKE_PAGE_DELAY_SECONDS
+from parser_router.server.page_images import base_path
 
 OnProgress = Callable[[dict], None]  # 이벤트 하나(`type`과 값들). 번호 `n`은 서버가 붙인다
 ShouldStop = Callable[[], bool]  # 쪽 하나를 끝낼 때마다 확인한다
@@ -120,8 +119,6 @@ def _result_dict(result: question_loop.SearchResult, secrets: Secrets) -> dict:
         return json.loads(question_loop.save_result(safe, Path(folder)).read_text(encoding="utf-8"))
 
 
-# 1x1 투명 PNG
-_PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==")
 _FAKE_JEV_USD = 0.0003
 _ADDED = Question("has_footnote", "Does this page have a footnote?", "A footnote is present.", "No footnote.")
 
@@ -172,8 +169,7 @@ class FakeEngine:
 
     @staticmethod
     def _base(store_dir: Path, sample: SamplePage) -> Path:
-        digest = hashlib.sha256(sample.pdf.read_bytes()).hexdigest()[:8]
-        return store_dir / f"{sample.pdf.stem}-{digest}-p{sample.page}"
+        return base_path(store_dir, sample)
 
     def _do_page(self, number, total, sample, base, spec, questions, on_progress, should_stop) -> None:
         on_progress({"type": "page_start", "page": number, "pages": total})
@@ -219,7 +215,6 @@ class FakeEngine:
         base.with_suffix(".json").write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
         base.with_name(f"{base.name}.{spec.cheap}.md").write_text(cheap_text, encoding="utf-8")
         base.with_name(f"{base.name}.{spec.expensive}.md").write_text(expensive_text, encoding="utf-8")
-        base.with_suffix(".png").write_bytes(_PNG)
 
     def _result(self, request: SearchRequest, bases: dict, questions: Sequence[Question], iterations: int) -> dict:
         spec = request.spec

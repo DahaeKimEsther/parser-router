@@ -272,6 +272,8 @@ eval = [
 ]
 server = [
     { name = "fastapi" },
+    { name = "pillow" },
+    { name = "pypdfium2" },
     { name = "python-multipart" },
     { name = "uvicorn" },
 ]
@@ -289,9 +291,11 @@ requires-dist = [
     { name = "fastapi", marker = "extra == 'server'", specifier = ">=0.115" },
     { name = "huggingface-hub", marker = "extra == 'eval'", specifier = ">=0.26" },
     { name = "pillow", marker = "extra == 'eval'", specifier = ">=11" },
+    { name = "pillow", marker = "extra == 'server'", specifier = ">=11" },
     { name = "pyarrow", marker = "extra == 'eval'", specifier = ">=18" },
     { name = "pypdf", specifier = ">=7.2.0" },
     { name = "pypdfium2", marker = "extra == 'eval'", specifier = ">=4.30.0" },
+    { name = "pypdfium2", marker = "extra == 'server'", specifier = ">=4.30.0" },
     { name = "python-multipart", marker = "extra == 'server'", specifier = ">=0.0.9" },
     { name = "uvicorn", marker = "extra == 'server'", specifier = ">=0.30" },
 ]

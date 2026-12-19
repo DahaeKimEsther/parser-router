@@ -24,6 +24,8 @@ server = [
     "fastapi>=0.115",
     "uvicorn>=0.30",
     "python-multipart>=0.0.9",
+    "pypdfium2>=4.30.0",  # 샘플 쪽을 그림으로 (server/page_images.py)
+    "pillow>=11",
 ]
 
 [dependency-groups]
