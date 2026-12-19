@@ -1,6 +1,6 @@
 # 백엔드 서버 (골격)
 
-작성: 2026-12-19. 명세는 `2026-12-19-backend-api-spec.md`. 안쪽 엔진은 아직 붙이지 않았고 **가짜 엔진**(`FakeEngine`)이 미리 정한 결과를 돌려준다. 유료 API를 부르지 않는다.
+작성: 2026-12-19. 명세는 `2026-12-19-backend-api-spec.html`. 엔진은 두 가지다. **가짜 엔진**(`FakeEngine`, 기본)은 미리 정한 결과를 돌려주고 유료 API를 부르지 않는다. **진짜 엔진**(`RealEngine`)은 `question_loop.search_rule`을 불러 유료 API를 쓴다.
 
 ## 실행
 
@@ -13,7 +13,7 @@ export PARSER_ROUTER_ACCESS_CODE=<접속 코드>
 docker compose -f docker/docker-compose.yml up --build
 ```
 
-- 환경 변수: `PARSER_ROUTER_ACCESS_CODE`(필수. 없으면 서버가 뜨지 않는다), `PARSER_ROUTER_DATA_DIR`(올린 PDF와 작업 저장 폴더, 기본 `data/server`), `HOST`, `PORT`.
+- 환경 변수: `PARSER_ROUTER_ACCESS_CODE`(필수. 없으면 서버가 뜨지 않는다), `PARSER_ROUTER_DATA_DIR`(올린 PDF와 작업 저장 폴더, 기본 `data/server`), `HOST`, `PORT`, `PARSER_ROUTER_ENGINE`(`fake` 또는 `real`, 기본 `fake`. 실수로 유료 호출이 나가지 않게 `real`은 일부러 골라야 한다. 그 밖의 값이면 서버가 뜨지 않는다).
 - 모든 요청에 헤더 `X-Access-Code`가 필요하다.
 
 ## 구조 (`src/parser_router/server/`)
@@ -21,7 +21,7 @@ docker compose -f docker/docker-compose.yml up --build
 | 파일 | 역할 |
 |---|---|
 | `config.py` | 제한값(최대 50쪽, 파일당 50MB, 동시 작업 2개, 폴링 2~3초)과 환경 변수 설정 |
-| `engine.py` | 엔진 입구 `SearchEngine`(Protocol: `estimate`, `search(…, on_progress, should_stop)`)과 `FakeEngine` |
+| `engine.py` | 엔진 입구 `SearchEngine`(Protocol: `estimate`, `search(…, on_progress, should_stop)`)과 `FakeEngine`·`RealEngine` |
 | `store.py` | 작업 상태·이벤트 저장소 `JobStore`(메모리). 요청 처리 코드는 이 메서드로만 상태를 바꾼다 |
 | `runner.py` | `ThreadSubmitter.submit`(작업 시작)과 `run_job`(한 작업의 실행) |
 | `uploads.py` | 올린 PDF 보관 |
@@ -52,3 +52,11 @@ Docker 파일은 `docker/`에 모은다(`Dockerfile`, `docker-compose.yml`). `.d
 ```bash
 uv run pytest tests/server -q
 ```
+
+## 진짜 엔진 연결 (`RealEngine`)
+
+- 이벤트는 엔진이 내는 그대로(`page_start`, `page_done`, `iteration_*`, `questions_*`, `stopped`) 저장소에 쌓인다. `page_done.cost_usd`(그 쪽에 쓴 비용)는 `JobStore.add_event`가 `progress.spent_usd`에 더한다.
+- 중단(`SearchResult.stopped`)은 `SearchStopped`로 바꿔 `stopped` 상태로 둔다. 결과는 만들지 않는다. 이어하면 같은 작업 폴더의 저장본을 건너뛴다.
+- `RouterError`는 `failed`와, 키·서버 경로를 뺀 메시지로 둔다. 질문 만들기 오류는 엔진이 `stop_reason`에 담아 돌려주므로 `stop_reason`(과 `rule.reason`)의 키 값을 `save_result`로 쓰기 전에 가린다(임시 파일에도 키가 닿지 않는다).
+- 결과 dict는 `question_loop.save_result`를 임시 폴더에 써서 읽은 값이다(`save_result`와 같은 모양). 작업 폴더에 `result.json`을 두면 `rule_search.load_samples`가 폴더의 `*.json`을 샘플로 읽어 이어하기가 깨지기 때문이다.
+- 비용 확인(`confirm`)은 항상 통과시킨다. 사용자가 확인한 금액(`accepted_estimate_usd`)은 작업을 받을 때 한 번 검사하고, 반복마다 질문이 늘어 Jev 추정이 커지는 것은 다시 검사하지 않는다(`max_jev_usd`로만 막는다).
