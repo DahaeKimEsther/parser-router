@@ -3,12 +3,14 @@
 import io
 import json
 import urllib.error
+from dataclasses import replace
 
 import pytest
 
 from parser_router import llamaparse
 from parser_router.errors import RouterError
-from parser_router.jev import judge_chart
+from parser_router.jev import ask, judge_chart
+from parser_router.questions import BY_ID, HAS_CHART, QUESTIONS
 
 
 def opener_of(requests, *bodies):
@@ -105,3 +107,69 @@ def test_llamaparse_requests_items_and_hands_over_response():
     llamaparse.parse_page(b"", "key", opener=opener_of(requests, reply), job_id="job-1", on_result=responses.append)
     assert requests[0].full_url.endswith("?expand=markdown,items")
     assert responses == [reply]
+
+
+def test_judge_chart_sends_the_same_request_body_as_before():
+    requests = []
+    reply = {"answers": {"has_chart": {"noul": 0.9}}, "usage": {"input_tokens": 1000}}
+    judge_chart("본문", ("그림 1", "그림 2"), "key", opener=opener_of(requests, reply))
+    expected = {
+        "model": "jev-1.14.0",
+        "state": {"figure_descriptions": "그림 1\n그림 2", "page_text": "본문"},
+        "questions": {
+            "has_chart": {
+                "type": "noul",
+                "instructions": "Is at least one figure on this page a chart or graph that plots data values?",
+                "criteria": {
+                    "true": "A bar, line, pie, scatter or similar chart that presents numeric data",
+                    "false": "Only photos, logos, icons, illustrations, maps or diagrams without plotted data",
+                },
+            }
+        },
+    }
+    assert requests[0].data == json.dumps(expected).encode()
+
+
+def test_ask_sends_several_questions_in_one_request():
+    requests = []
+    reply = {
+        "answers": {"has_table": {"noul": 0.8}, "has_merged_cells": {"noul": 0.1}, "has_chart": {"noul": 0.6}},
+        "usage": {"input_tokens": 2000},
+    }
+    questions = [BY_ID[name] for name in ("has_table", "has_merged_cells", "has_chart")]
+    answers = ask("본문", (), questions, "key", opener=opener_of(requests, reply))
+
+    assert answers.probabilities == {"has_table": 0.8, "has_merged_cells": 0.1, "has_chart": 0.6}
+    assert answers.cost_usd == pytest.approx(0.000084)
+    (request,) = requests
+    payload = json.loads(request.data)
+    assert list(payload["questions"]) == ["has_table", "has_merged_cells", "has_chart"]
+    assert payload["questions"]["has_table"] == BY_ID["has_table"].payload()
+    assert payload["state"] == {"figure_descriptions": "", "page_text": "본문"}
+
+
+def test_ask_missing_answer_is_router_error():
+    reply = {"answers": {"has_table": {"noul": 0.8}}, "usage": {"input_tokens": 1}}
+    with pytest.raises(RouterError, match="응답 형식"):
+        ask("본문", (), [BY_ID["has_table"], BY_ID["has_chart"]], "key", opener=opener_of([], reply))
+
+
+def test_ask_without_key_is_router_error():
+    with pytest.raises(RouterError, match="JEV_API_KEY"):
+        ask("본문", (), QUESTIONS, "")
+
+
+def test_default_questions_are_the_chosen_ones_with_unique_ids():
+    assert [question.id for question in QUESTIONS] == [
+        "has_table", "has_merged_cells", "multi_row_header", "blank_cells_in_table", "nested_table",
+        "table_flattened_to_lines", "designed_layout", "handwritten_text", "has_chart",
+    ]
+    assert QUESTIONS[-1] is HAS_CHART and len(BY_ID) == len(QUESTIONS)
+
+
+def test_question_digest_changes_with_content():
+    question = BY_ID["has_table"]
+    assert question.digest() == question.digest() and len(question.digest()) == 8
+    assert replace(question, instructions=question.instructions + " ").digest() != question.digest()
+    assert replace(question, true="x").digest() != question.digest()
+    assert len({q.digest() for q in QUESTIONS}) == len(QUESTIONS)
