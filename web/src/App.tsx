@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import { DATA_ROOT, type EvalData, IS_SAMPLE, latestOnly, loadRunData, loadRuns, pickRun, runBase } from './data'
-import { pagesHref, replaceRunParam, useRoute, useRunParam } from './route'
+import { type EvalRoute, isRuleRoute, pagesHref, replaceRunParam, useRoute, useRunParam } from './route'
+import { EMPTY_DRAFT } from './rule'
 import type { RunEntry } from './types'
 import { PageDetailView } from './views/PageDetailView'
 import { PageListView } from './views/PageListView'
+import { RuleApp } from './views/rule/RuleApp'
 import { SummaryView } from './views/SummaryView'
 
 type RunsState =
@@ -52,6 +54,12 @@ function MissingRuns() {
 
 export default function App() {
   const route = useRoute()
+  // 입력하던 규칙 찾기 조건과 키. 평가 결과 화면에 다녀와도 남도록 여기에 둔다(메모리에만 있어 새로고침하면 사라진다).
+  const [draft, setDraft] = useState(EMPTY_DRAFT)
+  return isRuleRoute(route) ? <RuleApp route={route} draft={draft} setDraft={setDraft} /> : <EvalApp route={route} />
+}
+
+function EvalApp({ route }: { route: EvalRoute }) {
   const [runParam, selectRun] = useRunParam()
   const [runsState, setRunsState] = useState<RunsState>({ status: 'loading' })
   const [dataState, setDataState] = useState<DataState | null>(null)
@@ -97,6 +105,7 @@ export default function App() {
           <a href={pagesHref('all')} className={route.view !== 'summary' ? 'active' : undefined}>
             페이지
           </a>
+          <a href="#/rule">규칙 찾기</a>
         </nav>
         {selected && <RunSelect runs={runs} selected={selected} onSelect={(id) => selectRun(id, route)} />}
         {IS_SAMPLE && (

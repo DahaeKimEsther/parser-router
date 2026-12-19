@@ -703,3 +703,116 @@ mark.w-llama {
   margin-right: 4px;
   vertical-align: -1px;
 }
+
+/* ---- 규칙 찾기 (#/rule) ---- */
+.rule-step {
+  margin: 0 0 24px;
+}
+
+.rule-notice {
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--warn);
+  border-radius: 6px;
+  margin: 0 0 24px;
+}
+
+.rule-row {
+  display: flex;
+  gap: 8px;
+}
+
+.rule-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px 16px;
+  max-width: 960px;
+  margin-bottom: 12px;
+}
+
+.rule-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rule-fields .note {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.rule-step button:not(.chip),
+.rule-fields input,
+.rule-fields select,
+.rule-row input {
+  font: inherit;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.rule-step button:not(:disabled) {
+  cursor: pointer;
+}
+
+.rule-step button:disabled {
+  opacity: 0.5;
+}
+
+.rule-step button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.rule-step button.danger {
+  border-color: var(--warn);
+  color: var(--warn);
+}
+
+/* 글자를 가린다. 비밀번호 칸이 아니라서 브라우저가 저장하겠다고 묻지 않는다. */
+.secret {
+  -webkit-text-security: disc;
+}
+
+.rule-pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  margin: 0 0 12px;
+  max-height: 240px;
+  overflow: auto;
+}
+
+.rule-pages label {
+  min-width: 48px;
+}
+
+.rule-table {
+  width: auto;
+  min-width: 360px;
+  margin-bottom: 12px;
+}
+
+.rule-headline {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.rule-step progress {
+  width: 100%;
+}
+
+.rule-events {
+  max-height: 320px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}

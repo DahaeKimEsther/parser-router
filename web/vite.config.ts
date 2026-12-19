@@ -44,4 +44,6 @@ function serveEvalDir(): Plugin {
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), serveEvalDir()],
+  // 규칙 찾기 서버(docs/server.md, 기본 포트 8000). 개발 서버에서만 쓴다.
+  server: { proxy: { '/api': 'http://127.0.0.1:8000' } },
 })

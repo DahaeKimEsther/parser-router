@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { GROUPS } from './groups'
-import { hashAfterRunChange, parseHash, readRunParam, withRunParam } from './route'
+import { hashAfterRunChange, isRuleRoute, parseHash, readRunParam, ruleJobHref, rulePageHref, rulePagesHref, withRunParam } from './route'
 
 describe('run 쿼리', () => {
   it('읽는다. 없거나 비면 null', () => {
@@ -37,5 +37,23 @@ describe('parseHash', () => {
 
   it('모르는 group은 전체로 연다', () => {
     expect(parseHash('#/pages?group=missed')).toEqual({ view: 'pages', group: 'all' })
+  })
+})
+
+describe('규칙 찾기 주소', () => {
+  it('만든 주소를 그대로 다시 읽는다', () => {
+    expect(parseHash('#/rule')).toEqual({ view: 'rule' })
+    expect(parseHash(ruleJobHref('j_1'))).toEqual({ view: 'rule-job', jobId: 'j_1' })
+    expect(parseHash(rulePagesHref('j_1', 'missed'))).toEqual({ view: 'rule-pages', jobId: 'j_1', filter: 'missed' })
+    expect(parseHash(rulePageHref('j_1', 'f0-1a-p1'))).toEqual({ view: 'rule-page', jobId: 'j_1', pageId: 'f0-1a-p1' })
+  })
+
+  it('모르는 filter는 전체로 연다', () => {
+    expect(parseHash('#/rule/j_1/pages?filter=x')).toEqual({ view: 'rule-pages', jobId: 'j_1', filter: 'all' })
+  })
+
+  it('평가 결과 주소와 섞이지 않는다', () => {
+    expect(isRuleRoute(parseHash('#/rule/j_1'))).toBe(true)
+    for (const hash of ['#/', '#/pages?group=all', '#/page/rule']) expect(isRuleRoute(parseHash(hash))).toBe(false)
   })
 })
