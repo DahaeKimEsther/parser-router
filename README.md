@@ -25,7 +25,7 @@ parser-router/
 ├── web/                      평가 결과 화면(TypeScript, Vite). 파이썬이 아니라 따로 둔다
 ├── tests/                    pytest. tests/server/는 서버, tests/eval/은 평가
 ├── experiments/              실험별 폴더(날짜-이름). 개관은 experiments/README.md
-├── docker/                   Dockerfile, docker-compose.yml (.dockerignore만 루트)
+├── docker/                   Dockerfile(server), web.Dockerfile, nginx.conf, docker-compose.yml (.dockerignore만 루트)
 ├── docs/                     의도(intent/), 설계(superpowers/specs/), 출력 형식, 서버 명세와 설명
 ├── scripts/                  평가 실행 보조 스크립트
 ├── samples/                  평가용 쪽 목록
@@ -50,7 +50,7 @@ uv run pytest                                  # 실제 API를 호출하지 않�
 
 ```bash
 PARSER_ROUTER_ACCESS_CODE=<접속 코드> uv run python -m parser_router.server   # 로컬, 포트 8000
-PARSER_ROUTER_ACCESS_CODE=<접속 코드> docker compose -f docker/docker-compose.yml up --build
+PARSER_ROUTER_ACCESS_CODE=<접속 코드> docker compose -f docker/docker-compose.yml up --build   # server + web, http://localhost:8080/
 ```
 
 ## 주의
