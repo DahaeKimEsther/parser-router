@@ -11,6 +11,7 @@ from parser_router import llamaparse
 from parser_router.errors import RouterError
 from parser_router.jev import ask, judge_chart
 from parser_router.questions import BY_ID, HAS_CHART, QUESTIONS
+from parser_router.reducto import Box
 
 
 def opener_of(requests, *bodies):
@@ -173,3 +174,30 @@ def test_question_digest_changes_with_content():
     assert replace(question, instructions=question.instructions + " ").digest() != question.digest()
     assert replace(question, true="x").digest() != question.digest()
     assert len({q.digest() for q in QUESTIONS}) == len(QUESTIONS)
+
+
+def llama_items(width, height, items):
+    return {"items": {"pages": [{"page_number": 1, "page_width": width, "page_height": height, "items": items}]}}
+
+
+def test_llamaparse_boxes_are_converted_from_points_to_ratios():
+    response = llama_items(200.0, 100.0, [
+        {"type": "text", "bbox": [{"x": 20.0, "y": 10.0, "w": 100.0, "h": 50.0, "label": "paragraph_title", "confidence": 0.9}]},
+        {"type": "table", "bbox": [{"x": 0.0, "y": 0.0, "w": 200.0, "h": 100.0}]},  # 라벨이 없으면 항목 type
+        {"type": "list", "md": "-", "bbox": [{"x": 0, "y": 0, "w": 1, "h": 1}], "items": [
+            {"type": "text", "bbox": [{"x": 100.0, "y": 50.0, "w": 20.0, "h": 10.0, "label": "text"}]}]},  # 묶음은 안의 항목
+    ])
+    assert llamaparse.boxes_of(response) == (
+        Box("paragraph_title", 0.1, 0.1, 0.5, 0.5, 0.9),
+        Box("table", 0.0, 0.0, 1.0, 1.0, None),
+        Box("text", 0.5, 0.5, 0.1, 0.1, None),
+    )
+
+
+@pytest.mark.parametrize(
+    "response",
+    [{}, {"items": None}, {"items": {"pages": []}}, llama_items(None, 100.0, [{"type": "text", "bbox": [{"x": 1, "y": 1, "w": 1, "h": 1}]}]),
+     llama_items(0, 100.0, [{"type": "text", "bbox": [{"x": 1, "y": 1, "w": 1, "h": 1}]}]), {"items": "깨짐"}],
+)
+def test_llamaparse_response_without_usable_boxes_gives_empty_tuple(response):
+    assert llamaparse.boxes_of(response) == ()

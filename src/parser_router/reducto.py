@@ -18,10 +18,44 @@ TIMEOUT_SECONDS = 300
 
 
 @dataclass(frozen=True)
+class Box:
+    """파서가 낸 영역 상자. x, y, w, h는 쪽 크기 대비 0~1 비율(왼쪽 위 기준)이다.
+
+    `label`은 파서가 붙인 이름 그대로다(Reducto 블록의 `type`, LlamaParse 상자의 `label`). 파서끼리 이름을 맞추지 않는다.
+    """
+
+    label: str
+    x: float
+    y: float
+    w: float
+    h: float
+    confidence: float | None = None
+
+
+@dataclass(frozen=True)
 class ParsedPage:
     markdown: str
     # 그림 블록의 설명 글. 마크다운에는 일반 글로 섞여 있어 따로 둔다.
     figures: tuple[str, ...] = ()
+    # 영역 상자. 응답에 상자가 없으면 빈 튜플이다(오류가 아니다).
+    boxes: tuple[Box, ...] = ()
+
+
+def _boxes(chunks: Any) -> tuple[Box, ...]:
+    """블록의 `bbox`(left, top, width, height, 쪽 크기 대비 비율)를 상자로 바꾼다. 읽을 수 없는 블록은 건너뛴다."""
+    boxes = []
+    for chunk in chunks:
+        for block in chunk.get("blocks") or []:
+            try:
+                bbox = block["bbox"]
+                confidence = (block.get("granular_confidence") or {}).get("parse_confidence")
+                boxes.append(Box(
+                    str(block["type"]), float(bbox["left"]), float(bbox["top"]), float(bbox["width"]), float(bbox["height"]),
+                    float(confidence) if isinstance(confidence, (int, float)) else None,
+                ))
+            except (KeyError, TypeError, ValueError):
+                continue
+    return tuple(boxes)
 
 
 def _send(request: urllib.request.Request, opener: Callable) -> Any:
@@ -78,7 +112,7 @@ def _parsed(response: Any, opener: Callable) -> ParsedPage:
         raise RouterError(f"Reducto 응답 형식을 알 수 없습니다: {error!r}") from error
     if not markdown.strip():
         raise RouterError("Reducto가 빈 결과를 돌려줬습니다.")
-    return ParsedPage(markdown, figures)
+    return ParsedPage(markdown, figures, _boxes(chunks))
 
 
 def parse_page(page_pdf: bytes, model: str, api_key: str, opener: Callable = urllib.request.urlopen) -> ParsedPage:

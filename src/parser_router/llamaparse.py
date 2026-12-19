@@ -12,6 +12,7 @@ from collections.abc import Callable
 from typing import Any
 
 from parser_router.errors import RouterError
+from parser_router.reducto import Box
 
 BASE_URL = "https://api.cloud.llamaindex.ai/api/v2/parse"
 CONFIGURATION = {"tier": "agentic_plus", "version": "latest"}
@@ -51,6 +52,43 @@ def _upload(page_pdf: bytes, api_key: str, opener: Callable) -> str:
     if not job_id:
         raise RouterError("LlamaParse 업로드 응답에 id가 없습니다.")
     return job_id
+
+
+def boxes_of(response: dict) -> tuple[Box, ...]:
+    """완료 응답의 `items`에서 영역 상자를 뽑아 쪽 크기 대비 비율로 바꾼다. 없거나 읽을 수 없으면 빈 튜플이다.
+
+    좌표는 page point이고 쪽 크기는 `page_width`, `page_height`(같은 쪽의 `items.pages[]`)다. 쪽 크기를 알 수 없으면
+    비율로 바꿀 수 없으므로 그 쪽의 상자는 만들지 않는다(point 값을 그대로 저장하면 Reducto의 비율과 섞여 잘못 겹쳐 보인다).
+    라벨이 없는 상자는 항목의 `type`을 쓴다(공식 문서 예시의 `bbox`에는 x, y, w, h만 있다). 묶음 항목(목록, 머리글 등)은 안의 항목을 꺼낸다.
+    """
+    boxes: list[Box] = []
+
+    def walk(items, width: float, height: float) -> None:
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            if item.get("items"):
+                walk(item["items"], width, height)
+                continue
+            for box in item.get("bbox") or []:
+                try:
+                    confidence = box.get("confidence")
+                    boxes.append(Box(
+                        str(box.get("label") or item["type"]), float(box["x"]) / width, float(box["y"]) / height,
+                        float(box["w"]) / width, float(box["h"]) / height,
+                        float(confidence) if isinstance(confidence, (int, float)) else None,
+                    ))
+                except (KeyError, TypeError, ValueError, AttributeError):
+                    continue
+
+    try:
+        for page in (response.get("items") or {}).get("pages") or []:
+            width, height = page.get("page_width"), page.get("page_height")
+            if isinstance(width, (int, float)) and isinstance(height, (int, float)) and width > 0 and height > 0:
+                walk(page.get("items") or [], float(width), float(height))
+    except (AttributeError, TypeError):
+        return ()
+    return tuple(boxes)
 
 
 def parse_page(

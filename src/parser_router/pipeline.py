@@ -6,6 +6,7 @@ import sys
 import tempfile
 import time
 from collections.abc import Callable, Sequence
+from dataclasses import asdict
 from pathlib import Path
 
 from parser_router import llamaparse
@@ -235,7 +236,7 @@ def run_parser(pdf: Path, page: int, out_dir: Path, parser_name: str, key: str, 
     seconds = round(time.perf_counter() - started, 4)
     record.pop("unfinished_job", None)
     record["parse_seconds"] = seconds
-    record["runs"] = {selected.name: {"seconds": seconds, "cost_usd": selected.cost_per_page}}
+    record["runs"] = {selected.name: {"seconds": seconds, "cost_usd": selected.cost_per_page, "boxes": [asdict(box) for box in parsed.boxes]}}
     record["cost_usd"] = selected.cost_per_page
     _save(md_path, parsed.markdown, record)
     return md_path

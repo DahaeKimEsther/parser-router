@@ -5,7 +5,7 @@ import pytest
 from parser_router.errors import RouterError
 from parser_router.jev import Answers
 from parser_router.questions import BY_ID, Question
-from parser_router.reducto import ParsedPage
+from parser_router.reducto import Box, ParsedPage
 from parser_router.sampling import SamplePage, collect_samples, estimate_cost
 from samples import samples
 
@@ -22,7 +22,7 @@ class Fakes:
         self.parse_calls.append((name, key, job_id))
         if self.fail_on == (name, len(self.parse_calls)):
             raise RouterError("시간 초과")
-        return ParsedPage(f"# {name}", ("그림",))
+        return ParsedPage(f"# {name}", ("그림",), (Box(name, 0.1, 0.2, 0.3, 0.4, None),))
 
     def ask(self, markdown, figures, questions, key):
         self.ask_calls.append(([q.id for q in questions], markdown, tuple(figures), key))
@@ -155,3 +155,10 @@ def test_keys_are_never_written_and_missing_keys_fail_before_any_call(tmp_path):
 def test_same_cheap_and_expensive_parser_is_error(tmp_path):
     with pytest.raises(RouterError, match="같습니다"):
         collect(pages_of(1), tmp_path / "store", Fakes(), cheap="r-1", expensive="r-1")
+
+
+def test_boxes_are_saved_per_parser(tmp_path):
+    (result,) = collect(pages_of(1), tmp_path / "store", Fakes())
+    parses = json.loads(result.path.read_text(encoding="utf-8"))["parses"]
+    assert parses["r-1-mini"]["boxes"] == [{"label": "r-1-mini", "x": 0.1, "y": 0.2, "w": 0.3, "h": 0.4, "confidence": None}]
+    assert parses["r-1"]["boxes"][0]["label"] == "r-1"

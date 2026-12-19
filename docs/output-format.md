@@ -189,6 +189,40 @@ data/output/eval/
 - 쪽 차이는 낱말 F1 기준이다. 낱말이 같아도 표 구조가 다를 수 있어, 차이 0은 싼 파서로 충분하다는 뜻이 아니다(`experiments/2026-12-19-word-f1-validation/`).
 - 확인을 거절해 한 번도 못 찾아봤으면 `found`는 false, `rules`는 빈 목록, `pages`는 0이다.
 
+## 파서가 낸 영역 상자 (`boxes`)
+
+두 파서(Reducto, LlamaParse)가 낸 영역 상자를 쪽 이미지 위에 겹쳐 보여 주려고 저장한다(2026-12-19). 위의 평가 파일(`pages.json`의 `results.<모델>.boxes`)과 별개이고 지금 화면은 읽지 않는다.
+
+저장 위치(둘 다 상자 목록은 같은 모양이다):
+- 샘플 모으기 `.json`(`sampling.collect_samples`): `parses.<파서 이름>.boxes`. **이 기능 전에 저장한 쪽에는 키가 없다.** 읽는 쪽은 키가 없어도 동작해야 한다(`rule_search.load_samples`는 이미 그렇다). 이미 저장된 쪽은 다시 파싱하지 않으므로 옛 저장본은 채워지지 않는다.
+- 단독 실행 `.json`(`pipeline.run_parser`): `runs.<파서 이름>.boxes`. `pipeline.run()`의 기록 형식은 바뀌지 않았다(상자 없음).
+
+```json
+{"label": "Section Header", "x": 0.1, "y": 0.2, "w": 0.5, "h": 0.05, "confidence": 1.0}
+```
+
+| 키 | 뜻 |
+|---|---|
+| `x`, `y`, `w`, `h` | 쪽 크기 대비 0~1 비율. 왼쪽 위가 원점이다(`gt`의 `bbox`와 같은 기준) |
+| `label` | 파서가 붙인 이름 **그대로**다. 두 파서의 이름은 서로 다르며 이 단계에서 맞추지 않는다(맞추는 일은 화면이 정한다) |
+| `confidence` | 숫자(0~1) 또는 `null`(파서가 숫자를 주지 않았을 때) |
+
+응답에 상자가 없으면 빈 목록이다(오류가 아니다).
+
+두 파서의 응답 구조가 다르다:
+
+| | Reducto | LlamaParse |
+|---|---|---|
+| 상자가 있는 곳 | 응답 `result.chunks[].blocks[].bbox` | 응답 `items.pages[].items[].bbox`(목록. 목록·머리글 같은 묶음 항목은 `items[].items[]` 안에 또 있다) |
+| 키 | `left`, `top`, `width`, `height`(+ `page`, `original_page`) | `x`, `y`, `w`, `h`(+ `label`, `confidence`, `start_index`, `end_index`, `r`) |
+| 단위 | 쪽 크기 대비 비율(0~1) 그대로 | page point. 같은 쪽의 `page_width`, `page_height`로 나눠 비율로 바꾼다 |
+| `label` | 블록 `type`(`Text`, `Section Header`, `Table`, `Figure`, `Title`, `Header`, `Footer` …) | 상자 `label`(`text`, `paragraph_title`, `header`, `chart`, `image` …). 없으면 항목 `type`(`text`, `heading`, `table`, `image` …) |
+| `confidence` | 블록 `granular_confidence.parse_confidence`(숫자일 때만) | 상자 `confidence`(숫자일 때만) |
+| 한 항목의 상자 수 | 블록 하나에 상자 하나 | 항목 하나에 상자 여러 개 가능(영역마다 하나씩 낸다) |
+
+- 쪽 크기를 응답에서 알 수 없는 LlamaParse 쪽은 상자를 만들지 않는다(point 값을 그대로 저장하면 비율과 섞여 잘못 겹쳐 보인다).
+- 공식 문서 예시에는 LlamaParse 상자의 `label`이 없다. 공개 결과(SDK 응답)에는 있어서 있으면 쓰고, 없으면 항목 `type`을 쓴다. 실제 API 응답으로는 확인하지 못했다.
+
 ## 바뀌면
 
 이 문서를 먼저 고치고, 화면 쪽에 알린다. 키를 없애거나 뜻을 바꾸지 않고, 되도록 새 키를 더한다.

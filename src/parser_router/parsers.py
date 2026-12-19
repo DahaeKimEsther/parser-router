@@ -24,7 +24,9 @@ def _reducto(model: str) -> Callable[..., ParsedPage]:
 
 
 def _llamaparse(page_pdf: bytes, key: str, *, on_job: Callable[[str], None] = _no_job, job_id: str | None = None) -> ParsedPage:
-    return ParsedPage(llamaparse.parse_page(page_pdf, key, on_job=on_job, job_id=job_id))
+    responses: list[dict] = []
+    markdown = llamaparse.parse_page(page_pdf, key, on_job=on_job, job_id=job_id, on_result=responses.append)
+    return ParsedPage(markdown, boxes=llamaparse.boxes_of(responses[0]) if responses else ())
 
 
 @dataclass(frozen=True)

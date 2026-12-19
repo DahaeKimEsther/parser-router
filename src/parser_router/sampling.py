@@ -12,7 +12,7 @@ import hashlib
 import json
 import time
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 
 from parser_router import jev
@@ -149,7 +149,11 @@ def _collect_page(sample, base, cheap, expensive, questions, keys, jev_key, pars
 
         started = time.perf_counter()
         parsed = parse(name, page_pdf, keys[parser.key_name], on_job=save_job, job_id=_read_json(job_path).get("job_id"))
-        record["parses"][name] = {"seconds": round(time.perf_counter() - started, 4), "cost_usd": parser.cost_per_page}
+        record["parses"][name] = {
+            "seconds": round(time.perf_counter() - started, 4),
+            "cost_usd": parser.cost_per_page,
+            "boxes": [asdict(box) for box in parsed.boxes],
+        }
         if name == cheap:
             record["figures"] = list(parsed.figures)
         # 기록을 먼저 쓰고 글을 나중에 쓴다. 글이 있으면 저장된 것으로 본다.

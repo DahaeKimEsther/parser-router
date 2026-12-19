@@ -9,7 +9,7 @@ from parser_router.errors import RouterError
 from parser_router.eval import cli as eval_cli
 from parser_router.jev import ChartJudgement
 from parser_router.pipeline import run, run_parser
-from parser_router.reducto import ParsedPage
+from parser_router.reducto import Box, ParsedPage
 from samples import samples
 
 
@@ -265,7 +265,7 @@ def test_collect_charts_cli_checks_keys_before_any_call(tmp_path, monkeypatch, c
 
 
 def fake_parse(page_pdf, key, *, on_job, job_id):
-    return ParsedPage(f"# {key} {len(page_pdf)}")
+    return ParsedPage(f"# {key} {len(page_pdf)}", boxes=(Box("Text", 0.1, 0.2, 0.3, 0.4, 0.9),))
 
 
 def test_run_parser_writes_md_and_record_under_parser_folder(tmp_path):
@@ -278,6 +278,7 @@ def test_run_parser_writes_md_and_record_under_parser_folder(tmp_path):
     record = json.loads(md.with_suffix(".json").read_text(encoding="utf-8"))
     assert set(record) == {"page", "model", "reasons", "decide_seconds", "parse_seconds", "runs", "cost_usd"}
     assert (record["model"], record["cost_usd"], list(record["runs"])) == ("r-1", 0.01, ["r-1"])
+    assert record["runs"]["r-1"]["boxes"] == [{"label": "Text", "x": 0.1, "y": 0.2, "w": 0.3, "h": 0.4, "confidence": 0.9}]
     # 기본 실행의 출력 위치는 건드리지 않는다.
     assert [path.name for path in (tmp_path / "out").iterdir()] == ["r-1"]
 

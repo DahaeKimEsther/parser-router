@@ -89,3 +89,25 @@ def test_empty_or_unknown_result_fails(response):
 def test_network_errors_become_router_error(error):
     with pytest.raises(RouterError, match="Reducto"):
         reducto.parse_page(PDF, "r-1", "key", opener=FakeTransport(error))
+
+
+def block(kind, left, top, width, height, parse_confidence=1.0):
+    return {
+        "type": kind, "content": kind, "bbox": {"left": left, "top": top, "width": width, "height": height, "page": 1, "original_page": 1},
+        "granular_confidence": {"parse_confidence": parse_confidence},
+    }
+
+
+def test_blocks_become_ratio_boxes_with_original_label():
+    blocks = [block("Section Header", 0.1, 0.2, 0.5, 0.05), block("Table", 0.1, 0.3, 0.8, 0.4, None)]
+    transport = FakeTransport({"file_id": "reducto://abc.pdf"}, {"result": {"type": "full", "chunks": [{"content": "본문", "blocks": blocks}]}})
+    boxes = reducto.parse_page(PDF, "r-1", "key", opener=transport).boxes
+    assert boxes == (reducto.Box("Section Header", 0.1, 0.2, 0.5, 0.05, 1.0), reducto.Box("Table", 0.1, 0.3, 0.8, 0.4, None))
+
+
+def test_response_without_bbox_gives_empty_boxes_and_bad_blocks_are_skipped():
+    plain = FakeTransport({"file_id": "reducto://abc.pdf"}, full("본문"))
+    assert reducto.parse_page(PDF, "r-1", "key", opener=plain).boxes == ()
+    blocks = [{"type": "Text", "content": "x"}, {"type": "Text", "bbox": {"left": "abc"}}, block("Text", 0, 0, 1, 1)]
+    mixed = FakeTransport({"file_id": "reducto://abc.pdf"}, {"result": {"type": "full", "chunks": [{"content": "본문", "blocks": blocks}]}})
+    assert [b.label for b in reducto.parse_page(PDF, "r-1", "key", opener=mixed).boxes] == ["Text"]

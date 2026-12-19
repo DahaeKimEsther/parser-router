@@ -129,3 +129,21 @@ def test_load_samples_reads_saved_store_and_skips_changed_questions(tmp_path):
     partial = load_samples(store, CHEAP, EXPENSIVE, questions)
     assert (len(partial.pages), partial.skipped) == (2, 1)
     assert json.loads(next(store.glob("*.json")).read_text(encoding="utf-8"))["jev"]["answers"]["q1"]["probability"] == 0.6
+
+
+def test_old_store_without_boxes_still_loads(tmp_path):
+    pdf = tmp_path / "d.pdf"
+    pdf.write_bytes(b"%PDF-1")
+    questions = (Question("q1", "i", "t", "f"),)
+    store = tmp_path / "store"
+    with patch("parser_router.sampling.extract_page", lambda pdf, number: b"x"):
+        collect_samples([SamplePage(pdf, 1)], CHEAP, EXPENSIVE, questions, {"REDUCTO_API_KEY": "k"}, "j", store, lambda e: True,
+                        parse=lambda name, page_pdf, key, *, on_job, job_id: ParsedPage(f"{name} text"),
+                        ask=lambda markdown, figures, asked, key: Answers({q.id: 0.6 for q in asked}, 0.0002))
+    record_path = next(store.glob("*.json"))
+    record = json.loads(record_path.read_text(encoding="utf-8"))
+    for parse in record["parses"].values():
+        parse.pop("boxes")  # 이 기능 전에 저장한 쪽에는 boxes가 없다
+    record_path.write_text(json.dumps(record), encoding="utf-8")
+    loaded = load_samples(store, CHEAP, EXPENSIVE, questions)
+    assert (len(loaded.pages), loaded.skipped) == (1, 0)
