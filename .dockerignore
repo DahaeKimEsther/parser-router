@@ -1,0 +1,7 @@
+# 허용 목록 방식: 이미지에는 아래만 들어간다(.env, 샘플, 데이터, 키가 들어갈 수 없다).
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!src
+**/__pycache__
