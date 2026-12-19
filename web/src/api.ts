@@ -11,6 +11,8 @@ export interface ParserList {
   parsers: ParserInfo[]
   jev_key_name: string
   anthropic_key_name: string
+  /** 서버가 쓰는 엔진. 이 값을 보내지 않는 서버도 있다. */
+  engine?: 'fake' | 'real'
 }
 
 export interface UploadResult {

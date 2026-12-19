@@ -717,6 +717,17 @@ mark.w-llama {
   margin: 0 0 24px;
 }
 
+/* 가짜 엔진 안내. 다른 안내와 헷갈리지 않게 바탕을 칠한다. */
+.rule-fake {
+  padding: 10px 14px;
+  border: 2px solid #b26a00;
+  border-radius: 6px;
+  margin: 0 0 24px;
+  background: #fff0c2;
+  font-size: 15px;
+  font-weight: 600;
+}
+
 .rule-row {
   display: flex;
   gap: 8px;
