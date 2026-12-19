@@ -1,6 +1,6 @@
 """같은 질문을 규칙으로 계산하고, 저장된 Jev 답이 있으면 일치율을 낸다. 비용이 없다(Jev를 부르지 않는다).
 
-Jev 확률은 0.5 이상이면 참으로 본다(src/parser_router/jev.py와 같은 값이며 측정으로 정한 값이 아니다).
+Jev 확률은 0.5 이상이면 참으로 본다(실험 당시 src의 jev.py와 같은 값이며 측정으로 정한 값이 아니다).
 결과: results/rules.json(쪽별 규칙 값), results/agreement.md(질문별 표).
 """
 

@@ -1,5 +1,5 @@
-# 실험 당시 값을 고정한 것이라 src와 연결하지 않는다. src/parser_router가 바뀌어도 이 파일은 고치지 않는다.
-# 출처: src/parser_router의 decider.py(정규식), jev.py(URL·MODEL·MAX_TEXT_CHARS), pricing.py(jev_cost), cli.py(load_api_key(s)), errors.py(RouterError).
+# 실험 당시 값을 고정한 것이라 src와 연결하지 않는다. src가 바뀌어도 이 파일은 고치지 않는다.
+# 출처: 실험 당시 src의 decider.py(정규식), jev.py(URL·MODEL·MAX_TEXT_CHARS), pricing.py(jev_cost), cli.py(load_api_key(s)), errors.py(RouterError).
 """실험 당시 src의 값을 그대로 복사해 둔 모음."""
 
 import os

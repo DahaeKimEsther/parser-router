@@ -1,4 +1,4 @@
-"""Jev에 보낼 표 구조 질문 후보. 형식은 src/parser_router/jev.py의 noul 질문과 같다.
+"""Jev에 보낼 표 구조 질문 후보. 형식은 실험 당시 src의 jev.py(noul 질문)와 같다.
 
 각 후보: instructions·criteria(영어, Jev에 보내는 글), why(왜 이 질문인지 한 줄, 한국어),
 rule_tier(규칙으로 얼마나 되는가: easy=규칙으로 충분, hard=규칙으로 어렵다, 아래 ANALYSIS.md 참고).
