@@ -166,6 +166,29 @@ data/output/eval/
 - 순서: `id` 순서. 위 숫자는 형식 예시다.
 - 같은 데이터셋의 실행들은 서로 다른 페이지를 쓴다(겹치지 않는 표본). 그래서 실행끼리 점수를 더하거나 평균 내지 않는다.
 
+## 규칙 찾기 결과 (`result.json`)
+
+`question_loop.save_result`가 규칙 찾기 폴더(샘플 저장 폴더)에 쓰는 파일이다(2026-12-19). 위의 평가 파일과 별개이고 지금 화면(`web/`)은 읽지 않는다. 키는 들어 있지 않다. 값이 없으면 `null`이다.
+
+| 키 | 뜻 |
+|---|---|
+| `found` | 허용 오차 안의 규칙을 찾았는가 |
+| `rules` | 규칙 목록 `{question, threshold, parser}`. 질문 하나에 규칙 하나이고, 걸린 것이 하나라도 있으면 그 파서로 보낸다. 비어 있으면 아무 쪽도 안 보낸다. 못 찾았으면 비어 있다 |
+| `reason` | 못 찾은 이유(숫자 포함). 찾았으면 빈 글 |
+| `pages`, `sent` | 샘플 쪽 수, 비싼 파서로 보낸 쪽 수 |
+| `mean_difference` | 규칙을 적용한 뒤 쪽 평균 차이(0~1, 낱말 F1 기준. 보낸 쪽은 0) |
+| `cost_cheap_only`, `cost_expensive_only`, `cost_with_rule` | 샘플 전체를 싼 파서만, 비싼 파서만, 규칙대로 처리한 비용(USD). 규칙 적용은 싼 파서 전부 + Jev + 보낸 쪽의 비싼 파서(규칙이 비면 Jev 없음) |
+| `savings` | 비싼 파서만 대비 절감률(`1 − cost_with_rule / cost_expensive_only`) |
+| `iterations`, `questions_added` | 반복 횟수, 이번 실행에서 더한 질문 수 |
+| `added_questions` | 이 결과가 쓰는 질문 전문 `{id, instructions, true, false}`(기본 질문 제외). 규칙이 이 질문을 쓰므로 함께 보관한다 |
+| `stop_reason` | 멈춘 이유(찾음, 최대 반복, Jev 비용 한도, 새 질문 없음, 질문 만들기 오류, 비용 확인 거절, 쪽 수 부족) |
+| `jev_usd`, `question_gen_usd` | Jev 비용 합계, 질문 만들기(Claude Haiku 5.5) 비용 합계 |
+| `tolerance`, `cheap`, `expensive` | 입력한 허용 오차와 두 파서 |
+| `note` | "샘플에서 잰 값이라 다른 문서에서는 다를 수 있습니다." 화면은 이 문구를 결과와 함께 보여야 한다 |
+
+- 쪽 차이는 낱말 F1 기준이다. 낱말이 같아도 표 구조가 다를 수 있어, 차이 0은 싼 파서로 충분하다는 뜻이 아니다(`experiments/2026-12-19-word-f1-validation/`).
+- 확인을 거절해 한 번도 못 찾아봤으면 `found`는 false, `rules`는 빈 목록, `pages`는 0이다.
+
 ## 바뀌면
 
 이 문서를 먼저 고치고, 화면 쪽에 알린다. 키를 없애거나 뜻을 바꾸지 않고, 되도록 새 키를 더한다.
