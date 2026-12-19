@@ -6,9 +6,10 @@ import sys
 from pathlib import Path
 
 from parser_router.errors import RouterError
+from parser_router.parsers import get_parser
 from parser_router.pipeline import run
 
-KEY_NAME = "REDUCTO_API_KEY"
+KEY_NAME = get_parser("r-1-mini").key_name
 
 
 def load_api_key(name: str = KEY_NAME) -> str:
@@ -45,7 +46,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", type=Path, default=Path("data/output"))
     args = parser.parse_args(argv)
     try:
-        api_key, jev_key, llama_key = load_api_keys(KEY_NAME, "JEV_API_KEY", "LLAMA_CLOUD_API_KEY")
+        api_key, jev_key, llama_key = load_api_keys(KEY_NAME, "JEV_API_KEY", get_parser("llamaparse-agentic-plus").key_name)
         md_path = run(args.pdf, args.page, args.out, api_key, jev_key=jev_key, llama_key=llama_key)
     except RouterError as error:
         print(error, file=sys.stderr)
