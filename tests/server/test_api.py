@@ -533,6 +533,15 @@ def test_이어하기_확인_뒤_업로드가_지워지면_409(client, engine, g
     assert services.store.view(job_id).status == "stopped"  # 큐에 들어가지 않았다
 
 
+def test_진행_응답에_작업_설정이_있고_키와_파일_이름은_없다(client):
+    upload_id = upload(client, name="secret-name.pdf")
+    job_id = start_job(client, upload_id=upload_id, pages=pages_of("secret-name.pdf"), tolerance=0.05, max_iterations=4)
+    body = wait_status(client, job_id, "finished")
+    assert (body["upload_id"], body["cheap"], body["expensive"], body["tolerance"], body["max_iterations"]) == (upload_id, "r-1-mini", "r-1", 0.05, 4)
+    text = json.dumps(body)
+    assert not any(secret in text for secret in ALL_SECRETS) and "secret-name" not in text and CODE not in text
+
+
 # --- 키 ---
 
 

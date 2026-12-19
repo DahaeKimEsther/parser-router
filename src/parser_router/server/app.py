@@ -228,7 +228,14 @@ def create_app(settings: Settings, engine: SearchEngine | None = None, submitter
     def job_status(job_id: str, after: Annotated[int, Query(ge=0)] = 0):
         view = view_of(job_id, after)
         progress = {"page": 0, "pages": len(view.spec.pages), "iteration": 0, "max_iterations": view.spec.max_iterations, "spent_usd": 0.0, **view.progress}
-        body = {"job_id": view.job_id, "status": view.status, "progress": progress, "events": view.events, "next_after": view.next_after}
+        spec = view.spec
+        body = {
+            "job_id": view.job_id, "status": view.status,
+            # 화면이 이어하기·지우기를 부르는 데 필요한 값. 키와 파일 이름은 넣지 않는다.
+            "upload_id": view.upload_id, "cheap": spec.cheap, "expensive": spec.expensive,
+            "tolerance": spec.tolerance, "max_iterations": spec.max_iterations,
+            "progress": progress, "events": view.events, "next_after": view.next_after,
+        }
         if view.error:
             body["error"] = view.error
         return body
