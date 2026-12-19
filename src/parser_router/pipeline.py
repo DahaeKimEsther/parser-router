@@ -13,6 +13,7 @@ from parser_router.decider import CHART_MODEL, Decision, decide, route
 from parser_router.errors import RouterError
 from parser_router.jev import ChartJudgement, judge_chart
 from parser_router.pages import extract_page
+from parser_router.parsers import get_parser
 from parser_router.pricing import page_cost
 from parser_router.reducto import ParsedPage, parse_page
 
@@ -36,9 +37,13 @@ def _check_output(out_dir: Path) -> None:
         raise RouterError(f"출력 폴더에 쓸 수 없습니다: {out_dir} ({error})") from error
 
 
+def _save_record(md_path: Path, record: dict) -> None:
+    md_path.with_suffix(".json").write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
 def _save(md_path: Path, markdown: str, record: dict) -> None:
     md_path.write_text(markdown, encoding="utf-8")
-    md_path.with_suffix(".json").write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
+    _save_record(md_path, record)
 
 
 def _unfinished_job(md_path: Path) -> dict | None:
@@ -189,4 +194,48 @@ def run(
             md_path, page_pdf, markdown, record, decision, final_decision, unfinished,
             api_key=api_key, llama_key=llama_key, parser=parser, chart_parser=chart_parser,
         )
+    return md_path
+
+
+def run_parser(pdf: Path, page: int, out_dir: Path, parser_name: str, key: str, parse: Callable[..., ParsedPage] | None = None) -> Path:
+    """`--parser`용. 한 파서로만 파싱해 `<out_dir>/<파서 이름>/`에 `.md`와 `.json` 기록을 쓴다. Jev 판정과 재파싱은 하지 않는다.
+
+    작업을 만들고 기다리는 파서는 작업 ID를 먼저 기록한다. 실패한 뒤 다시 실행하면 새로 만들지 않고 그 작업을 조회한다.
+    """
+    selected = get_parser(parser_name)
+    parse = parse or selected.parse
+    _check_input(pdf)
+    out_dir = out_dir / selected.name
+    _check_output(out_dir)
+    page_pdf = extract_page(pdf, page)
+    digest = hashlib.sha256(pdf.read_bytes()).hexdigest()[:8]
+    md_path = out_dir / f"{pdf.stem}-{digest}-p{page}.md"
+    unfinished = _unfinished_job(md_path)
+
+    record = {"page": page, "model": selected.name, "reasons": [], "decide_seconds": 0.0, "parse_seconds": 0.0, "runs": {}, "cost_usd": 0.0}
+    if unfinished:
+        record["unfinished_job"] = unfinished
+
+    def record_job(job_id: str) -> None:
+        # 작업이 만들어지면 과금될 수 있으므로 결과를 기다리기 전에 남긴다. 합계 cost_usd에는 성공한 뒤에 더한다.
+        record["unfinished_job"] = {"model": selected.name, "job_id": job_id, "cost_usd": selected.cost_per_page}
+        _save_record(md_path, record)
+
+    started = time.perf_counter()
+    try:
+        parsed = parse(page_pdf, key, on_job=record_job, job_id=unfinished["job_id"] if unfinished else None)
+    except RouterError as error:
+        message = f"{selected.name} 파싱 실패: {error}"
+        if "unfinished_job" in record:
+            message += (
+                f"\n다시 실행하면 작업 {record['unfinished_job']['job_id']}을 조회합니다. "
+                f"새로 만들려면(다시 과금) {md_path.with_suffix('.json')}의 unfinished_job을 지우세요."
+            )
+        raise RouterError(message) from error
+    seconds = round(time.perf_counter() - started, 4)
+    record.pop("unfinished_job", None)
+    record["parse_seconds"] = seconds
+    record["runs"] = {selected.name: {"seconds": seconds, "cost_usd": selected.cost_per_page}}
+    record["cost_usd"] = selected.cost_per_page
+    _save(md_path, parsed.markdown, record)
     return md_path

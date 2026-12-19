@@ -1,5 +1,6 @@
 import json
 import shutil
+from pathlib import Path
 
 import pytest
 
@@ -7,7 +8,7 @@ from parser_router import cli
 from parser_router.errors import RouterError
 from parser_router.eval import cli as eval_cli
 from parser_router.jev import ChartJudgement
-from parser_router.pipeline import run
+from parser_router.pipeline import run, run_parser
 from parser_router.reducto import ParsedPage
 from samples import samples
 
@@ -261,3 +262,94 @@ def test_collect_charts_cli_checks_keys_before_any_call(tmp_path, monkeypatch, c
     monkeypatch.setattr(eval_cli, "collect_charts", never_called)
     assert eval_cli.main(["collect-charts"]) == 2
     assert absent in capsys.readouterr().err
+
+
+def fake_parse(page_pdf, key, *, on_job, job_id):
+    return ParsedPage(f"# {key} {len(page_pdf)}")
+
+
+def test_run_parser_writes_md_and_record_under_parser_folder(tmp_path):
+    (source,) = samples(1)
+    md = run_parser(source, 1, tmp_path / "out", "r-1", "key", parse=fake_parse)
+
+    assert md.parent == tmp_path / "out" / "r-1"
+    assert md.name.startswith(f"{source.stem}-") and md.name.endswith("-p1.md")
+    assert md.read_text(encoding="utf-8").startswith("# key ")
+    record = json.loads(md.with_suffix(".json").read_text(encoding="utf-8"))
+    assert set(record) == {"page", "model", "reasons", "decide_seconds", "parse_seconds", "runs", "cost_usd"}
+    assert (record["model"], record["cost_usd"], list(record["runs"])) == ("r-1", 0.01, ["r-1"])
+    # 기본 실행의 출력 위치는 건드리지 않는다.
+    assert [path.name for path in (tmp_path / "out").iterdir()] == ["r-1"]
+
+
+def test_run_parser_unknown_name_lists_available_names(tmp_path):
+    (source,) = samples(1)
+    with pytest.raises(RouterError, match="r-1-mini, r-1, llamaparse-agentic-plus"):
+        run_parser(source, 1, tmp_path / "out", "other", "key", parse=never_called)
+
+
+def test_run_parser_failure_before_upload_writes_nothing_but_folder(tmp_path):
+    (source,) = samples(1)
+    with pytest.raises(RouterError, match="전체 1쪽"):
+        run_parser(source, 2, tmp_path / "out", "r-1", "key", parse=never_called)
+
+
+def test_cli_parser_requires_only_that_parsers_key(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    for name in KEYS:
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("LLAMA_CLOUD_API_KEY", "llama")
+    monkeypatch.setattr(cli, "run", never_called)
+    seen = []
+    monkeypatch.setattr(cli, "run_parser", lambda *args: seen.append(args) or "out.md")
+    assert cli.main(["any.pdf", "--page", "1", "--parser", "llamaparse-agentic-plus", "--out", "o"]) == 0
+    assert seen == [(Path("any.pdf"), 1, Path("o"), "llamaparse-agentic-plus", "llama")]
+
+
+def test_cli_parser_without_its_key_names_only_that_key(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    for name in KEYS:
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setattr(cli, "run_parser", never_called)
+    assert cli.main(["any.pdf", "--page", "1", "--parser", "r-1"]) == 2
+    error = capsys.readouterr().err
+    assert "REDUCTO_API_KEY" in error and "JEV_API_KEY" not in error and "LLAMA_CLOUD_API_KEY" not in error
+
+
+def test_cli_unknown_parser_lists_names(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    assert cli.main(["any.pdf", "--page", "1", "--parser", "other"]) == 2
+    assert "llamaparse-agentic-plus" in capsys.readouterr().err
+
+
+def test_run_parser_records_llamaparse_job_and_rerun_resumes_it(tmp_path):
+    (source,) = samples(1)
+    out = tmp_path / "out"
+    seen = []
+
+    def times_out(page_pdf, key, *, on_job, job_id):
+        seen.append(job_id)
+        on_job("job-1")
+        raise RouterError("시간 초과")
+
+    def resumes(page_pdf, key, *, on_job, job_id):
+        seen.append(job_id)
+        return ParsedPage("차트 결과")
+
+    with pytest.raises(RouterError, match="작업 job-1을 조회"):
+        run_parser(source, 1, out, "llamaparse-agentic-plus", "key", parse=times_out)
+    (path,) = (out / "llamaparse-agentic-plus").glob("*.json")
+    assert json.loads(path.read_text(encoding="utf-8"))["unfinished_job"] == {
+        "model": "llamaparse-agentic-plus", "job_id": "job-1", "cost_usd": 0.0375,
+    }
+    assert not list(path.parent.glob("*.md"))
+
+    # 조회하다 또 실패해도 작업 ID는 남는다.
+    with pytest.raises(RouterError, match="작업 job-1을 조회"):
+        run_parser(source, 1, out, "llamaparse-agentic-plus", "key", parse=lambda *a, **k: (_ for _ in ()).throw(RouterError("아직 진행 중")))
+    md = run_parser(source, 1, out, "llamaparse-agentic-plus", "key", parse=resumes)
+
+    assert seen == [None, "job-1"]
+    assert md.read_text(encoding="utf-8") == "차트 결과"
+    record = json.loads(md.with_suffix(".json").read_text(encoding="utf-8"))
+    assert "unfinished_job" not in record and record["cost_usd"] == 0.0375

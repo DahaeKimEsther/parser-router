@@ -1,8 +1,30 @@
-"""파서 목록. 파서의 이름, 키 이름(환경 변수), 쪽당 비용(USD, 목록 가격)을 한곳에 둔다."""
+"""파서 목록. 파서의 이름, 키 이름(환경 변수), 쪽당 비용(USD, 목록 가격), 호출 함수를 한곳에 둔다.
 
+모든 파서는 `parse(page_pdf, key, *, on_job, job_id) -> ParsedPage` 모양이다.
+`on_job(작업 ID)`와 `job_id`는 작업을 만들고 기다리는 파서(LlamaParse)만 쓰고, 나머지는 무시한다.
+"""
+
+from collections.abc import Callable
 from dataclasses import dataclass
 
+from parser_router import llamaparse, reducto
 from parser_router.errors import RouterError
+from parser_router.reducto import ParsedPage
+
+
+def _no_job(job_id: str) -> None:
+    pass
+
+
+def _reducto(model: str) -> Callable[..., ParsedPage]:
+    def parse(page_pdf: bytes, key: str, *, on_job: Callable[[str], None] = _no_job, job_id: str | None = None) -> ParsedPage:
+        return reducto.parse_page(page_pdf, model, key)
+
+    return parse
+
+
+def _llamaparse(page_pdf: bytes, key: str, *, on_job: Callable[[str], None] = _no_job, job_id: str | None = None) -> ParsedPage:
+    return ParsedPage(llamaparse.parse_page(page_pdf, key, on_job=on_job, job_id=job_id))
 
 
 @dataclass(frozen=True)
@@ -10,15 +32,16 @@ class Parser:
     name: str
     key_name: str
     cost_per_page: float
+    parse: Callable[..., ParsedPage]
 
 
 PARSERS = {
     parser.name: parser
     for parser in (
-        Parser("r-1-mini", "REDUCTO_API_KEY", 1 / 1000),
-        Parser("r-1", "REDUCTO_API_KEY", 10 / 1000),
+        Parser("r-1-mini", "REDUCTO_API_KEY", 1 / 1000, _reducto("r-1-mini")),
+        Parser("r-1", "REDUCTO_API_KEY", 10 / 1000, _reducto("r-1")),
         # 쪽당 25크레딧, 종량제 1,000크레딧에 $1.50 (LlamaParse 가격 문서, 2026-12-11)
-        Parser("llamaparse-agentic-plus", "LLAMA_CLOUD_API_KEY", 25 * 1.50 / 1000),
+        Parser("llamaparse-agentic-plus", "LLAMA_CLOUD_API_KEY", 25 * 1.50 / 1000, _llamaparse),
     )
 }
 
@@ -27,4 +50,4 @@ def get_parser(name: str) -> Parser:
     try:
         return PARSERS[name]
     except KeyError as error:
-        raise RouterError(f"알 수 없는 모델입니다: {name}") from error
+        raise RouterError(f"알 수 없는 모델입니다: {name}. 가능한 이름: {', '.join(PARSERS)}") from error

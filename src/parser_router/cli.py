@@ -7,7 +7,7 @@ from pathlib import Path
 
 from parser_router.errors import RouterError
 from parser_router.parsers import get_parser
-from parser_router.pipeline import run
+from parser_router.pipeline import run, run_parser
 
 KEY_NAME = get_parser("r-1-mini").key_name
 
@@ -44,10 +44,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("pdf", type=Path)
     parser.add_argument("--page", type=int, required=True, help="페이지 번호(1부터)")
     parser.add_argument("--out", type=Path, default=Path("data/output"))
+    parser.add_argument("--parser", help="이 파서 하나로만 파싱하고 저장한다(Jev 판정과 재파싱 없음). 결과는 <out>/<파서 이름>/에 쓴다")
     args = parser.parse_args(argv)
     try:
-        api_key, jev_key, llama_key = load_api_keys(KEY_NAME, "JEV_API_KEY", get_parser("llamaparse-agentic-plus").key_name)
-        md_path = run(args.pdf, args.page, args.out, api_key, jev_key=jev_key, llama_key=llama_key)
+        if args.parser:
+            (key,) = load_api_keys(get_parser(args.parser).key_name)
+            md_path = run_parser(args.pdf, args.page, args.out, args.parser, key)
+        else:
+            api_key, jev_key, llama_key = load_api_keys(KEY_NAME, "JEV_API_KEY", get_parser("llamaparse-agentic-plus").key_name)
+            md_path = run(args.pdf, args.page, args.out, api_key, jev_key=jev_key, llama_key=llama_key)
     except RouterError as error:
         print(error, file=sys.stderr)
         return 2
