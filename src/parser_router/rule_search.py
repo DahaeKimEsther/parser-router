@@ -34,8 +34,12 @@ def word_f1(reference: str, candidate: str) -> float:
     """두 글의 낱말 F1(0~1). 마크다운·HTML 표시를 걷어내고, 소문자 낱말·숫자 토큰의 다중집합으로 센다. 둘 다 비면 1.0.
 
     ParseBench `text_next`의 대용이다. `text_next`는 parse-bench 도구에만 있어 서버에서 가져다 쓸 수 없다.
-    이 값이 정답 점수의 차이(r-1 점수 − mini 점수)와 맞는지는 아직 확인하지 않았다. 정답이 있는 데이터(layout 514쪽)의
-    mini·r-1 결과로 상관을 재서 무료로 확인해야 한다. 읽는 순서와 표 구조는 보지 않는다.
+    읽는 순서와 표 구조는 보지 않는다.
+
+    검증(2026-12-19, `experiments/2026-12-19-word-f1-validation/`): 쪽 차이(1 − word_f1)가 정답 점수 차이(r-1 점수 − mini 점수)를
+    따라가는 정도는 약하다. 표 1,753쪽에서 스피어먼 0.24, AUC 0.69(0.5가 우연)이고, `text_next`도 AUC 0.75로 약하다.
+    낱말이 같은 쪽 1,063개 중 12.8%는 점수 차이가 0.05 이상이다. layout 514쪽은 영역 위치 점수라 이 검증에 맞지 않는다.
+    한계: 차이 0은 낱말이 같다는 뜻이지 싼 파서로 충분하다는 뜻이 아니다.
     """
     expected, found = _words(reference), _words(candidate)
     if not expected and not found:
