@@ -5,6 +5,10 @@
 ## 실행
 
 ```bash
+# 한 줄(권장): scripts/demo.sh  (docker, http://localhost:8080/#/rule) · scripts/demo.sh stop · scripts/demo.sh logs
+# 개발용(docker 없이 서버 8000 + 화면 5173): scripts/dev.sh · 떠 있는 서버 점검(가짜 엔진 전용): scripts/smoke.sh [주소]
+# 처음 한 번 `cp .env.example .env`. PARSER_ROUTER_ACCESS_CODE가 비어 있으면 demo.sh/dev.sh가 임의 코드를 만들어 한 번만 보여 준다(파일에 저장하지 않는다).
+
 # 로컬
 PARSER_ROUTER_ACCESS_CODE=<접속 코드> uv run --extra server python -m parser_router.server   # 기본 포트 8000
 

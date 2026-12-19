@@ -27,7 +27,7 @@ parser-router/
 ├── experiments/              실험별 폴더(날짜-이름). 개관은 experiments/README.md
 ├── docker/                   Dockerfile(server), web.Dockerfile, nginx.conf, docker-compose.yml (.dockerignore만 루트)
 ├── docs/                     의도(intent/), 설계(superpowers/specs/), 출력 형식, 서버 명세와 설명
-├── scripts/                  평가 실행 보조 스크립트
+├── scripts/                  실행 스크립트(demo.sh, dev.sh, smoke.sh), 평가 보조(run-eval.sh)
 ├── samples/                  평가용 쪽 목록
 └── data/                     실행 결과와 캐시(git에 올리지 않음)
 ```
@@ -46,12 +46,17 @@ uv run pytest                                  # 실제 API를 호출하지 않�
 
 **화면:** `cd web && npm install && npm run dev`. 자세한 내용은 `web/README.md`.
 
-**서버(가짜 엔진, 유료 호출 없음):**
+**서버와 화면(가짜 엔진, 유료 호출 없음):**
 
 ```bash
-PARSER_ROUTER_ACCESS_CODE=<접속 코드> uv run python -m parser_router.server   # 로컬, 포트 8000
-PARSER_ROUTER_ACCESS_CODE=<접속 코드> docker compose -f docker/docker-compose.yml up --build   # server + web, http://localhost:8080/
+cp .env.example .env                  # 처음 한 번. PARSER_ROUTER_ACCESS_CODE를 비워 두면 실행할 때 임의 코드를 한 번 보여 준다
+scripts/demo.sh                       # docker로 server + web을 띄운다 → http://localhost:8080/#/rule
+scripts/demo.sh stop                  # 끄기 (logs: 로그 보기)
+scripts/smoke.sh                      # 떠 있는 서버를 올리기→작업→지우기까지 한 번 건드려 본다(가짜 엔진 전용)
+scripts/dev.sh                        # docker 없이 개발용: 서버(8000) + 화면(5173)을 같이 띄운다
 ```
+
+`PARSER_ROUTER_ENGINE=real`이면 유료 호출이 나간다(기본은 `fake`). 직접 부르려면 `PARSER_ROUTER_ACCESS_CODE=<접속 코드> uv run python -m parser_router.server`(포트 8000) 또는 `docker compose --env-file .env -f docker/docker-compose.yml up --build`.
 
 ## 주의
 
