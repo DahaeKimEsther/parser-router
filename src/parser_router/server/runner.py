@@ -1,0 +1,86 @@
+"""작업 실행. `submit`과 `run_job` 둘로 나뉜다.
+
+- `ThreadSubmitter.submit(fn)`: 작업 시작을 맡는 곳이다. 동시에 `MAX_CONCURRENT_JOBS`개만 돌고 나머지는 queued로 기다린다.
+  나중에 작업 큐로 바꿀 때 같은 `submit(fn)` 모양의 클래스로 갈아 끼운다.
+- `run_job`: 한 작업의 실행. 상태와 이벤트는 `JobStore`로만 바꾼다. 한 작업 안의 쪽은 엔진이 순차로 처리한다.
+
+uvicorn은 프로세스 하나로만 띄운다(--workers 금지). 작업 상태가 이 프로세스의 메모리에 있어 프로세스가 둘이면 서로 보지 못한다.
+"""
+
+from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+from parser_router.errors import RouterError
+from parser_router.sampling import SamplePage
+from parser_router.server import store as states
+from parser_router.server.config import MAX_CONCURRENT_JOBS
+from parser_router.server.engine import (
+    SearchEngine,
+    SearchRequest,
+    SearchStopped,
+    Secrets,
+)
+from parser_router.server.logs import job_context, logger
+from parser_router.server.store import JobStore
+from parser_router.server.uploads import UploadStore
+
+
+class ThreadSubmitter:
+    def __init__(self, max_workers: int = MAX_CONCURRENT_JOBS):
+        self._pool = ThreadPoolExecutor(max_workers=max_workers, thread_name_prefix="job")
+
+    def submit(self, fn: Callable[[], None]) -> None:
+        self._pool.submit(fn)
+
+    def shutdown(self) -> None:
+        self._pool.shutdown(wait=False, cancel_futures=True)
+
+
+def scrub(message: str, secrets: Secrets, data_dir: Path, names: dict[str, str]) -> str:
+    """사용자에게 보일 오류 글에서 키 값과 서버 경로를 뺀다. 저장용 파일 이름(f0.pdf)은 올릴 때의 이름으로 바꾼다."""
+    for value in secrets.values():
+        message = message.replace(value, "***")
+    message = message.replace(str(data_dir.resolve()), "").replace(str(data_dir), "")
+    for stored, original in names.items():
+        message = message.replace(stored, original)
+    return message[:500]
+
+
+def run_job(job_id: str, store: JobStore, engine: SearchEngine, uploads: UploadStore, secrets: Secrets, data_dir: Path) -> None:
+    """작업 스레드에서 돈다. 어떤 오류도 밖으로 내지 않고 상태(failed)로 남긴다."""
+    with job_context(job_id):
+        try:
+            _run(job_id, store, engine, uploads, secrets, data_dir)
+        except Exception as error:  # noqa: BLE001 - 작업 스레드는 어떤 오류도 failed 상태로 남겨야 한다
+            store.transition(job_id, (states.QUEUED, states.RUNNING, states.STOPPING), states.FAILED, "서버 내부 오류입니다.")
+            logger.error("작업 실패: %s", type(error).__name__)  # 원인 글에 파일 이름 등이 있을 수 있어 종류만 남긴다
+
+
+def _run(job_id: str, store: JobStore, engine: SearchEngine, uploads: UploadStore, secrets: Secrets, data_dir: Path) -> None:
+    if not store.transition(job_id, (states.QUEUED,), states.RUNNING):
+        # 대기 중에 중단됐다(stopping). 엔진을 부르지 않고 멈춘다.
+        store.transition(job_id, (states.STOPPING,), states.STOPPED)
+        logger.info("대기 중 중단됨")
+        return
+    view = store.view(job_id)
+    files = {file.name: file for file in uploads.files(view.upload_id)}
+    names = {file.path.name: file.name for file in files.values()}
+    request = SearchRequest(
+        view.spec,
+        tuple(SamplePage(files[ref.file].path, ref.page) for ref in view.spec.pages),
+        view.store_dir,
+    )
+    logger.info("작업 시작: 쪽 %d개", len(request.samples))
+    try:
+        result = engine.search(request, secrets, lambda event: store.add_event(job_id, event), lambda: store.should_stop(job_id))
+    except SearchStopped:
+        store.transition(job_id, (states.RUNNING, states.STOPPING), states.STOPPED)
+        logger.info("중단됨")
+        return
+    except RouterError as error:
+        store.transition(job_id, (states.RUNNING, states.STOPPING), states.FAILED, scrub(str(error), secrets, data_dir, names))
+        logger.warning("작업 실패: RouterError")  # 글에 파일 이름이 있을 수 있어 종류만 남긴다
+        return
+    store.finish(job_id, result)
+    logger.info("작업 끝남: found=%s", result.get("found"))
