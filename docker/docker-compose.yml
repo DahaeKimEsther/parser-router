@@ -11,6 +11,7 @@ services:
     environment:
       # 접속 코드. 셸 환경 변수나 .env로 정한다(코드에 쓰지 않는다).
       PARSER_ROUTER_ACCESS_CODE: ${PARSER_ROUTER_ACCESS_CODE:?PARSER_ROUTER_ACCESS_CODE를 정해 주세요}
+      PARSER_ROUTER_ENGINE: ${PARSER_ROUTER_ENGINE:-fake} # fake(기본, 유료 호출 없음) 또는 real
       TZ: Asia/Seoul # 선택. 서버 로그는 이 값과 상관없이 항상 KST로 찍힌다.
     volumes:
       - server-data:/data # 올린 PDF와 작업 저장 폴더
