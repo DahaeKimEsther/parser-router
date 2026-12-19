@@ -70,6 +70,8 @@ class SearchStopped(Exception):
 
 
 class SearchEngine(Protocol):
+    kind: str  # "fake" 또는 "real". 화면의 가짜 결과 표시가 이 값을 따른다
+
     def estimate(self, samples: Sequence[SamplePage], cheap: str, expensive: str) -> Estimate: ...
 
     def search(self, request: SearchRequest, secrets: Secrets, on_progress: OnProgress, should_stop: ShouldStop) -> dict:
@@ -83,6 +85,8 @@ class RealEngine:
     `collect`와 `generate`는 시험에서 가짜 `parse`/`ask`/질문 만들기를 끼우는 자리다(`question_loop.search_rule`의 같은 이름 인자).
     비용 확인(`confirm`)은 서버가 작업을 받을 때 이미 거쳤으므로(`accepted_estimate_usd`) 여기서는 항상 통과시킨다.
     """
+
+    kind = "real"
 
     def __init__(self, collect: Callable[..., list] | None = None, generate: Callable | None = None):
         self._overrides = {name: fn for name, fn in (("collect", collect), ("generate", generate)) if fn is not None}
@@ -130,6 +134,8 @@ class FakeEngine:
     이미 저장된 쪽은 쉬지 않고 비용 0으로 건너뛴다(이어하기). 시험용 조절값:
     `estimate_scale`(추정을 부풀려 422를 낸다), `fail_at_page`(그 쪽에서 `RouterError`), `found`(규칙을 못 찾은 결과), `sleep`(쉬는 함수 교체).
     """
+
+    kind = "fake"
 
     def __init__(
         self,

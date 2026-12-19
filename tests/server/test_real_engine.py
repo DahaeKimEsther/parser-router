@@ -224,3 +224,15 @@ def test_환경_변수로_엔진을_고르고_모르는_값은_거절(monkeypatc
     monkeypatch.setenv("PARSER_ROUTER_ENGINE", "paid")
     with pytest.raises(RuntimeError):
         Settings.from_env()
+
+
+def test_파서_목록은_real_설정이면_engine이_real(tmp_path):
+    with TestClient(create_app(Settings(CODE, tmp_path, "real")), headers={"X-Access-Code": CODE}) as c:
+        assert c.get("/api/parsers").json()["engine"] == "real"
+
+
+def test_파서_목록의_engine은_설정이_아니라_주입된_엔진을_따른다(tmp_path):
+    cases = [(Settings(CODE, tmp_path / "a", "real"), FakeEngine(), "fake"), (Settings(CODE, tmp_path / "b"), RealEngine(), "real")]
+    for settings, engine, expected in cases:
+        with TestClient(create_app(settings, engine), headers={"X-Access-Code": CODE}) as c:
+            assert c.get("/api/parsers").json()["engine"] == expected

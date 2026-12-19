@@ -554,3 +554,7 @@ def test_어떤_응답에도_키가_없다(client):
     assert all(secret not in text for secret in ALL_SECRETS)
     store_state = json.dumps(repr(client.app.state.services.store.view(job_id)), ensure_ascii=False)
     assert all(secret not in store_state for secret in ALL_SECRETS)
+
+
+def test_파서_목록은_엔진_종류를_알린다_기본은_fake(client):
+    assert client.get("/api/parsers").json()["engine"] == "fake"

@@ -177,6 +177,7 @@ def create_app(settings: Settings, engine: SearchEngine | None = None, submitter
             "parsers": [{"name": p.name, "key_name": p.key_name, "cost_per_page": p.cost_per_page} for p in PARSERS.values()],
             "jev_key_name": JEV_KEY_NAME,
             "anthropic_key_name": ANTHROPIC_KEY_NAME,
+            "engine": services.engine.kind,
         }
 
     @router.post("/uploads")
