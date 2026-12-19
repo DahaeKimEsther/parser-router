@@ -1,0 +1,131 @@
+import json
+from unittest.mock import patch
+
+import pytest
+
+from parser_router.jev import Answers
+from parser_router.questions import Question
+from parser_router.reducto import ParsedPage
+from parser_router.rule_search import (
+    SampleData,
+    find_rule,
+    load_samples,
+    page_difference,
+    word_f1,
+)
+from parser_router.rules import Rule, pick_parser
+from parser_router.sampling import SamplePage, collect_samples
+
+CHEAP, EXPENSIVE = "r-1-mini", "r-1"
+SAME, OTHER = "a b c d", "w x y z"
+
+
+def page(name, differs, **probabilities):
+    return SampleData(name, OTHER if differs else SAME, SAME, probabilities, 0.0001)
+
+
+def test_word_f1_values():
+    assert word_f1("Hello, World 12", "hello world 12") == 1.0
+    assert word_f1("a b", "c d") == 0.0
+    assert word_f1("", "<br>") == 1.0
+    assert word_f1("a b c d", "a b") == pytest.approx(2 / 3)
+    assert word_f1("a a b", "a b b") == pytest.approx(2 / 3)
+    table = "| a | b |\n|---|---|\n| 1 | 2 |"
+    assert word_f1(table, "<table><tr><td>a</td><td>b</td></tr><tr><td>1</td><td>2</td></tr></table>") == 1.0
+    assert word_f1("see [x](http://e.com/p)", "see x") == 1.0
+
+
+def test_page_difference_uses_given_score_function():
+    assert page_difference("a", "b") == 1.0
+    assert page_difference("a", "b", score=lambda reference, candidate: 0.25) == 0.75
+
+
+def known_answer_samples():
+    # 쪽 0, 1만 싼 파서가 다르다. A는 정확히 그 쪽들에 높고(A2는 똑같이 높음), B는 쪽 2에도 높다.
+    return [
+        page("p0", True, A=0.9, A2=0.9, B=0.9),
+        page("p1", True, A=0.9, A2=0.9, B=0.9),
+        page("p2", False, A=0.1, A2=0.1, B=0.9),
+        page("p3", False, A=0.1, A2=0.1, B=0.1),
+    ]
+
+
+def test_known_answer_with_tolerance_zero_picks_fewest_sent_then_fewest_questions_then_id():
+    result = find_rule(known_answer_samples(), 0, CHEAP, EXPENSIVE)
+    assert result.found and result.rules == [Rule("A", 0.3, EXPENSIVE)]
+    assert (result.pages, result.sent, result.mean_difference) == (4, 2, 0.0)
+    assert result.cost_with_rule == pytest.approx(4 * 0.001 + 4 * 0.0001 + 2 * 0.01)
+    assert result.cost_expensive_only == pytest.approx(0.04) and result.cost_cheap_only == pytest.approx(0.004)
+    assert result.savings == pytest.approx(1 - 0.0244 / 0.04)
+    assert "다른 문서" in result.note
+    probabilities = {"A": 0.9, "A2": 0.9, "B": 0.9}
+    assert pick_parser(probabilities, result.rules, CHEAP) == EXPENSIVE
+
+
+def test_huge_tolerance_sends_nothing_and_returns_empty_rules():
+    result = find_rule(known_answer_samples(), 1.0, CHEAP, EXPENSIVE)
+    assert result.found and result.rules == [] and result.sent == 0
+    assert result.cost_with_rule == pytest.approx(0.004) and result.savings == pytest.approx(0.9)
+
+
+def test_tolerance_between_zero_and_all_allows_some_misses():
+    # 쪽 0, 1의 차이가 1.0이라 평균 차이 허용 0.5이면 둘 중 하나만 보내도 된다.
+    samples = [page("p0", True, A=0.9), page("p1", True, A=0.1), page("p2", False, A=0.1), page("p3", False, A=0.1)]
+    result = find_rule(samples, 0.25, CHEAP, EXPENSIVE)
+    assert result.sent == 1 and result.mean_difference == pytest.approx(0.25)
+
+
+def test_too_few_pages_is_refused_with_reason():
+    result = find_rule([page("p0", True, A=0.9)], 0, CHEAP, EXPENSIVE)
+    assert not result.found and result.rules == [] and "1쪽" in result.reason and "최소 2쪽" in result.reason
+    assert result.sent is None and result.cost_with_rule is None
+
+
+def test_no_rule_within_tolerance_reports_closest_difference():
+    samples = [page("p0", True, A=0.1), page("p1", True, A=0.1), page("p2", False, A=0.1)]
+    result = find_rule(samples, 0, CHEAP, EXPENSIVE)
+    assert not result.found and result.rules == [] and "0.6667" in result.reason
+
+
+def test_no_gain_when_rule_costs_more_than_expensive_parser_alone():
+    samples = [SampleData(f"p{i}", OTHER, SAME, {"A": 0.9}, 0.02) for i in range(3)]
+    result = find_rule(samples, 0, CHEAP, EXPENSIVE)
+    assert not result.found and result.rules == [] and "이득이 없습니다" in result.reason
+    assert result.sent == 3 and result.cost_with_rule == pytest.approx(3 * 0.001 + 3 * 0.02 + 3 * 0.01)
+
+
+def test_same_input_gives_same_result():
+    assert find_rule(known_answer_samples(), 0, CHEAP, EXPENSIVE) == find_rule(known_answer_samples(), 0, CHEAP, EXPENSIVE)
+
+
+def test_load_samples_reads_saved_store_and_skips_changed_questions(tmp_path):
+    pdfs = []
+    for index in range(3):
+        pdf = tmp_path / f"d{index}.pdf"
+        pdf.write_bytes(b"%PDF-" + bytes([index]))
+        pdfs.append(pdf)
+    questions = (Question("q1", "i", "t", "f"), Question("q2", "i", "t", "f"))
+    store = tmp_path / "store"
+
+    def parse(name, page_pdf, key, *, on_job, job_id):
+        return ParsedPage(f"{name} text")
+
+    def ask(markdown, figures, asked, key):
+        return Answers({q.id: 0.6 for q in asked}, 0.0002)
+
+    with patch("parser_router.sampling.extract_page", lambda pdf, number: b"x"):
+        collect_samples([SamplePage(p, 1) for p in pdfs], CHEAP, EXPENSIVE, questions, {"REDUCTO_API_KEY": "k"}, "j", store,
+                        lambda e: True, parse=parse, ask=ask)
+    loaded = load_samples(store, CHEAP, EXPENSIVE, questions)
+    assert loaded.skipped == 0 and len(loaded.pages) == 3
+    first = loaded.pages[0]
+    assert (first.cheap_text, first.expensive_text) == ("r-1-mini text", "r-1 text")
+    assert first.probabilities == {"q1": 0.6, "q2": 0.6} and first.jev_cost == pytest.approx(0.0002)
+
+    # 질문이 바뀐 쪽은 건너뛰고 건너뛴 수를 알린다. 한 쪽의 글이 없어도 건너뛴다.
+    changed = (Question("q1", "다른 질문", "t", "f"), questions[1])
+    assert load_samples(store, CHEAP, EXPENSIVE, changed).skipped == 3
+    next(store.glob(f"*.{EXPENSIVE}.md")).unlink()
+    partial = load_samples(store, CHEAP, EXPENSIVE, questions)
+    assert (len(partial.pages), partial.skipped) == (2, 1)
+    assert json.loads(next(store.glob("*.json")).read_text(encoding="utf-8"))["jev"]["answers"]["q1"]["probability"] == 0.6

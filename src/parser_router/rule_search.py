@@ -1,0 +1,161 @@
+"""차이 재기와 규칙 찾기. 저장된 샘플(6단계)만 읽는 순수 계산이다(API를 부르지 않는다).
+
+비싼 파서의 출력을 기준으로, 싼 파서의 출력이 쪽마다 얼마나 다른지 잰다. 허용 오차를 지키면서
+비싼 파서로 보내는 쪽이 가장 적은 규칙(Jev 질문 1~3개의 OR, 기준값 하나)을 찾는다.
+"""
+
+import html
+import itertools
+import json
+import re
+from collections import Counter
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
+from pathlib import Path
+
+from parser_router.parsers import get_parser
+from parser_router.questions import Question
+from parser_router.rules import Rule
+
+THRESHOLDS = (0.3, 0.5, 0.7)
+MAX_QUESTIONS_PER_RULE = 3
+SAMPLE_NOTE = "샘플에서 잰 값이라 다른 문서에서는 다를 수 있습니다."
+_TAG = re.compile(r"<[^>]+>")
+_LINK_TARGET = re.compile(r"\]\([^)]*\)")
+_WORD = re.compile(r"[^\W_]+")
+
+
+def _words(text: str) -> Counter:
+    text = _LINK_TARGET.sub("]", _TAG.sub(" ", html.unescape(text)))
+    return Counter(_WORD.findall(text.lower()))
+
+
+def word_f1(reference: str, candidate: str) -> float:
+    """두 글의 낱말 F1(0~1). 마크다운·HTML 표시를 걷어내고, 소문자 낱말·숫자 토큰의 다중집합으로 센다. 둘 다 비면 1.0.
+
+    ParseBench `text_next`의 대용이다. `text_next`는 parse-bench 도구에만 있어 서버에서 가져다 쓸 수 없다.
+    이 값이 정답 점수의 차이(r-1 점수 − mini 점수)와 맞는지는 아직 확인하지 않았다. 정답이 있는 데이터(layout 514쪽)의
+    mini·r-1 결과로 상관을 재서 무료로 확인해야 한다. 읽는 순서와 표 구조는 보지 않는다.
+    """
+    expected, found = _words(reference), _words(candidate)
+    if not expected and not found:
+        return 1.0
+    overlap = sum((expected & found).values())
+    if overlap == 0:
+        return 0.0
+    precision, recall = overlap / sum(found.values()), overlap / sum(expected.values())
+    return 2 * precision * recall / (precision + recall)
+
+
+def page_difference(reference: str, candidate: str, score: Callable[[str, str], float] = word_f1) -> float:
+    """쪽 차이 = 1 − 점수(0~1). `reference`는 비싼 파서의 출력이다."""
+    return 1 - score(reference, candidate)
+
+
+@dataclass(frozen=True)
+class SampleData:
+    id: str
+    cheap_text: str
+    expensive_text: str
+    probabilities: dict[str, float]  # 질문 id -> 예일 확률
+    jev_cost: float
+
+
+@dataclass(frozen=True)
+class LoadedSamples:
+    pages: list[SampleData]
+    skipped: int  # 글이나 Jev 답이 빠졌거나 질문 digest가 달라 건너뛴 쪽 수
+
+
+def load_samples(store_dir: Path, cheap: str, expensive: str, questions: Sequence[Question]) -> LoadedSamples:
+    """`sampling.collect_samples`가 저장한 폴더를 읽는다. 질문이 하나라도 빠졌거나 digest가 다른 쪽은 건너뛴다."""
+    pages, skipped = [], 0
+    for record_path in sorted(store_dir.glob("*.json")):
+        if record_path.name.endswith(".job.json"):
+            continue
+        base = record_path.name.removesuffix(".json")
+        texts = [store_dir / f"{base}.{name}.md" for name in (cheap, expensive)]
+        record = json.loads(record_path.read_text(encoding="utf-8"))
+        answers = (record.get("jev") or {}).get("answers", {})
+        if not all(path.is_file() for path in texts) or any(answers.get(q.id, {}).get("digest") != q.digest() for q in questions):
+            skipped += 1
+            continue
+        pages.append(SampleData(
+            base,
+            texts[0].read_text(encoding="utf-8"),
+            texts[1].read_text(encoding="utf-8"),
+            {q.id: answers[q.id]["probability"] for q in questions},
+            record["jev"]["cost_usd"],
+        ))
+    return LoadedSamples(pages, skipped)
+
+
+@dataclass(frozen=True)
+class RuleSearchResult:
+    rules: list[Rule]  # 질문 하나당 Rule 하나. 걸린 규칙 중 하나라도 있으면 비싼 파서(OR)
+    found: bool
+    reason: str  # found가 False일 때 이유(숫자 포함). 찾았으면 빈 글
+    pages: int  # 샘플 쪽 수
+    sent: int | None  # 규칙으로 비싼 파서에 보낸 쪽 수
+    mean_difference: float | None  # 규칙을 적용한 뒤 쪽 평균 차이(보낸 쪽은 0)
+    cost_cheap_only: float
+    cost_expensive_only: float
+    cost_with_rule: float | None  # 싼 파서 전부 + Jev + 보낸 쪽의 비싼 파서. 규칙이 없으면 Jev는 쓰지 않는다
+    savings: float | None  # 1 − 규칙 적용 비용 / 비싼 파서만 비용
+    note: str = SAMPLE_NOTE
+
+
+def find_rule(
+    samples: Sequence[SampleData],
+    tolerance: float,
+    cheap: str,
+    expensive: str,
+    min_pages: int = 2,
+    score: Callable[[str, str], float] = word_f1,
+) -> RuleSearchResult:
+    """허용 오차(쪽 평균 차이) 안에서 비싼 파서로 보내는 쪽이 가장 적은 규칙을 찾는다.
+
+    후보는 질문 1~3개 조합의 OR × 기준값 {0.3, 0.5, 0.7}이다(확률 ≥ 기준값이면 걸린다). 아무 쪽도 안 보내는 빈 규칙도 후보다.
+    보낸 쪽 수가 같으면 질문 수가 적은 것, 그다음 질문 id·기준값 순서로 고른다. 같은 입력이면 결과가 항상 같다.
+    """
+    n = len(samples)
+    cheap_price, expensive_price = get_parser(cheap).cost_per_page, get_parser(expensive).cost_per_page
+    cheap_only, expensive_only = n * cheap_price, n * expensive_price
+
+    def result(rules=(), found=False, reason="", sent=None, mean=None, cost=None) -> RuleSearchResult:
+        savings = None if cost is None or not expensive_only else 1 - cost / expensive_only
+        return RuleSearchResult(list(rules), found, reason, n, sent, mean, cheap_only, expensive_only, cost, savings)
+
+    if n < min_pages:
+        return result(reason=f"쪽 수가 부족합니다: {n}쪽(최소 {min_pages}쪽). 규칙을 내놓지 않습니다.")
+
+    differences = [page_difference(page.expensive_text, page.cheap_text, score) for page in samples]
+    jev_total = sum(page.jev_cost for page in samples)
+    ids = sorted(samples[0].probabilities)
+    candidates = [((), 0.0)] + [
+        (combo, threshold)
+        for size in range(1, MAX_QUESTIONS_PER_RULE + 1)
+        for combo in itertools.combinations(ids, size)
+        for threshold in THRESHOLDS
+    ]
+    best, closest = None, None
+    for combo, threshold in candidates:
+        sent = {i for i, page in enumerate(samples) if any(page.probabilities[q] >= threshold for q in combo)}
+        mean = sum(d for i, d in enumerate(differences) if i not in sent) / n
+        closest = mean if closest is None else min(closest, mean)
+        if mean > tolerance + 1e-12:
+            continue
+        key = (len(sent), len(combo), combo, threshold)
+        if best is None or key < best[0]:
+            best = (key, combo, threshold, len(sent), mean)
+    if best is None:
+        return result(reason=f"허용 오차 {tolerance} 안에 드는 규칙이 없습니다. 후보 중 가장 작은 평균 차이는 {closest:.4f}입니다.")
+
+    _, combo, threshold, sent, mean = best
+    cost = cheap_only + (jev_total if combo else 0.0) + sent * expensive_price
+    if cost >= expensive_only:
+        return result(
+            reason=f"이득이 없습니다. 규칙을 쓴 비용 ${cost:.4f}이 비싼 파서만 쓴 비용 ${expensive_only:.4f} 이상입니다.",
+            sent=sent, mean=mean, cost=cost,
+        )
+    return result([Rule(q, threshold, expensive) for q in combo], True, "", sent, mean, cost)
