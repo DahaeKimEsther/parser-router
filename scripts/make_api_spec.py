@@ -333,7 +333,7 @@ e10 = endpoint(
     )
     + "<ul class='plain'>"
     "<li><code>boxes</code>는 <code>{label, x, y, w, h, confidence}</code>. 쪽 크기 대비 0~1, 왼쪽 위가 원점입니다. 두 파서의 <code>label</code> 이름은 서로 달라 맞추지 않았습니다(맞추는 일은 화면이 정함). 이 기능 전에 저장한 쪽은 빈 목록입니다.</li>"
-    "<li><strong>쪽 이미지:</strong> <code>GET /api/jobs/{job_id}/pages/{page_id}/image</code> → <code>image/png</code> 또는 <code>image/jpeg</code>. 크기는 줄여서 줍니다(상한은 미정).</li></ul>",
+    "<li><strong>쪽 이미지:</strong> <code>GET /api/jobs/{job_id}/pages/{page_id}/image</code> → <code>image/png</code> 또는 <code>image/jpeg</code>. 서버가 작업을 시작할 때 업로드 PDF에서 샘플 쪽을 그려 두며, 긴 변은 1200px(<code>config.py</code>의 <code>IMAGE_MAX_EDGE_PX</code>)입니다. 그려지지 않는 쪽(암호화·손상)은 <code>404</code>입니다.</li></ul>",
     "api-pages-detail",
 )
 

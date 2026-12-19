@@ -34,6 +34,7 @@ docker compose -f docker/docker-compose.yml up --build      # http://localhost:8
 | `store.py` | 작업 상태·이벤트 저장소 `JobStore`(메모리). 요청 처리 코드는 이 메서드로만 상태를 바꾼다 |
 | `runner.py` | `ThreadSubmitter.submit`(작업 시작)과 `run_job`(한 작업의 실행) |
 | `uploads.py` | 올린 PDF 보관 |
+| `page_images.py` | 작업을 시작할 때 샘플 쪽을 그림(PNG, 긴 변 1200px)으로 만들어 작업 폴더에 `<page_id>.png`로 둔다(pypdfium2). 이미 있으면 건너뛰고(이어하기), 안 그려지는 쪽은 쪽 번호만 로그에 남기고 건너뛴다 |
 | `pages_view.py` | 저장 폴더의 샘플 저장본으로 쪽 목록·상세·이미지 |
 | `app.py` | 요청 13개 |
 | `logs.py` | 로그 형식, KST, 키·번호 가리기 |
