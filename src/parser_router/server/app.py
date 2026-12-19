@@ -30,6 +30,7 @@ from parser_router.server.config import (
 from parser_router.server.engine import (
     FakeEngine,
     PageRef,
+    RealEngine,
     SearchEngine,
     SearchSpec,
     Secrets,
@@ -150,7 +151,9 @@ def _check_accepted(estimate: dict, accepted: float) -> None:
 
 
 def create_app(settings: Settings, engine: SearchEngine | None = None, submitter: Submitter | None = None) -> FastAPI:
-    services = Services(settings, JobStore(settings.data_dir), UploadStore(settings.data_dir), engine or FakeEngine(), submitter or ThreadSubmitter())
+    engine = engine or (RealEngine() if settings.engine == "real" else FakeEngine())
+    logger.info("엔진: %s", type(engine).__name__)
+    services = Services(settings, JobStore(settings.data_dir), UploadStore(settings.data_dir), engine, submitter or ThreadSubmitter())
 
     def require_code(x_access_code: Annotated[str | None, Header()] = None) -> None:
         # 시간차 공격을 피하려고 같은 길이 비교 함수를 쓴다.

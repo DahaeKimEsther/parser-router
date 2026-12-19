@@ -1,18 +1,20 @@
-"""엔진 입구. 서버는 `SearchEngine`만 알고, 진짜 엔진과 가짜 엔진이 같은 모양을 쓴다.
+"""엔진 입구. 서버는 `SearchEngine`만 알고, 진짜 엔진(`RealEngine`)과 가짜 엔진(`FakeEngine`)이 같은 모양을 쓴다.
 
-진짜 엔진(`sampling`, `question_loop`)에는 `on_progress`와 `should_stop`이 아직 없다. 여기서는 서버가 바라는 모양(Protocol)만
-정하고, 지금은 `FakeEngine`만 붙인다. 이벤트 이름과 값은 명세 5절을 따르며 엔진에 넣을 때 확정한다.
+이벤트 이름과 값은 `parser_router.progress`와 같다. `FakeEngine`은 시험과 화면 개발용이고 유료 API를 부르지 않는다.
+`RealEngine`은 `question_loop.search_rule`을 그대로 부른다(엔진 모듈은 건드리지 않는다).
 """
 
 import base64
 import hashlib
 import json
+import tempfile
 import time
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Protocol
 
+from parser_router import question_loop
 from parser_router.errors import RouterError
 from parser_router.parsers import get_parser
 from parser_router.questions import QUESTIONS, Question
@@ -74,6 +76,48 @@ class SearchEngine(Protocol):
     def search(self, request: SearchRequest, secrets: Secrets, on_progress: OnProgress, should_stop: ShouldStop) -> dict:
         """`result.json` 모양의 dict를 돌려준다. 중단하면 `SearchStopped`, 입력·외부 오류는 `RouterError`를 낸다."""
         ...
+
+
+class RealEngine:
+    """진짜 엔진. 키는 `search`의 인자로만 받아 엔진 함수에 넘기고 어디에도 저장하지 않는다. 유료 API를 부른다.
+
+    `collect`와 `generate`는 시험에서 가짜 `parse`/`ask`/질문 만들기를 끼우는 자리다(`question_loop.search_rule`의 같은 이름 인자).
+    비용 확인(`confirm`)은 서버가 작업을 받을 때 이미 거쳤으므로(`accepted_estimate_usd`) 여기서는 항상 통과시킨다.
+    """
+
+    def __init__(self, collect: Callable[..., list] | None = None, generate: Callable | None = None):
+        self._overrides = {name: fn for name, fn in (("collect", collect), ("generate", generate)) if fn is not None}
+
+    def estimate(self, samples: Sequence[SamplePage], cheap: str, expensive: str) -> Estimate:
+        return estimate_cost(samples, cheap, expensive)
+
+    def search(self, request: SearchRequest, secrets: Secrets, on_progress: OnProgress, should_stop: ShouldStop) -> dict:
+        spec = request.spec
+        result = question_loop.search_rule(
+            request.samples, spec.cheap, spec.expensive, spec.tolerance, secrets.keys, secrets.jev_key, request.store_dir,
+            QUESTIONS, secrets.anthropic_key, lambda estimate: True, spec.max_iterations, spec.max_jev_usd,
+            on_progress=on_progress, should_stop=should_stop, **self._overrides,
+        )
+        if result.stopped:  # 중단된 중간 결과는 끝난 결과로 두지 않는다. `stopped` 이벤트는 엔진이 이미 냈다
+            raise SearchStopped
+        return _result_dict(result, secrets)
+
+
+def _result_dict(result: question_loop.SearchResult, secrets: Secrets) -> dict:
+    """`save_result`와 같은 모양의 dict. 저장 폴더에 `result.json`을 두면 `load_samples`가 샘플로 읽으므로 임시 폴더에 쓰고 읽는다.
+
+    외부 오류 글이 섞일 수 있는 글(`stop_reason`, `rule.reason`)은 디스크에 쓰기 전에 키 값을 가린 사본으로 저장한다.
+    """
+
+    def mask(text: str) -> str:
+        for value in secrets.values():
+            text = text.replace(value, "***")
+        return text
+
+    rule = replace(result.rule, reason=mask(result.rule.reason)) if result.rule else None
+    safe = replace(result, stop_reason=mask(result.stop_reason), rule=rule)
+    with tempfile.TemporaryDirectory() as folder:
+        return json.loads(question_loop.save_result(safe, Path(folder)).read_text(encoding="utf-8"))
 
 
 # 1x1 투명 PNG

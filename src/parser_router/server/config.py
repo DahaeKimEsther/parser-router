@@ -16,16 +16,22 @@ FAKE_PAGE_DELAY_SECONDS = 0.3  # 가짜 엔진이 쪽마다 쉬는 시간
 ACCESS_CODE_ENV = "PARSER_ROUTER_ACCESS_CODE"
 DATA_DIR_ENV = "PARSER_ROUTER_DATA_DIR"
 DEFAULT_DATA_DIR = "data/server"
+ENGINE_ENV = "PARSER_ROUTER_ENGINE"
+ENGINES = ("fake", "real")  # 기본은 fake: 실수로 유료 API가 불리지 않게, real은 일부러 골라야 한다
 
 
 @dataclass(frozen=True)
 class Settings:
     access_code: str
     data_dir: Path
+    engine: str = "fake"
 
     @classmethod
     def from_env(cls) -> "Settings":
         code = os.environ.get(ACCESS_CODE_ENV, "")
         if not code:
             raise RuntimeError(f"환경 변수 {ACCESS_CODE_ENV}가 없습니다. 접속 코드를 정해 주세요.")
-        return cls(code, Path(os.environ.get(DATA_DIR_ENV, DEFAULT_DATA_DIR)))
+        engine = os.environ.get(ENGINE_ENV, "fake")
+        if engine not in ENGINES:
+            raise RuntimeError(f"환경 변수 {ENGINE_ENV}는 {' 또는 '.join(ENGINES)}여야 합니다.")
+        return cls(code, Path(os.environ.get(DATA_DIR_ENV, DEFAULT_DATA_DIR)), engine)
