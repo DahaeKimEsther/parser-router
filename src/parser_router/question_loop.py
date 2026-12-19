@@ -30,6 +30,14 @@ from pathlib import Path
 
 from parser_router import sampling
 from parser_router.errors import RouterError
+from parser_router.progress import (
+    STOP_REASON,
+    OnProgress,
+    ShouldStop,
+    Stopped,
+    emit,
+    stop_requested,
+)
 from parser_router.questions import Question
 from parser_router.rule_search import (
     SAMPLE_NOTE,
@@ -191,6 +199,7 @@ class SearchResult:
     cheap: str
     expensive: str
     note: str = SAMPLE_NOTE
+    stopped: bool = False  # True면 `should_stop`으로 멈춘 중간 결과다(`stop_reason`에 이유). 끝난 결과로 저장·보여 주지 않는다
 
     @property
     def found(self) -> bool:
@@ -253,8 +262,15 @@ def search_rule(
     min_pages: int = 2,
     collect: Callable[..., list] = sampling.collect_samples,
     generate: Callable[[Sequence[MissedPage], Sequence[Question], str], Generated] = generate_questions,
+    on_progress: OnProgress | None = None,
+    should_stop: ShouldStop | None = None,
 ) -> SearchResult:
-    """샘플에서 허용 오차 안의 규칙을 찾는다. 못 찾으면 질문을 더해 다시 한다(최대 `max_iterations`번, 1~10)."""
+    """샘플에서 허용 오차 안의 규칙을 찾는다. 못 찾으면 질문을 더해 다시 한다(최대 `max_iterations`번, 1~10).
+
+    `on_progress`는 `progress` 모듈의 이벤트를 낸다(반복: `iteration_start`·`iteration_done`, 질문: `questions_generating`·`questions_added`).
+    `should_stop()`은 쪽 사이(`collect`)와 반복이 하나 끝난 뒤(질문 만들기 전)에만 묻는다. True면 `stopped=True`인 결과를 돌려준다.
+    그때까지의 저장본은 남고, 같은 `store_dir`로 다시 실행하면 이어서 한다. 이 함수는 결과를 저장하지 않는다(`save_result`는 부른 쪽이 정한다).
+    """
     if not 1 <= max_iterations <= MAX_ITERATIONS:
         raise RouterError(f"반복 횟수는 1~{MAX_ITERATIONS} 사이여야 합니다: {max_iterations}")
     base = list(base_questions)
@@ -262,11 +278,11 @@ def search_rule(
     best: tuple[RuleSearchResult, list[Question]] | None = None
     iterations, jev_usd, gen_usd = 0, 0.0, 0.0
 
-    def finish(reason: str) -> SearchResult:
+    def finish(reason: str, stopped: bool = False) -> SearchResult:
         rule, used = best if best else (None, [])
         return SearchResult(
             rule, iterations, len(questions) - len(base), [q for q in used if q not in base], reason,
-            jev_usd, gen_usd, tolerance, cheap, expensive,
+            jev_usd, gen_usd, tolerance, cheap, expensive, stopped=stopped,
         )
 
     declined = []
@@ -278,7 +294,11 @@ def search_rule(
         return allowed
 
     while iterations < max_iterations:
-        collect(pages, cheap, expensive, questions, keys, jev_key, store_dir, ask_confirm)
+        emit(on_progress, {"type": "iteration_start", "iteration": iterations + 1, "max_iterations": max_iterations, "questions": len(questions)})
+        try:
+            collect(pages, cheap, expensive, questions, keys, jev_key, store_dir, ask_confirm, on_progress=on_progress, should_stop=should_stop)
+        except Stopped:  # `stopped` 이벤트는 collect가 이미 냈다
+            return finish(STOP_REASON, stopped=True)
         if declined:
             return finish("비용 확인에서 멈췄습니다")
         iterations += 1
@@ -287,6 +307,7 @@ def search_rule(
         rule = find_rule(loaded.pages, tolerance, cheap, expensive, min_pages)
         if best is None or _quality(rule) > _quality(best[0]):
             best = (rule, list(questions))
+        emit(on_progress, {"type": "iteration_done", "iteration": iterations, "savings": rule.savings})
         if len(loaded.pages) < min_pages:
             return finish(rule.reason)
 
@@ -302,6 +323,10 @@ def search_rule(
             return finish(f"Jev 비용 한도를 넘었습니다(${jev_usd:.4f} > ${max_jev_usd:.4f})")
         if iterations >= max_iterations:
             break
+        if stop_requested(should_stop):
+            emit(on_progress, {"type": "stopped", "stop_reason": STOP_REASON})
+            return finish(STOP_REASON, stopped=True)
+        emit(on_progress, {"type": "questions_generating", "iteration": iterations})
         try:
             generated = generate(missed, questions, anthropic_key)
         except RouterError as error:
@@ -310,4 +335,5 @@ def search_rule(
         if not generated.questions:
             return finish("새 질문이 나오지 않았습니다")
         questions += generated.questions
+        emit(on_progress, {"type": "questions_added", "iteration": iterations, "count": len(generated.questions)})
     return finish(f"최대 반복 횟수({max_iterations}번)에 닿았습니다")

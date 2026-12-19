@@ -21,6 +21,14 @@ from parser_router.jev import MAX_TEXT_CHARS
 from parser_router.pages import extract_page
 from parser_router.parsers import get_parser
 from parser_router.pricing import jev_cost
+from parser_router.progress import (
+    STOP_REASON,
+    OnProgress,
+    ShouldStop,
+    Stopped,
+    emit,
+    stop_requested,
+)
 from parser_router.questions import QUESTIONS, Question
 from parser_router.reducto import ParsedPage
 
@@ -94,12 +102,16 @@ def collect_samples(
     confirm: Callable[[Estimate], bool],
     parse: Callable[..., ParsedPage] | None = None,
     ask: Callable[..., jev.Answers] | None = None,
+    on_progress: OnProgress | None = None,
+    should_stop: ShouldStop | None = None,
 ) -> list[PageResult]:
     """쪽마다 두 파서와 Jev를 돌려 `store_dir`에 저장한다. 저장된 것은 다시 부르지 않는다.
 
     `keys`는 파서의 키 이름(예: `REDUCTO_API_KEY`) → 키 값이다. 호출 전에 `confirm(추정)`을 부르고 False면 아무것도 부르지 않는다.
     쪽 하나가 실패하면 오류를 내고 멈춘다. 그때까지 저장한 것은 남고, 다시 실행하면 이어서 한다.
     LlamaParse 작업은 만들자마자 ID를 저장하고, 다시 실행하면 새로 만들지 않고 그 작업을 조회한다.
+    `on_progress(event)`에는 `page_start`(page, pages), `page_done`(page, pages, cost_usd=그 쪽에 이번에 쓴 비용, 저장된 쪽은 0), 중단하면 `stopped`가 간다.
+    `should_stop()`은 쪽 하나를 저장한 직후, 다음 쪽이 남아 있을 때만 묻는다. True면 `Stopped`를 내고 멈춘다(저장된 것은 남고, 다시 실행하면 이어서 한다).
     `parse(파서 이름, page_pdf, key, on_job=, job_id=)`와 `ask(글, 그림 설명, 질문, key)`는 테스트용으로 바꿔 끼운다.
     """
     if cheap == expensive:
@@ -118,7 +130,8 @@ def collect_samples(
     store_dir.mkdir(parents=True, exist_ok=True)
     digests: dict[Path, str] = {}
     results = []
-    for sample in pages:
+    for number, sample in enumerate(pages, start=1):
+        emit(on_progress, {"type": "page_start", "page": number, "pages": len(pages)})
         digest = digests.setdefault(sample.pdf, hashlib.sha256(sample.pdf.read_bytes()).hexdigest()[:8])
         base = store_dir / f"{sample.pdf.stem}-{digest}-p{sample.page}"
         try:
@@ -126,6 +139,10 @@ def collect_samples(
         except RouterError as error:
             raise RouterError(f"{sample.pdf.name} {sample.page}쪽: {error}") from error
         results.append(PageResult(sample, base.with_suffix(".json"), cost))
+        emit(on_progress, {"type": "page_done", "page": number, "pages": len(pages), "cost_usd": round(cost, 6)})
+        if number < len(pages) and stop_requested(should_stop):
+            emit(on_progress, {"type": "stopped", "stop_reason": STOP_REASON})
+            raise Stopped(STOP_REASON)
     return results
 
 
