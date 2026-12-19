@@ -1,4 +1,5 @@
 # 실행: docker compose -f docker/docker-compose.yml up --build  (저장소 루트에서)
+# 서비스 둘: web(nginx, 화면과 /api/ 프록시)과 server(FastAPI). 사용자는 web의 포트 하나만 연다.
 name: parser-router
 
 services:
@@ -6,8 +7,8 @@ services:
     build:
       context: .. # 저장소 루트. Dockerfile이 pyproject.toml과 src를 복사한다
       dockerfile: docker/Dockerfile
-    ports:
-      - "8000:8000"
+    expose:
+      - "8000" # 밖으로 열지 않는다. web이 /api/ 를 이쪽으로 넘긴다
     environment:
       # 접속 코드. 셸 환경 변수나 .env로 정한다(코드에 쓰지 않는다).
       PARSER_ROUTER_ACCESS_CODE: ${PARSER_ROUTER_ACCESS_CODE:?PARSER_ROUTER_ACCESS_CODE를 정해 주세요}
@@ -15,6 +16,13 @@ services:
       TZ: Asia/Seoul # 선택. 서버 로그는 이 값과 상관없이 항상 KST로 찍힌다.
     volumes:
       - server-data:/data # 올린 PDF와 작업 저장 폴더
+    healthcheck:
+      # 모든 요청에 접속 코드가 필요해 요청으로는 확인할 수 없다. 포트 연결만 본다.
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8000), 2).close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
     # 서비스를 늘리거나 uvicorn --workers를 쓰지 않는다. 작업 상태·이벤트가 서버 프로세스의 메모리에 있어서
     # 프로세스가 둘 이상이면 요청이 서로 다른 프로세스로 가 작업을 찾지 못한다(404). 프로세스는 1개다.
     logging:
@@ -22,6 +30,23 @@ services:
       options:
         max-size: "10m"
         max-file: "10" # 10MB × 10개 = 최대 100MB
+
+  web:
+    build:
+      context: ..
+      dockerfile: docker/web.Dockerfile
+    ports:
+      - "${WEB_PORT:-8080}:80" # 밖에 여는 포트는 이것 하나
+    environment:
+      TZ: Asia/Seoul # 접속 기록의 시각이 KST로 찍힌다
+    depends_on:
+      server:
+        condition: service_healthy
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3" # 10MB × 3개 = 최대 30MB
 
 volumes:
   server-data:

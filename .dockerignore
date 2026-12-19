@@ -4,4 +4,8 @@
 !uv.lock
 !README.md
 !src
+!web
+!docker/nginx.conf
+web/node_modules
+web/dist
 **/__pycache__
