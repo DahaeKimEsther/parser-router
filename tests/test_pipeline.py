@@ -85,6 +85,37 @@ def test_api_key_from_dotenv(tmp_path, monkeypatch, line):
     assert cli.load_api_key() == "abc"
 
 
+def test_dotenv_not_utf8_is_router_error_without_key_value(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("REDUCTO_API_KEY", raising=False)
+    (tmp_path / ".env").write_text("REDUCTO_API_KEY=fake-secret-value\n", encoding="utf-16")
+    with pytest.raises(RouterError, match="UTF-8") as error:
+        cli.load_api_key()
+    assert "fake-secret-value" not in str(error.value)
+    assert error.value.__context__ is None and error.value.__cause__ is None
+
+
+def test_load_api_keys_raises_dotenv_encoding_error_not_missing_key(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("REDUCTO_API_KEY", raising=False)
+    monkeypatch.delenv("LLAMA_CLOUD_API_KEY", raising=False)
+    (tmp_path / ".env").write_text("REDUCTO_API_KEY=fake-secret-value\n", encoding="utf-16")
+    with pytest.raises(RouterError, match="UTF-8") as error:
+        cli.load_api_keys("REDUCTO_API_KEY", "LLAMA_CLOUD_API_KEY")
+    assert "fake-secret-value" not in str(error.value)
+    assert error.value.__context__ is None and error.value.__cause__ is None
+    assert "가 없습니다" not in str(error.value)
+
+
+def test_env_var_wins_over_broken_dotenv(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("REDUCTO_API_KEY", "from-env")
+    monkeypatch.setenv("LLAMA_CLOUD_API_KEY", "llama-env")
+    (tmp_path / ".env").write_text("REDUCTO_API_KEY=other\n", encoding="utf-16")
+    assert cli.load_api_key() == "from-env"
+    assert cli.load_api_keys("REDUCTO_API_KEY", "LLAMA_CLOUD_API_KEY") == ["from-env", "llama-env"]
+
+
 TABLE = '<table><tr><td colspan="2">1</td></tr></table>'
 
 

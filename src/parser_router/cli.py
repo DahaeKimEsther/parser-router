@@ -12,15 +12,28 @@ from parser_router.pipeline import run, run_parser
 KEY_NAME = get_parser("r-1-mini").key_name
 
 
-def load_api_key(name: str = KEY_NAME) -> str:
-    """환경 변수, 없으면 현재 폴더의 `.env`에서 키를 읽는다."""
+def _find_api_key(name: str) -> str:
+    """환경 변수, 없으면 현재 폴더의 `.env`에서 키를 찾는다. 없으면 빈 글을 돌려준다(`.env`를 읽지 못하면 오류)."""
     key = os.environ.get(name, "")
     env_file = Path(".env")
     if not key and env_file.is_file():
-        for line in env_file.read_text(encoding="utf-8-sig").splitlines():
+        lines = None
+        try:
+            lines = env_file.read_text(encoding="utf-8-sig").splitlines()
+        except UnicodeDecodeError:
+            pass  # 원인 예외에 키 값이 담길 수 있어, except 블록 밖에서 오류를 던져 예외 체인에 남기지 않는다.
+        if lines is None:
+            raise RouterError(".env를 읽을 수 없습니다. .env를 UTF-8로 저장하세요.")
+        for line in lines:
             found, _, value = line.partition("=")
             if found.strip() == name:
                 key = value.strip().strip("\"'")
+    return key
+
+
+def load_api_key(name: str = KEY_NAME) -> str:
+    """환경 변수, 없으면 현재 폴더의 `.env`에서 키를 읽는다."""
+    key = _find_api_key(name)
     if not key:
         raise RouterError(f"{name}가 없습니다. 환경 변수나 .env 파일에 넣으세요.")
     return key
@@ -30,9 +43,10 @@ def load_api_keys(*names: str) -> list[str]:
     """유료 호출 전에 필요한 키를 한꺼번에 읽는다. 없는 키는 모두 알린다."""
     keys, missing = [], []
     for name in names:
-        try:
-            keys.append(load_api_key(name))
-        except RouterError:
+        key = _find_api_key(name)  # .env 인코딩 오류는 "키 없음"으로 묶지 않고 그대로 올린다
+        if key:
+            keys.append(key)
+        else:
             missing.append(name)
     if missing:
         raise RouterError(f"{', '.join(missing)}가 없습니다. 환경 변수나 .env 파일에 넣으세요.")
