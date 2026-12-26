@@ -332,8 +332,10 @@ def search_rule(
         except RouterError as error:
             return finish(f"질문 만들기 오류: {error}")
         gen_usd += generated.cost_usd
+        questions += generated.questions
+        emit(on_progress, {
+            "type": "questions_added", "iteration": iterations, "count": len(generated.questions), "cost_usd": generated.cost_usd,
+        })
         if not generated.questions:
             return finish("새 질문이 나오지 않았습니다")
-        questions += generated.questions
-        emit(on_progress, {"type": "questions_added", "iteration": iterations, "count": len(generated.questions)})
     return finish(f"최대 반복 횟수({max_iterations}번)에 닿았습니다")

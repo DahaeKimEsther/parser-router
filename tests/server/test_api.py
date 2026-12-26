@@ -1,11 +1,14 @@
 import json
 
 import pytest
+from fastapi.testclient import TestClient
 from server_helpers import (
     ALL_SECRETS,
+    ANTHROPIC_KEY,
     CODE,
     JEV_KEY,
     KEYS,
+    SERVER_KEYS,
     job_body,
     pages_of,
     pdf_bytes,
@@ -15,6 +18,10 @@ from server_helpers import (
 )
 
 import parser_router.server.app as app_module
+from parser_router.server.app import create_app
+from parser_router.server.config import Settings
+from parser_router.server.engine import FakeEngine, RealEngine
+from parser_router.server.runner import ThreadSubmitter
 
 
 def error_of(response, status, code):
@@ -47,7 +54,7 @@ def test_파서_목록(client):
     assert {p["name"] for p in body["parsers"]} == {"r-1-mini", "r-1", "llamaparse-agentic-plus"}
     mini = next(p for p in body["parsers"] if p["name"] == "r-1-mini")
     assert mini == {"name": "r-1-mini", "key_name": "REDUCTO_API_KEY", "cost_per_page": 0.001}
-    assert body["jev_key_name"] == "JEV_API_KEY" and body["anthropic_key_name"] == "ANTHROPIC_API_KEY"
+    assert "jev_key_name" not in body and "anthropic_key_name" not in body  # 사용자가 키를 넣지 않는다
 
 
 # --- 2. 업로드 ---
@@ -85,14 +92,32 @@ def test_업로드_지우기(client):
     error_of(client.delete(f"/api/uploads/{upload_id}"), 404, "not_found")
 
 
-def test_도는_작업이_쓰는_업로드는_지울_수_없다(client, engine, gate):
+def test_작업이_쓰는_업로드는_상태와_상관없이_지울_수_없다(client, engine, gate):
     engine.sleep = gate.sleep
     upload_id = upload(client)
     job_id = start_job(client, upload_id=upload_id)
     gate.entered.acquire(timeout=5)
-    error_of(client.delete(f"/api/uploads/{upload_id}"), 409, "conflict")
+    error_of(client.delete(f"/api/uploads/{upload_id}"), 409, "conflict")  # 도는 중
     gate.open()
     wait_status(client, job_id, "finished")
+    error_of(client.delete(f"/api/uploads/{upload_id}"), 409, "conflict")  # 끝났어도 쪽 그림과 이어하기가 이 PDF를 쓴다
+    assert client.get(f"/api/jobs/{job_id}/pages").json()["pages"]  # PDF가 그대로 있다
+    assert client.delete(f"/api/jobs/{job_id}").status_code == 204
+    assert client.delete(f"/api/uploads/{upload_id}").status_code == 204  # 작업을 지운 뒤에야 지운다
+
+
+def test_실패하거나_멈춘_작업이_쓰는_업로드도_지울_수_없고_다른_작업이_남아도_거절한다(client, engine):
+    engine.fail_at_page = 2
+    upload_id = upload(client)
+    failed = start_job(client, upload_id=upload_id)
+    wait_status(client, failed, "failed")
+    engine.fail_at_page = None
+    other = start_job(client, upload_id=upload_id)  # 같은 업로드로 만든 두 번째 작업
+    wait_status(client, other, "finished")
+    error_of(client.delete(f"/api/uploads/{upload_id}"), 409, "conflict")
+    assert client.delete(f"/api/jobs/{failed}").status_code == 204
+    error_of(client.delete(f"/api/uploads/{upload_id}"), 409, "conflict")  # 아직 하나 남았다
+    assert client.delete(f"/api/jobs/{other}").status_code == 204
     assert client.delete(f"/api/uploads/{upload_id}").status_code == 204
 
 
@@ -195,13 +220,35 @@ def test_작업_시작의_값이_틀리면_400(client, changes):
     error_of(response, 400, "bad_request")
 
 
-def test_필요한_키가_없으면_400이고_이름만_알린다(client):
-    response = client.post("/api/jobs", json=job_body(upload(client), keys={"REDUCTO_API_KEY": KEYS["REDUCTO_API_KEY"]}, cheap="r-1-mini", expensive="llamaparse-agentic-plus"))
-    error_of(response, 400, "bad_request")
-    assert "LLAMA_CLOUD_API_KEY" in response.text and KEYS["REDUCTO_API_KEY"] not in response.text
-    response = client.post("/api/jobs", json=job_body(upload(client), jev_key=""))
-    error_of(response, 400, "bad_request")
-    assert "JEV_API_KEY" in response.text
+def _real_client(tmp_path, keys):
+    app = create_app(Settings(CODE, tmp_path, "real", keys), RealEngine(), ThreadSubmitter())
+    return TestClient(app, headers={"X-Access-Code": CODE})
+
+
+def test_서버에_키가_없으면_real은_503이고_이름은_로그에만(tmp_path, caplog):
+    keys = {"REDUCTO_API_KEY": KEYS["REDUCTO_API_KEY"], "JEV_API_KEY": JEV_KEY}  # LlamaParse 키가 없다
+    with _real_client(tmp_path, keys) as client:
+        response = client.post("/api/jobs", json=job_body(upload(client), cheap="r-1-mini", expensive="llamaparse-agentic-plus"))
+        error_of(response, 503, "server_keys_missing")
+        assert "LLAMA_CLOUD_API_KEY" not in response.text and KEYS["REDUCTO_API_KEY"] not in response.text
+        assert "LLAMA_CLOUD_API_KEY" in caplog.text and KEYS["REDUCTO_API_KEY"] not in caplog.text
+        assert client.get("/api/jobs").json() == {"jobs": []}  # 작업이 만들어지지 않았다
+
+
+def test_요청에_담긴_키는_무시하고_서버_키만_쓴다(tmp_path):
+    seen = []
+
+    class Spy(FakeEngine):
+        def search(self, request, secrets, on_progress, should_stop):
+            seen.append(secrets)
+            return super().search(request, secrets, on_progress, should_stop)
+
+    app = create_app(Settings(CODE, tmp_path, keys=SERVER_KEYS), Spy(page_delay=0, sleep=lambda s: None), ThreadSubmitter())
+    with TestClient(app, headers={"X-Access-Code": CODE}) as client:
+        body = job_body(upload(client), keys={"REDUCTO_API_KEY": "rk-from-request"}, jev_key="jev-from-request", anthropic_key="ant-from-request")
+        job_id = client.post("/api/jobs", json=body).json()["job_id"]
+        wait_status(client, job_id, "finished")
+    assert seen[0].jev_key == JEV_KEY and seen[0].anthropic_key == ANTHROPIC_KEY and seen[0].keys["REDUCTO_API_KEY"] == KEYS["REDUCTO_API_KEY"]
 
 
 def test_검증_오류_응답은_입력_값을_되돌려_주지_않는다(client):
@@ -308,7 +355,7 @@ def test_끝난_작업을_중단하면_409(client):
 
 
 def resume_body(**changes):
-    return {"keys": dict(KEYS), "jev_key": JEV_KEY, "anthropic_key": "sk-ant-again-0123456789", "accepted_estimate_usd": 1.0, **changes}
+    return {"accepted_estimate_usd": 1.0, **changes}
 
 
 def test_중단한_작업을_이어하면_저장된_쪽은_건너뛴다(client, engine, gate):
@@ -355,7 +402,6 @@ def test_이어하기도_키와_확인_금액을_다시_검사한다(client, eng
     job_id = start_job(client)
     wait_status(client, job_id, "failed")
     engine.fail_at_page = None
-    error_of(client.post(f"/api/jobs/{job_id}/resume", json=resume_body(jev_key="")), 400, "bad_request")
     error_of(client.post(f"/api/jobs/{job_id}/resume", json=resume_body(accepted_estimate_usd=0)), 422, "estimate_changed")
     assert client.get(f"/api/jobs/{job_id}").json()["status"] == "failed"  # 거절돼도 상태는 그대로
 

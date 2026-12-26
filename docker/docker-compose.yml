@@ -13,6 +13,11 @@ services:
       # 접속 코드. 셸 환경 변수나 .env로 정한다(코드에 쓰지 않는다).
       PARSER_ROUTER_ACCESS_CODE: ${PARSER_ROUTER_ACCESS_CODE:?PARSER_ROUTER_ACCESS_CODE를 정해 주세요}
       PARSER_ROUTER_ENGINE: ${PARSER_ROUTER_ENGINE:-fake} # fake(기본, 유료 호출 없음) 또는 real
+      # 서비스의 API 키. 값은 셸 환경 변수나 .env에서 받는다(이 파일에 쓰지 않는다). real 엔진이면 필요하다.
+      REDUCTO_API_KEY: ${REDUCTO_API_KEY:-}
+      LLAMA_CLOUD_API_KEY: ${LLAMA_CLOUD_API_KEY:-}
+      JEV_API_KEY: ${JEV_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-} # 질문 만들기. 반복 횟수가 2 이상인 작업에 필요하다
       TZ: Asia/Seoul # 선택. 서버 로그는 이 값과 상관없이 항상 KST로 찍힌다.
     volumes:
       - server-data:/data # 올린 PDF와 작업 저장 폴더

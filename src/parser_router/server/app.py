@@ -1,10 +1,10 @@
 """FastAPI 앱. 요청 13개(명세 1~10절)를 엔진 입구(`SearchEngine`)와 저장소(`JobStore`) 위에 얇게 얹는다.
 
 요청 처리 코드는 작업 상태를 `JobStore` 메서드로만 다루고, 작업 시작은 `submitter.submit`으로만 한다.
-키는 요청 본문에서 `Secrets`로 옮겨 작업 실행 함수에만 넘긴다. 저장소·로그·응답에 쓰지 않는다.
+API 키는 서버 설정(환경 변수, .env)에서 `Secrets`로 옮겨 작업 실행 함수에만 넘긴다. 저장소·로그·응답에 쓰지 않는다.
+접속 코드마다 계정이 하나이고, 자기 문서와 작업만 보인다. 유료 비용(`real` 엔진)은 계정 한도 안에서만 쓴다.
 """
 
-import secrets as stdlib_secrets
 import shutil
 import threading
 from contextlib import asynccontextmanager
@@ -21,12 +21,15 @@ from parser_router.sampling import SamplePage
 from parser_router.server import pages_view
 from parser_router.server import store as states
 from parser_router.server.config import (
+    ANTHROPIC_KEY_NAME,
+    JEV_KEY_NAME,
     MAX_ITERATIONS,
     MAX_SAMPLE_PAGES,
     MAX_UPLOAD_BYTES,
     MIN_SAMPLE_PAGES,
     Settings,
 )
+from parser_router.server.db import Database, User
 from parser_router.server.engine import (
     FakeEngine,
     PageRef,
@@ -52,8 +55,7 @@ ESTIMATE_NOTE = (
     "파서 비용은 목록 가격으로 계산한 값이고, Jev는 대략값입니다. "
     "반복마다 새 질문을 Jev에 다시 묻는 비용과 질문 만들기 비용은 들어 있지 않습니다."
 )
-JEV_KEY_NAME = "JEV_API_KEY"
-ANTHROPIC_KEY_NAME = "ANTHROPIC_API_KEY"
+OWNER_NAME = "default"  # 환경 변수의 접속 코드가 쓰는 계정
 
 
 class Submitter(Protocol):
@@ -63,6 +65,7 @@ class Submitter(Protocol):
 @dataclass
 class Services:
     settings: Settings
+    db: Database
     store: JobStore
     uploads: UploadStore
     engine: SearchEngine
@@ -88,15 +91,9 @@ class JobIn(EstimateIn):
     max_iterations: int = Field(default=MAX_ITERATIONS, ge=1, le=MAX_ITERATIONS)
     max_jev_usd: float | None = Field(default=None, ge=0)
     accepted_estimate_usd: float = Field(ge=0)
-    keys: dict[str, str] = Field(default_factory=dict)
-    jev_key: str = ""
-    anthropic_key: str = ""  # 질문 만들기 키. 필수 여부는 미정이라 검사하지 않는다
 
 
 class ResumeIn(BaseModel):
-    keys: dict[str, str] = Field(default_factory=dict)
-    jev_key: str = ""
-    anthropic_key: str = ""
     accepted_estimate_usd: float = Field(ge=0)
 
 
@@ -124,14 +121,6 @@ def _check_pages(body: EstimateIn, files: list[StoredFile]) -> tuple[PageRef, ..
     return refs
 
 
-def _check_keys(cheap: str, expensive: str, keys: dict[str, str], jev_key: str) -> None:
-    missing = sorted({get_parser(name).key_name for name in (cheap, expensive)} - {name for name, value in keys.items() if value})
-    if not jev_key:
-        missing.append(JEV_KEY_NAME)
-    if missing:
-        raise bad_request(f"필요한 키가 없습니다: {', '.join(missing)}")  # 이름만 알린다
-
-
 def _estimate_dict(services: Services, files: list[StoredFile], refs: tuple[PageRef, ...], cheap: str, expensive: str) -> dict:
     paths = {file.name: file.path for file in files}
     estimate = services.engine.estimate([SamplePage(paths[ref.file], ref.page) for ref in refs], cheap, expensive)
@@ -150,38 +139,73 @@ def _check_accepted(estimate: dict, accepted: float) -> None:
         raise ApiError(422, "estimate_changed", f"추정 비용이 확인한 금액보다 커졌습니다(지금 ${estimate['total_usd_approx']}). 다시 확인해 주세요.")
 
 
+def _check_budget(services: Services, user_id: int, needed: float) -> None:
+    if services.engine.kind != "real":
+        return
+    user = services.db.user(user_id)
+    available = user.limit_usd - user.spent_usd - services.store.reserved_usd(user_id)
+    if needed > available + 1e-9:
+        raise ApiError(422, "limit_exceeded", f"남은 한도가 부족합니다(남음 ${max(available, 0):.4f}, 필요 ${needed:.4f}).")
+
+
 def create_app(settings: Settings, engine: SearchEngine | None = None, submitter: Submitter | None = None) -> FastAPI:
     engine = engine or (RealEngine() if settings.engine == "real" else FakeEngine())
     logger.info("엔진: %s", type(engine).__name__)
-    services = Services(settings, JobStore(settings.data_dir), UploadStore(settings.data_dir), engine, submitter or ThreadSubmitter())
+    db = Database(settings.data_dir)
+    db.ensure_user(OWNER_NAME, settings.access_code)
+    services = Services(settings, db, JobStore(settings.data_dir, db), UploadStore(settings.data_dir), engine, submitter or ThreadSubmitter())
+    for job_id in services.store.recover():
+        if engine.kind == "real":
+            services.store.charge(job_id)  # 꺼지기 직전에 쓴 비용
 
-    def require_code(x_access_code: Annotated[str | None, Header()] = None) -> None:
-        # 시간차 공격을 피하려고 같은 길이 비교 함수를 쓴다.
-        if x_access_code is None or not stdlib_secrets.compare_digest(x_access_code.encode(), settings.access_code.encode()):
+    def require_user(x_access_code: Annotated[str | None, Header()] = None) -> User:
+        user = services.db.user_by_code(x_access_code) if x_access_code else None
+        if user is None:
             raise ApiError(401, "unauthorized", "접속 코드가 없거나 틀렸습니다.")
+        return user
 
-    def view_of(job_id: str, after: int = 0) -> states.JobView:
+    CurrentUser = Annotated[User, Depends(require_user)]
+
+    def view_of(user: User, job_id: str, after: int = 0) -> states.JobView:
         try:
-            return services.store.view(job_id, after)
+            view = services.store.view(job_id, after)
         except JobNotFound:
             raise not_found("작업") from None
+        if view.user_id != user.id:  # 남의 작업은 있는지도 알려 주지 않는다
+            raise not_found("작업")
+        return view
+
+    def files_of(user: User, upload_id: str) -> list[StoredFile]:
+        if not services.db.owns_upload(upload_id, user.id):
+            raise not_found("업로드")
+        return services.uploads.files(upload_id)
+
+    def secrets_for(cheap: str, expensive: str, max_iterations: int) -> Secrets:
+        keys = settings.keys
+        needed = [get_parser(cheap).key_name, get_parser(expensive).key_name, JEV_KEY_NAME]
+        if max_iterations > 1:  # 질문 만들기(Anthropic)는 두 번째 반복부터다. 없으면 파서 비용을 쓰고 나서 멈춘다
+            needed.append(ANTHROPIC_KEY_NAME)
+        missing = sorted({name for name in needed if not keys.get(name)})
+        if missing and services.engine.kind == "real":
+            logger.error("서버에 키가 없습니다: %s", ", ".join(missing))  # 이름만
+            raise ApiError(503, "server_keys_missing", "서버에 파서 키가 준비되지 않았습니다. 관리자에게 알려 주세요.")
+        parsers = {get_parser(name).key_name: keys.get(get_parser(name).key_name, "") for name in (cheap, expensive)}
+        return Secrets(parsers, keys.get(JEV_KEY_NAME, ""), keys.get(ANTHROPIC_KEY_NAME, ""))
 
     def start(job_id: str, secrets: Secrets) -> None:
-        services.submitter.submit(lambda: run_job(job_id, services.store, services.engine, services.uploads, secrets, settings.data_dir))
+        services.submitter.submit(lambda: run_job(job_id, services.store, services.engine, services.uploads, services.db, secrets, settings.data_dir))
 
-    router = APIRouter(prefix="/api", dependencies=[Depends(require_code)])
+    router = APIRouter(prefix="/api", dependencies=[Depends(require_user)])
 
     @router.get("/parsers")
     def parsers():
         return {
             "parsers": [{"name": p.name, "key_name": p.key_name, "cost_per_page": p.cost_per_page} for p in PARSERS.values()],
-            "jev_key_name": JEV_KEY_NAME,
-            "anthropic_key_name": ANTHROPIC_KEY_NAME,
             "engine": services.engine.kind,
         }
 
     @router.post("/uploads")
-    def upload(files: list[UploadFile]):
+    def upload(files: list[UploadFile], user: CurrentUser):
         stored: list[tuple[str, bytes]] = []
         for file in files:
             data = file.file.read(MAX_UPLOAD_BYTES + 1)
@@ -192,42 +216,68 @@ def create_app(settings: Settings, engine: SearchEngine | None = None, submitter
                 raise bad_request("파일 이름이 없습니다.")
             stored.append((name, data))
         upload_id, saved = services.uploads.save(stored)
+        services.db.add_upload(upload_id, user.id)
         logger.info("업로드 저장: 파일 %d개", len(saved))
         return {"upload_id": upload_id, "files": [{"name": file.name, "pages": file.pages} for file in saved]}
 
     @router.delete("/uploads/{upload_id}", status_code=204)
-    def delete_upload(upload_id: str):
+    def delete_upload(upload_id: str, user: CurrentUser):
         with services.upload_lock:
-            services.uploads.files(upload_id)
-            if services.store.active_for_upload(upload_id):
-                raise conflict("이 업로드를 쓰는 작업이 아직 돌고 있습니다. 먼저 중단하세요.")
+            files_of(user, upload_id)
+            if services.store.uses_upload(upload_id):  # 끝난 작업도 이 PDF를 쓴다(쪽 그림, 이어하기)
+                raise conflict("이 업로드를 쓰는 작업이 있습니다. 그 작업을 먼저 지우세요.")
             services.uploads.delete(upload_id)
+            services.db.delete_upload(upload_id)
         return Response(status_code=204)
 
     @router.post("/estimate")
-    def estimate(body: EstimateIn):
-        files = services.uploads.files(body.upload_id)
+    def estimate(body: EstimateIn, user: CurrentUser):
+        files = files_of(user, body.upload_id)
         refs = _check_pages(body, files)
         return _estimate_dict(services, files, refs, body.cheap, body.expensive)
 
     @router.post("/jobs", status_code=202)
-    def create_job(body: JobIn):
-        files = services.uploads.files(body.upload_id)
+    def create_job(body: JobIn, user: CurrentUser):
+        files = files_of(user, body.upload_id)
         refs = _check_pages(body, files)
-        _check_keys(body.cheap, body.expensive, body.keys, body.jev_key)
-        _check_accepted(_estimate_dict(services, files, refs, body.cheap, body.expensive), body.accepted_estimate_usd)
+        secrets = secrets_for(body.cheap, body.expensive, body.max_iterations)
+        estimate = _estimate_dict(services, files, refs, body.cheap, body.expensive)
+        _check_accepted(estimate, body.accepted_estimate_usd)
         spec = SearchSpec(refs, body.cheap, body.expensive, body.tolerance, body.max_iterations, body.max_jev_usd)
-        with services.upload_lock:
-            services.uploads.files(body.upload_id)  # 검사하는 사이 지워졌을 수 있어 다시 확인하고 바로 등록한다
-            job_id = services.store.create(body.upload_id, spec)
+        with services.upload_lock:  # 한도 검사와 등록 사이에 다른 작업이 끼어들지 않게 한다
+            files_of(user, body.upload_id)  # 검사하는 사이 지워졌을 수 있어 다시 확인하고 바로 등록한다
+            _check_budget(services, user.id, estimate["total_usd_approx"])
+            job_id = services.store.create(user.id, body.upload_id, spec, estimate["total_usd_approx"])
         with job_context(job_id):
             logger.info("작업 접수: 쪽 %d개, %s → %s", len(refs), body.cheap, body.expensive)
-            start(job_id, Secrets(dict(body.keys), body.jev_key, body.anthropic_key))
+            start(job_id, secrets)
         return {"job_id": job_id, "status": states.QUEUED}
 
+    @router.get("/me")
+    def me(user: CurrentUser):
+        return {
+            "name": user.name, "limit_usd": user.limit_usd, "spent_usd": round(user.spent_usd, 6),
+            "remaining_usd": round(max(user.limit_usd - user.spent_usd, 0), 6),
+        }
+
+    @router.get("/jobs")
+    def jobs(user: CurrentUser):
+        listed = []
+        for view in services.store.list_for_user(user.id):
+            try:
+                names = [file.name for file in services.uploads.files(view.upload_id)]
+            except ApiError:  # 올린 문서만 지운 작업
+                names = []
+            used = [name for name in names if any(ref.file == name for ref in view.spec.pages)]
+            listed.append({
+                "job_id": view.job_id, "upload_id": view.upload_id, "status": view.status, "files": used, "pages": len(view.spec.pages),
+                "cheap": view.spec.cheap, "expensive": view.spec.expensive, "created_at": view.created_at,
+            })
+        return {"jobs": listed}
+
     @router.get("/jobs/{job_id}")
-    def job_status(job_id: str, after: Annotated[int, Query(ge=0)] = 0):
-        view = view_of(job_id, after)
+    def job_status(job_id: str, user: CurrentUser, after: Annotated[int, Query(ge=0)] = 0):
+        view = view_of(user, job_id, after)
         progress = {"page": 0, "pages": len(view.spec.pages), "iteration": 0, "max_iterations": view.spec.max_iterations, "spent_usd": 0.0, **view.progress}
         spec = view.spec
         body = {
@@ -242,8 +292,8 @@ def create_app(settings: Settings, engine: SearchEngine | None = None, submitter
         return body
 
     @router.post("/jobs/{job_id}/stop")
-    def stop(job_id: str):
-        view_of(job_id)
+    def stop(job_id: str, user: CurrentUser):
+        view_of(user, job_id)
         if not services.store.request_stop(job_id):
             raise conflict("이미 끝났거나 멈춘 작업입니다.")
         with job_context(job_id):
@@ -251,8 +301,8 @@ def create_app(settings: Settings, engine: SearchEngine | None = None, submitter
         return {"status": states.STOPPING}
 
     @router.post("/jobs/{job_id}/resume", status_code=202)
-    def resume(job_id: str, body: ResumeIn):
-        view = view_of(job_id)
+    def resume(job_id: str, body: ResumeIn, user: CurrentUser):
+        view = view_of(user, job_id)
         if view.status not in (states.STOPPED, states.FAILED):
             raise conflict("멈추거나 실패한 작업만 이어할 수 있습니다.")
         try:
@@ -260,14 +310,18 @@ def create_app(settings: Settings, engine: SearchEngine | None = None, submitter
         except ApiError:
             raise conflict("올린 파일이 지워져 이어할 수 없습니다.") from None
         spec = view.spec
-        _check_keys(spec.cheap, spec.expensive, body.keys, body.jev_key)
-        _check_accepted(_estimate_dict(services, files, spec.pages, spec.cheap, spec.expensive), body.accepted_estimate_usd)
+        secrets = secrets_for(spec.cheap, spec.expensive, spec.max_iterations)
+        estimate = _estimate_dict(services, files, spec.pages, spec.cheap, spec.expensive)
+        _check_accepted(estimate, body.accepted_estimate_usd)
+        one_page = estimate["total_usd_approx"] / estimate["pages"]  # 저장된 쪽은 다시 안 내므로 시작에는 한 쪽 값만 본다
         with services.upload_lock:
             try:
                 services.uploads.files(view.upload_id)  # 검사하는 사이 지워졌을 수 있어 다시 확인하고 바로 전환한다
             except ApiError:
                 raise conflict("올린 파일이 지워져 이어할 수 없습니다.") from None
+            _check_budget(services, user.id, one_page)
             try:
+                services.store.reserve(job_id, one_page)
                 resumed = services.store.transition(job_id, (states.STOPPED, states.FAILED), states.QUEUED)
             except JobNotFound:  # 그 사이 작업이 지워졌다
                 raise not_found("작업") from None
@@ -275,39 +329,39 @@ def create_app(settings: Settings, engine: SearchEngine | None = None, submitter
             raise conflict("멈추거나 실패한 작업만 이어할 수 있습니다.")
         with job_context(job_id):
             logger.info("이어하기 접수")
-            start(job_id, Secrets(dict(body.keys), body.jev_key, body.anthropic_key))
+            start(job_id, secrets)
         return {"job_id": job_id, "status": states.QUEUED}
 
     @router.get("/jobs/{job_id}/result")
-    def result(job_id: str):
-        view = view_of(job_id)
+    def result(job_id: str, user: CurrentUser):
+        view = view_of(user, job_id)
         if view.status != states.FINISHED or view.result is None:
             raise conflict("끝난 작업만 결과를 볼 수 있습니다.")
         return view.result
 
     @router.get("/jobs/{job_id}/pages")
-    def pages(job_id: str):
-        view = view_of(job_id)
+    def pages(job_id: str, user: CurrentUser):
+        view = view_of(user, job_id)
         return {"pages": pages_view.list_pages(view, services.uploads.files(view.upload_id))}
 
     @router.get("/jobs/{job_id}/pages/{page_id}")
-    def page(job_id: str, page_id: str):
-        view = view_of(job_id)
+    def page(job_id: str, page_id: str, user: CurrentUser):
+        view = view_of(user, job_id)
         detail = pages_view.page_detail(view, services.uploads.files(view.upload_id), page_id)
         if detail is None:
             raise not_found("쪽")
         return {**detail, "image_url": f"/api/jobs/{job_id}/pages/{page_id}/image"}
 
     @router.get("/jobs/{job_id}/pages/{page_id}/image")
-    def page_image(job_id: str, page_id: str):
-        path = pages_view.image_path(view_of(job_id), page_id)
+    def page_image(job_id: str, page_id: str, user: CurrentUser):
+        path = pages_view.image_path(view_of(user, job_id), page_id)
         if path is None:
             raise not_found("쪽 이미지")
         return FileResponse(path, media_type="image/png" if path.suffix == ".png" else "image/jpeg")
 
     @router.delete("/jobs/{job_id}", status_code=204)
-    def delete_job(job_id: str):
-        view = view_of(job_id)
+    def delete_job(job_id: str, user: CurrentUser):
+        view = view_of(user, job_id)
         try:
             deleted = services.store.delete_if_not_active(job_id)
         except JobNotFound:  # 그 사이 다른 요청이 지웠다

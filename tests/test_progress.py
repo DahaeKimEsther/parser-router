@@ -100,7 +100,7 @@ def test_search_rule_event_order_over_two_iterations(tmp_path):
     assert order[0] == "iteration_start" and events[0] == {"type": "iteration_start", "iteration": 1, "max_iterations": 3, "questions": 1}
     first_done = order.index("iteration_done")
     assert order[first_done:first_done + 3] == ["iteration_done", "questions_generating", "questions_added"]
-    assert events[first_done + 2] == {"type": "questions_added", "iteration": 1, "count": 1}
+    assert events[first_done + 2] == {"type": "questions_added", "iteration": 1, "count": 1, "cost_usd": 0.002}
     assert events[first_done + 3]["type"] == "iteration_start" and events[first_done + 3]["questions"] == 2
     assert order[-1] == "iteration_done" and events[-1]["iteration"] == 2 and events[-1]["savings"] == result.savings
     assert order.count("page_done") == 8 and "stopped" not in order

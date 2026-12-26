@@ -12,7 +12,10 @@ from server_helpers import (
     CODE,
     JEV_KEY,
     KEYS,
+    SERVER_KEYS,
+    job_body,
     start_job,
+    upload,
     wait_status,
 )
 
@@ -173,7 +176,7 @@ def test_키가_든_오류_글은_임시_파일에_쓰기_전에_가려진다(tm
 @pytest.fixture
 def real_client(tmp_path):
     fakes = Fakes()
-    app = create_app(Settings(CODE, tmp_path, "real"), RealEngine(fakes.collect, fakes.generate), ThreadSubmitter())
+    app = create_app(Settings(CODE, tmp_path, "real", SERVER_KEYS), RealEngine(fakes.collect, fakes.generate), ThreadSubmitter())
     with TestClient(app, headers={"X-Access-Code": CODE}) as client:
         client.fakes = fakes
         yield client
@@ -236,3 +239,49 @@ def test_파서_목록의_engine은_설정이_아니라_주입된_엔진을_따�
     for settings, engine, expected in cases:
         with TestClient(create_app(settings, engine), headers={"X-Access-Code": CODE}) as c:
             assert c.get("/api/parsers").json()["engine"] == expected
+
+
+# --- 질문 만들기 키(ANTHROPIC_API_KEY) ---
+
+
+def _app_without_anthropic_key(tmp_path):
+    fakes = Fakes()
+    keys = {name: value for name, value in SERVER_KEYS.items() if name != "ANTHROPIC_API_KEY"}
+    app = create_app(Settings(CODE, tmp_path, "real", keys), RealEngine(fakes.collect, fakes.generate), ThreadSubmitter())
+    return app, fakes, keys
+
+
+def test_질문_만들기_키가_없으면_반복이_둘_이상인_작업은_파서를_부르기_전에_거절한다(tmp_path, caplog):
+    app, fakes, _ = _app_without_anthropic_key(tmp_path)
+    with TestClient(app, headers={"X-Access-Code": CODE}) as client:
+        upload_id = upload(client)
+        for iterations in (2, 3):
+            response = client.post("/api/jobs", json=job_body(upload_id, max_iterations=iterations))
+            assert response.status_code == 503 and response.json()["error"]["code"] == "server_keys_missing"
+            assert "ANTHROPIC_API_KEY" not in response.text
+        assert "ANTHROPIC_API_KEY" in caplog.text
+        assert client.get("/api/jobs").json() == {"jobs": []} and fakes.calls == 0  # 작업도 유료 호출도 없다
+        assert client.get("/api/me").json()["spent_usd"] == 0
+
+
+def test_질문_만들기_키가_없어도_반복_1번이면_접수한다(tmp_path):
+    app, _, _ = _app_without_anthropic_key(tmp_path)
+    with TestClient(app, headers={"X-Access-Code": CODE}) as client:
+        job_id = start_job(client, max_iterations=1)
+        assert wait_status(client, job_id, "finished", "stopped", "failed")["status"] == "finished"
+
+
+def test_이어하기도_질문_만들기_키가_없으면_거절하고_상태는_그대로다(tmp_path):
+    app, fakes, keys = _app_without_anthropic_key(tmp_path)
+    keys["ANTHROPIC_API_KEY"] = ANTHROPIC_KEY  # 처음에는 있었다
+    with TestClient(app, headers={"X-Access-Code": CODE}) as client:
+        fakes.fail_on_call = 3
+        job_id = start_job(client)
+        wait_status(client, job_id, "failed")
+        spent, calls = client.get("/api/me").json()["spent_usd"], fakes.calls
+        del keys["ANTHROPIC_API_KEY"]  # 그 뒤 서버 설정에서 빠졌다
+        fakes.fail_on_call = None
+        response = client.post(f"/api/jobs/{job_id}/resume", json={"accepted_estimate_usd": 1.0})
+        assert response.status_code == 503 and "ANTHROPIC_API_KEY" not in response.text
+        assert client.get(f"/api/jobs/{job_id}").json()["status"] == "failed"
+        assert fakes.calls == calls and client.get("/api/me").json()["spent_usd"] == spent

@@ -9,6 +9,8 @@ KEYS = {"REDUCTO_API_KEY": "rk-test-REDUCTO-0123456789abcdef", "LLAMA_CLOUD_API_
 JEV_KEY = "jev-test-JEV-0123456789abcdef"
 ANTHROPIC_KEY = "sk-ant-test-ANTHROPIC-0123456789"
 ALL_SECRETS = [*KEYS.values(), JEV_KEY, ANTHROPIC_KEY]
+# 서버가 환경 변수/.env에서 읽는 키(Settings.keys). 요청에는 키를 담지 않는다
+SERVER_KEYS = {**KEYS, "JEV_API_KEY": JEV_KEY, "ANTHROPIC_API_KEY": ANTHROPIC_KEY}
 
 
 def pdf_bytes(pages: int = 3) -> bytes:
@@ -54,9 +56,6 @@ def job_body(upload_id, **changes):
         "tolerance": 0.02,
         "max_iterations": 3,
         "accepted_estimate_usd": 1.0,
-        "keys": dict(KEYS),
-        "jev_key": JEV_KEY,
-        "anthropic_key": ANTHROPIC_KEY,
     }
     return {**body, **changes}
 
@@ -76,3 +75,18 @@ def wait_status(client, job_id, *statuses, timeout=5.0):
             return body
         time.sleep(0.01)
     raise AssertionError(f"{statuses}가 되지 않았다: {body['status']}")
+
+
+class ManualSubmitter:
+    """작업을 받아 두기만 한다. 시험이 `run_all`로 돌릴 때까지 작업은 queued로 남는다."""
+
+    def __init__(self):
+        self.pending = []
+
+    def submit(self, fn) -> None:
+        self.pending.append(fn)
+
+    def run_all(self) -> None:
+        pending, self.pending = self.pending, []
+        for fn in pending:
+            fn()

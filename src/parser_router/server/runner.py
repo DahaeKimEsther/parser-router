@@ -15,6 +15,7 @@ from parser_router.errors import RouterError
 from parser_router.sampling import SamplePage
 from parser_router.server import store as states
 from parser_router.server.config import MAX_CONCURRENT_JOBS
+from parser_router.server.db import Database
 from parser_router.server.engine import (
     SearchEngine,
     SearchRequest,
@@ -25,6 +26,8 @@ from parser_router.server.logs import job_context, logger
 from parser_router.server.page_images import render_page_images
 from parser_router.server.store import JobStore
 from parser_router.server.uploads import UploadStore
+
+LIMIT_REASON = "남은 한도가 부족해 멈췄습니다"
 
 
 class ThreadSubmitter:
@@ -48,17 +51,17 @@ def scrub(message: str, secrets: Secrets, data_dir: Path, names: dict[str, str])
     return message[:500]
 
 
-def run_job(job_id: str, store: JobStore, engine: SearchEngine, uploads: UploadStore, secrets: Secrets, data_dir: Path) -> None:
+def run_job(job_id: str, store: JobStore, engine: SearchEngine, uploads: UploadStore, db: Database, secrets: Secrets, data_dir: Path) -> None:
     """작업 스레드에서 돈다. 어떤 오류도 밖으로 내지 않고 상태(failed)로 남긴다."""
     with job_context(job_id):
         try:
-            _run(job_id, store, engine, uploads, secrets, data_dir)
+            _run(job_id, store, engine, uploads, db, secrets, data_dir)
         except Exception as error:  # noqa: BLE001 - 작업 스레드는 어떤 오류도 failed 상태로 남겨야 한다
             store.transition(job_id, (states.QUEUED, states.RUNNING, states.STOPPING), states.FAILED, "서버 내부 오류입니다.")
             logger.error("작업 실패: %s", type(error).__name__)  # 원인 글에 파일 이름 등이 있을 수 있어 종류만 남긴다
 
 
-def _run(job_id: str, store: JobStore, engine: SearchEngine, uploads: UploadStore, secrets: Secrets, data_dir: Path) -> None:
+def _run(job_id: str, store: JobStore, engine: SearchEngine, uploads: UploadStore, db: Database, secrets: Secrets, data_dir: Path) -> None:
     if not store.transition(job_id, (states.QUEUED,), states.RUNNING):
         # 대기 중에 중단됐다(stopping). 엔진을 부르지 않고 멈춘다.
         store.transition(job_id, (states.STOPPING,), states.STOPPED)
@@ -74,10 +77,39 @@ def _run(job_id: str, store: JobStore, engine: SearchEngine, uploads: UploadStor
     )
     logger.info("작업 시작: 쪽 %d개", len(request.samples))
     render_page_images(request.samples, request.store_dir)  # 화면의 '원본 쪽' 그림. 엔진은 그림을 저장하지 않는다
+    paid = engine.kind == "real"  # 가짜 엔진은 돈이 나가지 않아 차감하지 않는다
+    estimate = engine.estimate(list(request.samples), view.spec.cheap, view.spec.expensive)
+    one_page = (estimate.parsers_usd + estimate.jev_usd_approx) / estimate.pages
+    over_limit = []
+
+    def on_progress(event: dict) -> None:
+        if event.get("type") == "stopped" and over_limit:
+            event = {**event, "stop_reason": LIMIT_REASON}
+        store.add_event(job_id, event)
+        if paid:
+            store.charge(job_id, event.get("cost_usd", 0.0) if event.get("type") == "questions_added" else 0.0)
+
+    def should_stop() -> bool:
+        if store.should_stop(job_id):
+            return True
+        if paid and not over_limit:
+            try:
+                user = db.user(view.user_id)
+                if user.spent_usd + one_page > user.limit_usd + 1e-9:
+                    over_limit.append(True)
+            except Exception as error:  # noqa: BLE001 - 엔진은 should_stop의 예외를 삼키고 계속하므로, 확인하지 못하면 멈춘다
+                logger.error("한도 확인 실패, 멈춥니다: %s", type(error).__name__)
+                over_limit.append(True)
+        return bool(over_limit)
+
     try:
-        result = engine.search(request, secrets, lambda event: store.add_event(job_id, event), lambda: store.should_stop(job_id))
+        try:
+            result = engine.search(request, secrets, on_progress, should_stop)
+        finally:
+            if paid:
+                store.charge(job_id)  # 실패하거나 멈춰도 받은 결과의 비용은 차감한다
     except SearchStopped:
-        store.transition(job_id, (states.RUNNING, states.STOPPING), states.STOPPED)
+        store.transition(job_id, (states.RUNNING, states.STOPPING), states.STOPPED, LIMIT_REASON if over_limit else None)
         logger.info("중단됨")
         return
     except RouterError as error:
