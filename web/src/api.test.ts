@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { ApiError, createApi, deleteJobAndUpload, type JobState, type JobStatus, MAX_POLL_FAILURES, mergeJob, POLL_MS, pollJob, resumeJob } from './api'
+import { ApiError, createApi, deleteJobAndUnusedUpload, type JobState, type JobStatus, MAX_POLL_FAILURES, mergeJob, POLL_MS, pollJob, resumeJob } from './api'
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
@@ -46,12 +46,20 @@ describe('요청', () => {
     expect(call().headers.has('Content-Type')).toBe(false)
   })
 
-  it('키는 본문에만 들어가고 주소와 헤더에는 없다', async () => {
+  it('이어하기 본문에는 확인한 금액만 담는다', async () => {
     fetchMock.mockResolvedValue(json({ job_id: 'j_1', status: 'queued' }))
-    await createApi('c').resume('j_1', { keys: { A: 'secret-1' }, jev_key: 'secret-2', anthropic_key: '', accepted_estimate_usd: 1 })
+    await createApi('c').resume('j_1', { accepted_estimate_usd: 1 })
     expect(call().url).toBe('/api/jobs/j_1/resume')
-    expect(JSON.stringify([...call().headers])).not.toContain('secret')
-    expect(String(call().init.body)).toContain('secret-1')
+    expect(JSON.parse(String(call().init.body))).toEqual({ accepted_estimate_usd: 1 })
+  })
+
+  it('내 정보와 작업 목록을 읽는다', async () => {
+    const me = { name: 'default', limit_usd: 1, spent_usd: 0.25, remaining_usd: 0.75 }
+    const jobs = [{ job_id: 'j_1', upload_id: 'u_1', status: 'finished', files: ['a.pdf'], pages: 2, cheap: 'a', expensive: 'b', created_at: '2026-12-26T14:10:05+09:00' }]
+    fetchMock.mockResolvedValueOnce(json(me)).mockResolvedValueOnce(json({ jobs }))
+    expect(await createApi('c').me()).toEqual(me)
+    expect(await createApi('c').jobs()).toEqual(jobs)
+    expect(fetchMock.mock.calls.map(([url]) => String(url))).toEqual(['/api/me', '/api/jobs'])
   })
 })
 
@@ -102,59 +110,78 @@ function state(status: JobStatus, ns: number[], next_after: number): JobState {
 
 describe('지우기', () => {
   const gone = () => json({ error: { code: 'not_found', message: '없음' } }, 404)
-  const requests = () => fetchMock.mock.calls.map(([url, init]) => `${init!.method} ${String(url)}`)
+  const empty = () => new Response(null, { status: 204 })
+  const list = (...uploads: string[]) => json({ jobs: uploads.map((upload_id, i) => ({ job_id: `j_${i + 9}`, upload_id })) })
+  const requests = () => fetchMock.mock.calls.map(([url, init]) => `${init?.method ?? 'GET'} ${String(url)}`)
 
-  it('작업을 먼저, 올린 문서를 다음에 지운다', async () => {
-    fetchMock.mockImplementation(async () => new Response(null, { status: 204 }))
-    await deleteJobAndUpload(createApi('c'), 'j_1', 'u_1')
-    expect(requests()).toEqual(['DELETE /api/jobs/j_1', 'DELETE /api/uploads/u_1'])
-    expect(call(1).headers.get('X-Access-Code')).toBe('c')
+  it('작업을 지운 뒤 같은 문서를 쓰는 작업이 없으면 올린 문서도 지운다', async () => {
+    fetchMock.mockResolvedValueOnce(empty()).mockResolvedValueOnce(list('u_2')).mockResolvedValueOnce(empty())
+    expect(await deleteJobAndUnusedUpload(createApi('c'), 'j_1', 'u_1')).toBe(true)
+    expect(requests()).toEqual(['DELETE /api/jobs/j_1', 'GET /api/jobs', 'DELETE /api/uploads/u_1'])
+    expect(call(2).headers.get('X-Access-Code')).toBe('c')
+  })
+
+  it('같은 문서를 쓰는 다른 작업이 있으면 올린 문서는 남긴다', async () => {
+    fetchMock.mockResolvedValueOnce(empty()).mockResolvedValueOnce(list('u_1'))
+    expect(await deleteJobAndUnusedUpload(createApi('c'), 'j_1', 'u_1')).toBe(false)
+    expect(requests()).toEqual(['DELETE /api/jobs/j_1', 'GET /api/jobs'])
+  })
+
+  it('목록을 본 직후 같은 문서로 새 작업이 생겨 문서 지우기가 거절되면(409) 작업만 지운 것으로 본다', async () => {
+    const inUse = json({ error: { code: 'conflict', message: '이 업로드를 쓰는 작업이 있습니다.' } }, 409)
+    fetchMock.mockResolvedValueOnce(empty()).mockResolvedValueOnce(list()).mockResolvedValueOnce(inUse)
+    expect(await deleteJobAndUnusedUpload(createApi('c'), 'j_1', 'u_1')).toBe(false)
+    expect(requests()).toEqual(['DELETE /api/jobs/j_1', 'GET /api/jobs', 'DELETE /api/uploads/u_1'])
+  })
+
+  it('문서 지우기의 다른 오류는 그대로 알린다', async () => {
+    fetchMock.mockResolvedValueOnce(empty()).mockResolvedValueOnce(list()).mockResolvedValueOnce(json({ error: { code: 'internal', message: '오류' } }, 500))
+    await expect(deleteJobAndUnusedUpload(createApi('c'), 'j_1', 'u_1')).rejects.toMatchObject({ status: 500, code: 'internal' })
   })
 
   it('이미 지워진 것(404)은 넘어간다', async () => {
-    fetchMock.mockImplementation(async () => gone())
-    await deleteJobAndUpload(createApi('c'), 'j_1', 'u_1')
-    expect(requests()).toHaveLength(2)
+    fetchMock.mockResolvedValueOnce(gone()).mockResolvedValueOnce(list()).mockResolvedValueOnce(gone())
+    expect(await deleteJobAndUnusedUpload(createApi('c'), 'j_1', 'u_1')).toBe(true)
+    expect(requests()).toHaveLength(3)
   })
 
   it('작업을 지우지 못하면(409) 올린 문서는 건드리지 않고 알린다', async () => {
     fetchMock.mockImplementation(async () => json({ error: { code: 'conflict', message: '도는 중' } }, 409))
-    await expect(deleteJobAndUpload(createApi('c'), 'j_1', 'u_1')).rejects.toMatchObject({ code: 'conflict' })
+    await expect(deleteJobAndUnusedUpload(createApi('c'), 'j_1', 'u_1')).rejects.toMatchObject({ code: 'conflict' })
     expect(requests()).toEqual(['DELETE /api/jobs/j_1'])
   })
 
   it('문서 지우기가 실패하면 알리고, 다시 부르면 이미 지운 작업은 넘어간다', async () => {
     const api = createApi('c')
-    fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 })).mockRejectedValueOnce(new TypeError('x'))
-    await expect(deleteJobAndUpload(api, 'j_1', 'u_1')).rejects.toMatchObject({ code: 'unreachable' })
-    fetchMock.mockResolvedValueOnce(gone()).mockResolvedValueOnce(new Response(null, { status: 204 }))
-    await deleteJobAndUpload(api, 'j_1', 'u_1')
+    fetchMock.mockResolvedValueOnce(empty()).mockResolvedValueOnce(list()).mockRejectedValueOnce(new TypeError('x'))
+    await expect(deleteJobAndUnusedUpload(api, 'j_1', 'u_1')).rejects.toMatchObject({ code: 'unreachable' })
+    fetchMock.mockResolvedValueOnce(gone()).mockResolvedValueOnce(list()).mockResolvedValueOnce(empty())
+    await deleteJobAndUnusedUpload(api, 'j_1', 'u_1')
     expect(requests().at(-1)).toBe('DELETE /api/uploads/u_1')
   })
 })
 
 describe('resumeJob', () => {
-  const keys = { keys: { A: 'secret' }, jev_key: 'secret', anthropic_key: '' }
   const tooLow = (amount: string) =>
     json({ error: { code: 'estimate_changed', message: `추정 비용이 확인한 금액보다 커졌습니다(지금 $${amount}). 다시 확인해 주세요.` } }, 422)
 
   it('확인한 금액보다 크면 시작하지 않고 지금 금액을 돌려준다', async () => {
     fetchMock.mockResolvedValueOnce(tooLow('0.056683')).mockResolvedValueOnce(tooLow('6.8e-05'))
-    expect(await resumeJob(createApi('c'), 'j_1', keys, 0)).toBe(0.056683)
-    expect(JSON.parse(String(call().init.body))).toEqual({ ...keys, accepted_estimate_usd: 0 })
-    expect(await resumeJob(createApi('c'), 'j_1', keys, 0)).toBe(0.000068)
+    expect(await resumeJob(createApi('c'), 'j_1', 0)).toBe(0.056683)
+    expect(JSON.parse(String(call().init.body))).toEqual({ accepted_estimate_usd: 0 })
+    expect(await resumeJob(createApi('c'), 'j_1', 0)).toBe(0.000068)
   })
 
   it('시작했으면 null이다', async () => {
     fetchMock.mockResolvedValue(json({ job_id: 'j_1', status: 'queued' }, 202))
-    expect(await resumeJob(createApi('c'), 'j_1', keys, 0.056683)).toBeNull()
+    expect(await resumeJob(createApi('c'), 'j_1', 0.056683)).toBeNull()
   })
 
   it('다른 오류와 금액을 읽을 수 없는 422는 그대로 알린다', async () => {
     fetchMock.mockResolvedValueOnce(json({ error: { code: 'conflict', message: '$5' } }, 409))
-    await expect(resumeJob(createApi('c'), 'j_1', keys, 0)).rejects.toMatchObject({ code: 'conflict' })
+    await expect(resumeJob(createApi('c'), 'j_1', 0)).rejects.toMatchObject({ code: 'conflict' })
     fetchMock.mockResolvedValueOnce(json({ error: { code: 'estimate_changed', message: '커졌습니다' } }, 422))
-    await expect(resumeJob(createApi('c'), 'j_1', keys, 0)).rejects.toMatchObject({ code: 'estimate_changed' })
+    await expect(resumeJob(createApi('c'), 'j_1', 0)).rejects.toMatchObject({ code: 'estimate_changed' })
   })
 })
 

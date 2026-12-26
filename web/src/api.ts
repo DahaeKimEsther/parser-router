@@ -1,16 +1,13 @@
 // 규칙 찾기 서버(FastAPI) 요청. 형식은 docs/2026-12-19-backend-api-spec.html, 서버 설명은 docs/server.md.
-// 사용자 API 키는 요청 본문으로만 보낸다. 이 파일은 키를 저장하거나 콘솔·오류 글에 쓰지 않는다.
+// 파서와 Jev 키는 서버가 가지고 있어 화면은 키를 다루지 않는다. 비용은 접속 코드마다 정한 한도 안에서만 쓴다.
 
 export interface ParserInfo {
   name: string
-  key_name: string
   cost_per_page: number
 }
 
 export interface ParserList {
   parsers: ParserInfo[]
-  jev_key_name: string
-  anthropic_key_name: string
   /** 서버가 쓰는 엔진. 이 값을 보내지 않는 서버도 있다. */
   engine?: 'fake' | 'real'
 }
@@ -41,20 +38,22 @@ export interface Estimate {
   note: string
 }
 
-export interface KeyFields {
-  keys: Record<string, string>
-  jev_key: string
-  anthropic_key: string
-}
-
-export interface JobRequest extends EstimateRequest, KeyFields {
+export interface JobRequest extends EstimateRequest {
   tolerance: number
   max_iterations: number
   accepted_estimate_usd: number
 }
 
-export interface ResumeRequest extends KeyFields {
+export interface ResumeRequest {
   accepted_estimate_usd: number
+}
+
+/** 접속 코드의 계정과 한도. remaining_usd는 한도에서 쓴 금액을 뺀 값이다. */
+export interface Me {
+  name: string
+  limit_usd: number
+  spent_usd: number
+  remaining_usd: number
 }
 
 export type JobStatus = 'queued' | 'running' | 'stopping' | 'stopped' | 'finished' | 'failed'
@@ -74,10 +73,23 @@ export interface JobEvent {
   stop_reason?: string
 }
 
+/** 내 문서 목록의 한 줄. files는 고른 쪽이 있는 파일 이름이고, 올린 문서를 지운 작업은 빈 목록이다. */
+export interface JobSummary {
+  job_id: string
+  upload_id: string
+  status: JobStatus
+  files: string[]
+  pages: number
+  cheap: string
+  expensive: string
+  /** 서버 시각(ISO 8601, 예: 2026-12-26T14:10:05+09:00) */
+  created_at: string
+}
+
 export interface JobState {
   job_id: string
   status: JobStatus
-  // 작업 설정. 이어하기에 필요한 키를 묻고, 작업과 함께 올린 문서를 지우는 데 쓴다.
+  // 작업 설정. 작업과 함께 올린 문서를 지우는 데 쓴다.
   upload_id: string
   cheap: string
   expensive: string
@@ -204,6 +216,8 @@ export function createApi(accessCode: string, onUnauthorized?: () => void) {
 
   return {
     parsers: () => get<ParserList>('/parsers'),
+    me: (signal?: AbortSignal) => get<Me>('/me', signal),
+    jobs: async (signal?: AbortSignal) => (await get<{ jobs: JobSummary[] }>('/jobs', signal)).jobs,
     upload: async (files: File[]) => {
       const form = new FormData()
       for (const f of files) form.append('files', f)
@@ -228,11 +242,20 @@ export function createApi(accessCode: string, onUnauthorized?: () => void) {
 export type Api = ReturnType<typeof createApi>
 
 /**
- * 작업을 지우고 올린 문서도 지운다. 문서 지우기만 실패했을 때 다시 부르면 이미 지운 작업은 건너뛴다.
+ * 작업을 지우고, 같은 올린 문서를 쓰는 작업이 더는 없으면 그 문서도 지운다. 문서를 지웠으면 true.
+ * 목록을 본 직후 같은 문서로 새 작업이 생기면 서버가 문서 지우기를 거절하므로(409) 작업만 지운 것(false)으로 본다.
+ * 문서 지우기만 실패했을 때 다시 부르면 이미 지운 작업은 건너뛴다.
  */
-export async function deleteJobAndUpload(api: Pick<Api, 'deleteJob' | 'deleteUpload'>, jobId: string, uploadId: string): Promise<void> {
+export async function deleteJobAndUnusedUpload(api: Pick<Api, 'deleteJob' | 'deleteUpload' | 'jobs'>, jobId: string, uploadId: string): Promise<boolean> {
   await api.deleteJob(jobId)
-  await api.deleteUpload(uploadId)
+  if ((await api.jobs()).some((j) => j.upload_id === uploadId)) return false
+  try {
+    await api.deleteUpload(uploadId)
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 409) return false
+    throw e
+  }
+  return true
 }
 
 /**
@@ -240,9 +263,9 @@ export async function deleteJobAndUpload(api: Pick<Api, 'deleteJob' | 'deleteUpl
  * accepted를 0으로 부르면 시작하지 않고 금액만 알 수 있다(샘플이 2쪽 이상이라 추정은 항상 0보다 크다).
  * 작업 상태 응답에 쪽 목록이 없어 새 탭에서는 POST /api/estimate를 부를 수 없고, 금액은 오류 글에만 있다(server/app.py의 _check_accepted).
  */
-export async function resumeJob(api: Pick<Api, 'resume'>, jobId: string, keys: KeyFields, accepted: number): Promise<number | null> {
+export async function resumeJob(api: Pick<Api, 'resume'>, jobId: string, accepted: number): Promise<number | null> {
   try {
-    await api.resume(jobId, { ...keys, accepted_estimate_usd: accepted })
+    await api.resume(jobId, { accepted_estimate_usd: accepted })
     return null
   } catch (e) {
     const amount = e instanceof ApiError && e.code === 'estimate_changed' ? /\$(\d[\d.]*(?:e-?\d+)?)/.exec(e.message) : null

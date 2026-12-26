@@ -1,19 +1,21 @@
 import { useEffect, useState } from 'react'
-import { type Api, deleteJobAndUpload, isSettled, type JobState, type ParserList, pollJob, type PollFailure, resumeJob, type RuleResult } from '../../api'
-import { rulePagesHref } from '../../route'
-import { eventText, keyFields, missingKeys, money, NO_UPLOAD, questionLabel, rate, requiredKeys, ruleText, savingsText, STATUS_LABEL, UPLOAD_WARNING } from '../../rule'
+import { type Api, deleteJobAndUnusedUpload, isSettled, type JobState, pollJob, type PollFailure, resumeJob, type RuleResult } from '../../api'
+import { DOCS_HREF, rulePagesHref } from '../../route'
+import { eventText, JOB_DELETE_WARNING, money, questionLabel, rate, ruleText, savingsText, STATUS_LABEL } from '../../rule'
 import { DeleteButton } from './DeleteButton'
-import { KeyInputs } from './KeyInputs'
-import type { DraftProps } from './RuleApp'
+import { StepHeader } from './StepHeader'
 import { messageOf, useLoad } from './useLoad'
 
-/** 진행 상황과 결과. 작업 번호가 바뀌면 부모가 key로 새로 만든다. */
-export function RuleJob({ api, list, jobId, draft, setDraft }: { api: Api; list: ParserList; jobId: string } & DraftProps) {
+/**
+ * ② 진행과 ③ 결과. 작업 번호가 바뀌면 부모가 key로 새로 만든다.
+ * 작업은 서버에서 돌고 상태와 기록도 서버에 있어, 다른 화면에 다녀오면 처음부터 다시 읽어 이어 보인다.
+ */
+export function RuleJob({ api, jobId }: { api: Api; jobId: string }) {
   const [job, setJob] = useState<JobState | null>(null)
   const [error, setError] = useState<{ message: string; failure: PollFailure } | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
   const [round, setRound] = useState(0) // 이어하거나 '다시 시도'를 누르면 다시 묻기 시작한다
-  const [deleted, setDeleted] = useState(false)
+  const [deleted, setDeleted] = useState<'with-pdf' | 'job-only' | null>(null)
 
   useEffect(() => {
     const leave = new AbortController()
@@ -34,8 +36,8 @@ export function RuleJob({ api, list, jobId, draft, setDraft }: { api: Api; list:
     return (
       <>
         <h1>지웠습니다</h1>
-        <p>작업과 올린 문서를 서버에서 지웠습니다.</p>
-        <a href="#/rule">새로 찾기</a>
+        <p>{deleted === 'with-pdf' ? '결과와 올린 PDF를 서버에서 지웠습니다.' : '결과를 지웠습니다. 올린 PDF는 다른 작업도 쓰고 있어 남겼습니다.'}</p>
+        <a href={DOCS_HREF}>← 내 문서</a>
       </>
     )
   }
@@ -55,14 +57,16 @@ export function RuleJob({ api, list, jobId, draft, setDraft }: { api: Api; list:
           다시 시도
         </button>
       )}
-      {error.failure === 'stop' && !job && (
-        <p className="note">
-          서버를 다시 켜면 진행 중이던 작업은 사라집니다. <a href="#/rule">새로 찾기</a>
-        </p>
-      )}
     </div>
   )
-  if (!job) return pollError ?? <p className="muted">진행 상황을 읽는 중…</p>
+  if (!job) {
+    return (
+      <>
+        <StepHeader step={2} />
+        {pollError ?? <p className="muted">진행 상황을 읽는 중…</p>}
+      </>
+    )
+  }
 
   const { status, progress } = job
   const stop = async () => {
@@ -77,7 +81,8 @@ export function RuleJob({ api, list, jobId, draft, setDraft }: { api: Api; list:
 
   return (
     <>
-      <h1>규칙 찾기: {STATUS_LABEL[status]}</h1>
+      <StepHeader step={status === 'finished' ? 3 : 2} />
+      <h1>{STATUS_LABEL[status]}</h1>
       {pollError}
       <section className="rule-step">
         <dl className="facts">
@@ -107,6 +112,7 @@ export function RuleJob({ api, list, jobId, draft, setDraft }: { api: Api; list:
               </button>{' '}
               <span className="note">지금 처리 중인 쪽은 끝까지 하고 멈춥니다. 그 쪽의 비용은 나갑니다.</span>
             </p>
+            <p className="note">다른 화면에 가도 서버에서 계속 진행합니다. 내 문서에서 다시 들어올 수 있습니다.</p>
           </>
         )}
         {job.error && <p className="error" role="alert">{job.error}</p>}
@@ -118,10 +124,7 @@ export function RuleJob({ api, list, jobId, draft, setDraft }: { api: Api; list:
         <>
           <Resume
             api={api}
-            list={list}
             job={job}
-            draft={draft}
-            setDraft={setDraft}
             onResumed={() => {
               setJob({ ...job, status: 'queued', error: undefined })
               setRound((r) => r + 1)
@@ -149,13 +152,9 @@ export function RuleJob({ api, list, jobId, draft, setDraft }: { api: Api; list:
         <section className="rule-step">
           <h2>지우기</h2>
           <DeleteButton
-            label="작업과 올린 문서 지우기"
-            confirmText={`이 작업의 결과와 쪽 이미지를 서버에서 지웁니다.\n\n${UPLOAD_WARNING}`}
-            onDelete={async () => {
-              await deleteJobAndUpload(api, jobId, job.upload_id)
-              setDraft((d) => (d.upload?.upload_id === job.upload_id ? { ...d, ...NO_UPLOAD } : d))
-              setDeleted(true)
-            }}
+            label="이 문서 지우기"
+            confirmText={JOB_DELETE_WARNING}
+            onDelete={async () => setDeleted((await deleteJobAndUnusedUpload(api, jobId, job.upload_id)) ? 'with-pdf' : 'job-only')}
           />
         </section>
       )}
@@ -163,19 +162,17 @@ export function RuleJob({ api, list, jobId, draft, setDraft }: { api: Api; list:
   )
 }
 
-function Resume({ api, list, job, draft, setDraft, onResumed }: { api: Api; list: ParserList; job: JobState; onResumed: () => void } & DraftProps) {
+function Resume({ api, job, onResumed }: { api: Api; job: JobState; onResumed: () => void }) {
   const [amount, setAmount] = useState<number | null>(null) // 서버가 알려 준 지금 추정 비용
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const parsers = [job.cheap, job.expensive]
-  const missing = missingKeys(list, parsers, draft.keys)
 
   // 금액을 확인하기 전에는 0으로 불러 금액만 받는다. 확인한 뒤에도 그사이 올랐으면 새 금액을 다시 확인받는다.
   const resume = async () => {
     setBusy(true)
     setError(null)
     try {
-      const current = await resumeJob(api, job.job_id, keyFields(list, parsers, draft.keys), amount ?? 0)
+      const current = await resumeJob(api, job.job_id, amount ?? 0)
       if (current == null) return onResumed()
       setAmount(current)
     } catch (e) {
@@ -188,8 +185,6 @@ function Resume({ api, list, job, draft, setDraft, onResumed }: { api: Api; list
     <section className="rule-step">
       <h2>이어하기</h2>
       <p>저장된 쪽은 건너뛰고 나머지만 합니다.</p>
-      <KeyInputs list={list} required={requiredKeys(list, parsers)} draft={draft} setDraft={setDraft} />
-      {missing.length > 0 && <p className="muted">키를 넣어 주세요: {missing.join(', ')}</p>}
       {amount != null && (
         <p>
           지금 추정 비용은 <strong>{money(amount)}</strong>입니다.{' '}
@@ -199,7 +194,7 @@ function Resume({ api, list, job, draft, setDraft, onResumed }: { api: Api; list
         </p>
       )}
       {error && <p className="error" role="alert">{error}</p>}
-      <button type="button" className="primary" disabled={busy || missing.length > 0} onClick={() => void resume()}>
+      <button type="button" className="primary" disabled={busy} onClick={() => void resume()}>
         {busy ? '확인하는 중…' : amount == null ? '이어할 비용 보기' : `${money(amount)}를 확인했고, 이어합니다`}
       </button>
     </section>

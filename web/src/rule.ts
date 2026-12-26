@@ -1,11 +1,11 @@
 // 규칙 찾기 화면의 순수 함수: 입력 검사, 요청 만들기, 쉬운 말로 바꾸기, 쪽 거르기.
-import type { Estimate, EstimateRequest, JobEvent, JobStatus, KeyFields, PageRef, ParserList, RuleResult, SamplePageItem, UploadResult } from './api'
+import type { Estimate, EstimateRequest, JobEvent, JobStatus, JobSummary, PageRef, ParserList, RuleResult, SamplePageItem, UploadResult } from './api'
 
 /** 샘플 최소 쪽 수. 서버도 같은 값으로 막는다. */
 export const MIN_PAGES = 2
 export const MAX_ITERATIONS = 3
 
-/** 시작 전까지의 입력. 키가 들어 있으므로 저장소·주소·콘솔에 쓰지 않는다. */
+/** 시작 전까지의 입력. 메모리에만 두어 새로고침하면 사라진다. */
 export interface Draft {
   upload: UploadResult | null
   picked: PageRef[]
@@ -14,8 +14,6 @@ export interface Draft {
   /** 퍼센트로 적은 글. 처음 값은 정하지 않아 비워 둔다. */
   tolerance: string
   iterations: number
-  /** 키 이름 → 값 */
-  keys: Record<string, string>
   /** 추정한 조건(estimateKey)과 그 결과. 조건이 바뀌면 다시 추정해야 한다. */
   estimated: { key: string; estimate: Estimate } | null
 }
@@ -27,17 +25,19 @@ export const EMPTY_DRAFT: Draft = {
   expensive: '',
   tolerance: '',
   iterations: MAX_ITERATIONS,
-  keys: {},
   estimated: null,
 }
 
 // ---- 지우기 ----
 
-/** 올린 문서를 지우면 그 문서로 한 다른 작업에도 영향이 있다(서버가 쪽 목록과 이어하기에 올린 문서를 쓴다). */
-export const UPLOAD_WARNING =
-  '올린 문서를 서버에서 지웁니다. 되돌릴 수 없습니다. 같은 문서로 한 다른 작업이 있으면 그 작업의 쪽 비교와 이어하기도 할 수 없게 됩니다.'
+/** 입력 화면에서 올린 문서는 아직 어느 작업도 쓰지 않는다(시작하면 입력을 비운다). */
+export const UPLOAD_WARNING = '올린 문서를 서버에서 지웁니다. 되돌릴 수 없습니다.'
 
-/** 문서를 지운 뒤의 입력. 파서, 허용 오차, 키는 그대로 둔다. */
+/** 작업 지우기. 올린 문서는 서버가 쪽 비교와 이어하기에 쓰므로, 같은 문서를 쓰는 다른 작업이 있으면 남긴다. */
+export const JOB_DELETE_WARNING =
+  '이 문서의 결과와 쪽 이미지를 서버에서 지웁니다. 되돌릴 수 없습니다. 올린 PDF는 같은 PDF를 쓰는 다른 작업이 없을 때만 함께 지웁니다.'
+
+/** 올린 문서를 비운 입력. 파서와 허용 오차는 그대로 둔다. 문서를 지웠을 때와 작업을 시작했을 때 쓴다. */
 export const NO_UPLOAD = { upload: null, picked: [], estimated: null }
 
 // ---- 쪽 고르기 ----
@@ -76,12 +76,13 @@ export function estimateProblems(draft: Draft, list: ParserList): string[] {
   return out
 }
 
-/** 시작에 더 필요한 것. */
-export function startProblems(draft: Draft, list: ParserList): string[] {
+/** 시작에 더 필요한 것. remaining은 남은 금액이고, 모르면 null이다(그때는 서버가 막는다). */
+export function startProblems(draft: Draft, estimate: Estimate, remaining: number | null): string[] {
   const out: string[] = []
   if (parseTolerance(draft.tolerance) == null) out.push('허용 오차를 0~100 사이 숫자로 적어 주세요.')
-  const missing = missingKeys(list, [draft.cheap, draft.expensive], draft.keys)
-  if (missing.length) out.push(`키를 넣어 주세요: ${missing.join(', ')}`)
+  if (remaining != null && estimate.total_usd_approx > remaining + 1e-9) {
+    out.push(`추정 비용 ${money(estimate.total_usd_approx)}이 남은 금액 ${money(remaining)}보다 커서 시작할 수 없습니다. 쪽을 줄이거나 다른 파서를 골라 주세요.`)
+  }
   return out
 }
 
@@ -102,25 +103,35 @@ export function currentEstimate(draft: Draft): Estimate | null {
   return draft.estimated?.key === estimateKey(draft) ? draft.estimated.estimate : null
 }
 
-/** 꼭 필요한 키 이름: 고른 파서들의 키와 Jev 키. 같은 키를 쓰는 파서는 한 번만 묻는다. */
-export function requiredKeys(list: ParserList, parsers: string[]): string[] {
-  const names = list.parsers.filter((p) => parsers.includes(p.name)).map((p) => p.key_name)
-  return [...new Set([...names, list.jev_key_name])]
+// ---- 내 문서 ----
+
+/** 목록에 보일 문서 이름. 파일이 여럿이면 첫 파일 외 몇 개로 줄인다. */
+export function docTitle(job: Pick<JobSummary, 'files'>): string {
+  const [first, ...rest] = job.files
+  if (!first) return '올린 PDF를 지운 작업'
+  return rest.length ? `${first} 외 ${rest.length}개` : first
 }
 
-/** 아직 비어 있는 필요한 키의 이름(값은 담지 않는다). */
-export function missingKeys(list: ParserList, parsers: string[], keys: Record<string, string>): string[] {
-  return requiredKeys(list, parsers).filter((name) => !keys[name]?.trim())
+/** 서버 시각(2026-12-26T14:10:05+09:00)을 서버 시간대 그대로 12-26 14:10으로 줄인다. */
+export function shortTime(iso: string): string {
+  return /^\d{4}-(\d\d-\d\d)T(\d\d:\d\d)/.exec(iso)?.slice(1).join(' ') ?? iso
 }
 
-/** 입력한 키 가운데 이 작업에 필요한 것만 요청 모양으로 담는다. 빈 키는 넣지 않는다. */
-export function keyFields(list: ParserList, parsers: string[], keys: Record<string, string>): KeyFields {
-  const value = (name: string) => keys[name]?.trim() ?? ''
-  const names = requiredKeys(list, parsers).filter((name) => name !== list.jev_key_name && value(name))
-  return {
-    keys: Object.fromEntries(names.map((name) => [name, value(name)])),
-    jev_key: value(list.jev_key_name),
-    anthropic_key: value(list.anthropic_key_name),
+export type DocAction = 'progress' | 'resume' | 'result' | 'pages' | 'delete'
+
+/** 상태별 목록 버튼. 올린 PDF를 지운 작업은 쪽 비교와 이어하기를 할 수 없어(서버가 PDF를 다시 읽는다) 그 버튼을 뺀다. */
+export function docActions(job: Pick<JobSummary, 'status' | 'files'>): DocAction[] {
+  const hasPdf = job.files.length > 0
+  switch (job.status) {
+    case 'queued':
+    case 'running':
+    case 'stopping':
+      return ['progress']
+    case 'stopped':
+    case 'failed':
+      return hasPdf ? ['resume', 'delete'] : ['progress', 'delete']
+    case 'finished':
+      return hasPdf ? ['result', 'pages', 'delete'] : ['result', 'delete']
   }
 }
 

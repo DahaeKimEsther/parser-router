@@ -827,3 +827,114 @@ mark.w-llama {
   padding-top: 8px;
   padding-bottom: 8px;
 }
+
+/* ---- 내 문서와 단계 ---- */
+.rule-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  max-width: 960px;
+}
+
+.rule-steps {
+  display: flex;
+  gap: 8px;
+  max-width: 960px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.rule-steps li {
+  flex: 1;
+  text-align: center;
+  padding: 4px;
+  border-bottom: 3px solid var(--line);
+  color: var(--muted);
+}
+
+.rule-steps li.now {
+  border-color: var(--accent);
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.rule-docs {
+  max-width: 960px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rule-doc {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 10px 12px;
+  margin: 8px 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.rule-doc .grow {
+  flex: 1;
+  min-width: 220px;
+}
+
+.rule-doc .error {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.rule-empty {
+  max-width: 960px;
+  padding: 32px 12px;
+  text-align: center;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+}
+
+.rule-btn,
+.rule-doc button,
+.rule-head ~ div[role='alert'] button {
+  display: inline-block;
+  font: inherit;
+  padding: 5px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--fg);
+  cursor: pointer;
+}
+
+.rule-btn:hover {
+  text-decoration: none;
+  border-color: var(--accent);
+}
+
+.rule-btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.rule-doc button.danger {
+  border-color: var(--warn);
+  color: var(--warn);
+}
+
+.status-finished {
+  color: var(--mini);
+}
+
+.status-queued,
+.status-running,
+.status-stopping {
+  color: var(--r1);
+}
+
+.status-failed {
+  color: var(--warn);
+}

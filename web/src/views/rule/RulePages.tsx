@@ -1,5 +1,5 @@
 import type { Api } from '../../api'
-import { ruleJobHref, rulePageHref, rulePagesHref } from '../../route'
+import { DOCS_HREF, ruleJobHref, rulePageHref, rulePagesHref } from '../../route'
 import { filterSamplePages, PAGE_FILTERS, type PageFilter, rate } from '../../rule'
 import { useLoad } from './useLoad'
 
@@ -14,7 +14,7 @@ export function RulePages({ api, jobId, filter }: { api: Api; jobId: string; fil
   return (
     <>
       <p>
-        <a href={ruleJobHref(jobId)}>← 진행과 결과</a>
+        <a href={DOCS_HREF}>← 내 문서</a> · <a href={ruleJobHref(jobId)}>진행과 결과</a>
       </p>
       <h1>쪽마다 두 파서의 차이</h1>
       <p className="note">{DIFFERENCE_NOTE}</p>

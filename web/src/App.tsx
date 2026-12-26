@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { DATA_ROOT, type EvalData, IS_SAMPLE, latestOnly, loadRunData, loadRuns, pickRun, runBase } from './data'
-import { type EvalRoute, isRuleRoute, pagesHref, replaceRunParam, useRoute, useRunParam } from './route'
+import { DOCS_HREF, EVAL_HREF, type EvalRoute, isRuleRoute, pagesHref, replaceRunParam, useRoute, useRunParam } from './route'
 import { EMPTY_DRAFT } from './rule'
 import type { RunEntry } from './types'
 import { PageDetailView } from './views/PageDetailView'
@@ -54,7 +54,7 @@ function MissingRuns() {
 
 export default function App() {
   const route = useRoute()
-  // 입력하던 규칙 찾기 조건과 키. 평가 결과 화면에 다녀와도 남도록 여기에 둔다(메모리에만 있어 새로고침하면 사라진다).
+  // 입력하던 새 문서의 조건. 다른 화면에 다녀와도 남도록 여기에 둔다(메모리에만 있어 새로고침하면 사라진다).
   const [draft, setDraft] = useState(EMPTY_DRAFT)
   return isRuleRoute(route) ? <RuleApp route={route} draft={draft} setDraft={setDraft} /> : <EvalApp route={route} />
 }
@@ -95,17 +95,17 @@ function EvalApp({ route }: { route: EvalRoute }) {
   return (
     <>
       <header className="topbar">
-        <a href="#/" className="brand">
+        <a href={EVAL_HREF} className="brand">
           parser-router 결과
         </a>
         <nav>
-          <a href="#/" className={route.view === 'summary' ? 'active' : undefined}>
+          <a href={EVAL_HREF} className={route.view === 'summary' ? 'active' : undefined}>
             요약
           </a>
           <a href={pagesHref('all')} className={route.view !== 'summary' ? 'active' : undefined}>
             페이지
           </a>
-          <a href="#/rule">규칙 찾기</a>
+          <a href={DOCS_HREF}>내 문서</a>
         </nav>
         {selected && <RunSelect runs={runs} selected={selected} onSelect={(id) => selectRun(id, route)} />}
         {IS_SAMPLE && (

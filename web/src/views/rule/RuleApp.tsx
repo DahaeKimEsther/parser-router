@@ -1,15 +1,16 @@
 import { type Dispatch, type SetStateAction, useMemo, useState } from 'react'
 import { type Api, createApi, type ParserList } from '../../api'
-import type { RuleRoute } from '../../route'
+import { DOCS_HREF, type RuleRoute } from '../../route'
 import type { Draft } from '../../rule'
 import { FakeEngineNotice } from './FakeEngineNotice'
+import { MyDocs } from './MyDocs'
 import { RuleJob } from './RuleJob'
 import { RulePageDetail } from './RulePageDetail'
 import { RulePages } from './RulePages'
 import { RuleStart } from './RuleStart'
 import { useLoad } from './useLoad'
 
-// 접속 코드만 탭을 닫을 때까지 둔다. API 키는 어떤 저장소에도 두지 않는다.
+// 접속 코드만 탭을 닫을 때까지 둔다. 문서 목록과 입력은 브라우저에 저장하지 않는다.
 const CODE_KEY = 'parser-router-access-code'
 
 export interface DraftProps {
@@ -17,7 +18,7 @@ export interface DraftProps {
   setDraft: Dispatch<SetStateAction<Draft>>
 }
 
-/** 규칙 찾기 화면 전체. 서버를 쓰므로 접속 코드를 먼저 받는다. */
+/** 내 문서와 문서 하나의 화면들. 서버를 쓰므로 접속 코드를 먼저 받는다. 메뉴 탭은 두지 않는다. */
 export function RuleApp({ route, ...draftProps }: { route: RuleRoute } & DraftProps) {
   const [code, setCode] = useState(() => sessionStorage.getItem(CODE_KEY))
   const [rejected, setRejected] = useState(false)
@@ -36,15 +37,9 @@ export function RuleApp({ route, ...draftProps }: { route: RuleRoute } & DraftPr
   return (
     <>
       <header className="topbar">
-        <a href="#/rule" className="brand">
-          parser-router 규칙 찾기
+        <a href={DOCS_HREF} className="brand">
+          parser-router
         </a>
-        <nav>
-          <a href="#/rule" className={route.view === 'rule' ? 'active' : undefined}>
-            새로 찾기
-          </a>
-          <a href="#/">평가 결과</a>
-        </nav>
       </header>
       <main>{code ? <Entered key={code} code={code} onReject={reject} route={route} {...draftProps} /> : <CodeForm rejected={rejected} onEnter={enter} />}</main>
     </>
@@ -108,10 +103,12 @@ function Entered({ code, onReject, route, draft, setDraft }: { code: string; onR
 
 function RuleView({ api, list, route, draft, setDraft }: { api: Api; list: ParserList; route: RuleRoute } & DraftProps) {
   switch (route.view) {
-    case 'rule':
+    case 'rule-docs':
+      return <MyDocs api={api} />
+    case 'rule-new':
       return <RuleStart api={api} list={list} draft={draft} setDraft={setDraft} />
     case 'rule-job':
-      return <RuleJob key={route.jobId} api={api} list={list} jobId={route.jobId} draft={draft} setDraft={setDraft} />
+      return <RuleJob key={route.jobId} api={api} jobId={route.jobId} />
     case 'rule-pages':
       return <RulePages api={api} jobId={route.jobId} filter={route.filter} />
     case 'rule-page':

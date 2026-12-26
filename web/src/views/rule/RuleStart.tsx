@@ -7,27 +7,28 @@ import {
   estimateProblems,
   estimateRequest,
   isPicked,
-  keyFields,
   MAX_ITERATIONS,
   MIN_PAGES,
   money,
   NO_UPLOAD,
   parseTolerance,
-  requiredKeys,
   setFilePages,
   startProblems,
   togglePage,
   UPLOAD_WARNING,
 } from '../../rule'
 import { DeleteButton } from './DeleteButton'
-import { KeyInputs } from './KeyInputs'
 import type { DraftProps } from './RuleApp'
-import { messageOf } from './useLoad'
+import { StepHeader } from './StepHeader'
+import { messageOf, useLoad } from './useLoad'
 
-/** 샘플 올리기 → 쪽 고르기 → 조건과 키 → 비용 확인 → 시작 */
+/** ① 입력: 샘플 올리기 → 쪽 고르기 → 조건 → 비용 확인 → 시작 */
 export function RuleStart({ api, list, draft, setDraft }: { api: Api; list: ParserList } & DraftProps) {
   const [busy, setBusy] = useState<'upload' | 'estimate' | 'start' | null>(null)
   const [error, setError] = useState<{ at: 'upload' | 'cost'; message: string } | null>(null)
+  const [meRound, setMeRound] = useState(0) // 시작에 실패하면 남은 금액을 다시 읽는다
+  const me = useLoad(`me:${meRound}`, (signal) => api.me(signal))
+  const remaining = me.data?.remaining_usd ?? null
   const patch = (p: Partial<typeof draft>) => setDraft((d) => ({ ...d, ...p }))
 
   const upload = async (files: File[]) => {
@@ -63,26 +64,29 @@ export function RuleStart({ api, list, draft, setDraft }: { api: Api; list: Pars
     try {
       const { job_id } = await api.startJob({
         ...estimateRequest(draft),
-        ...keyFields(list, [draft.cheap, draft.expensive], draft.keys),
         tolerance,
         max_iterations: draft.iterations,
         accepted_estimate_usd: cost.total_usd_approx,
       })
+      // 올린 문서는 이제 이 작업이 쓴다. 다음 + 추가에서 실수로 지우지 않게 입력에서 뺀다.
+      setDraft((d) => ({ ...d, ...NO_UPLOAD }))
       window.location.hash = ruleJobHref(job_id)
     } catch (e) {
       // 확인한 금액보다 커졌으면 옛 추정을 버려 다시 확인하게 한다.
       if (e instanceof ApiError && e.code === 'estimate_changed') patch({ estimated: null })
       setError({ at: 'cost', message: messageOf(e) })
+      setMeRound((n) => n + 1)
       setBusy(null)
     }
   }
 
   const toEstimate = estimateProblems(draft, list)
-  const toStart = startProblems(draft, list)
+  const toStart = cost ? startProblems(draft, cost, remaining) : []
 
   return (
     <>
-      <h1>규칙 찾기</h1>
+      <StepHeader step={1} />
+      <h1>새 문서</h1>
       <p className="lead">
         샘플 쪽을 싼 파서와 비싼 파서로 모두 읽어 보고, 어떤 쪽만 비싼 파서로 보내면 되는지 알려 줍니다.
       </p>
@@ -200,16 +204,13 @@ export function RuleStart({ api, list, draft, setDraft }: { api: Api; list: Pars
       </section>
 
       <section className="rule-step">
-        <h2>4. API 키</h2>
-        {draft.cheap && draft.expensive ? (
-          <KeyInputs list={list} required={requiredKeys(list, [draft.cheap, draft.expensive])} draft={draft} setDraft={setDraft} />
-        ) : (
-          <p className="muted">파서 2개를 고르면 필요한 키를 묻습니다.</p>
+        <h2>4. 비용 확인</h2>
+        {me.data && (
+          <p>
+            남은 금액 <strong>{money(me.data.remaining_usd)}</strong> <span className="note">(한도 {money(me.data.limit_usd)})</span>
+          </p>
         )}
-      </section>
-
-      <section className="rule-step">
-        <h2>5. 비용 확인</h2>
+        {me.error && <p className="error">남은 금액을 읽지 못했습니다. {me.error}</p>}
         {cost ? (
           <>
             <table className="rule-table">
@@ -235,7 +236,7 @@ export function RuleStart({ api, list, draft, setDraft }: { api: Api; list: Pars
               </tbody>
             </table>
             <p className="note">
-              {cost.note} 반복은 최대 {draft.iterations}번이라 실제 비용은 이보다 많을 수 있고, 넣은 키의 계정으로 나갑니다.
+              {cost.note} 반복은 최대 {draft.iterations}번이라 실제 비용은 이보다 많을 수 있고, 쓴 만큼 남은 금액에서 빠집니다.
             </p>
             {toStart.map((t) => (
               <p key={t} className="muted">{t}</p>

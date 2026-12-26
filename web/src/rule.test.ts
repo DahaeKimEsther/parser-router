@@ -1,19 +1,17 @@
 import { describe, expect, it } from 'vitest'
-import type { Estimate, ParserList, SamplePageItem } from './api'
+import type { Estimate, JobStatus, ParserList, SamplePageItem } from './api'
 import {
-  currentEstimate, type Draft, EMPTY_DRAFT, estimateKey, estimateProblems, estimateRequest, eventText, filterSamplePages,
-  keyFields, missingKeys, money, PAGE_FILTERS, parseTolerance, questionLabel, requiredKeys, ruleText, savingsText, setFilePages, startProblems, togglePage,
+  currentEstimate, docActions, docTitle, type Draft, EMPTY_DRAFT, estimateKey, estimateProblems, estimateRequest, eventText, filterSamplePages,
+  money, PAGE_FILTERS, parseTolerance, questionLabel, ruleText, savingsText, setFilePages, shortTime, startProblems, togglePage,
 } from './rule'
 
 // 이름은 일부러 실제 파서와 다르게 둔다(화면이 이름을 고정해 두지 않는지 같이 본다).
 const list: ParserList = {
   parsers: [
-    { name: 'low', key_name: 'KEY_A', cost_per_page: 0.001 },
-    { name: 'mid', key_name: 'KEY_A', cost_per_page: 0.01 },
-    { name: 'high', key_name: 'KEY_B', cost_per_page: 0.04 },
+    { name: 'low', cost_per_page: 0.001 },
+    { name: 'mid', cost_per_page: 0.01 },
+    { name: 'high', cost_per_page: 0.04 },
   ],
-  jev_key_name: 'KEY_JEV',
-  anthropic_key_name: 'KEY_ANT',
 }
 const draft: Draft = {
   ...EMPTY_DRAFT,
@@ -22,8 +20,8 @@ const draft: Draft = {
   cheap: 'low',
   expensive: 'mid',
   tolerance: '2',
-  keys: { KEY_A: ' a ', KEY_JEV: 'j' },
 }
+const cost = { total_usd_approx: 0.5 } as Estimate
 
 describe('쪽 고르기', () => {
   it('누르면 고르고 다시 누르면 뺀다', () => {
@@ -49,7 +47,7 @@ describe('입력 검사', () => {
 
   it('다 채웠으면 문제가 없다', () => {
     expect(estimateProblems(draft, list)).toEqual([])
-    expect(startProblems(draft, list)).toEqual([])
+    expect(startProblems(draft, cost, 1)).toEqual([])
   })
 
   it('1쪽만 고르거나, 파서가 같거나 순서가 뒤집히면 추정하지 않는다', () => {
@@ -59,25 +57,39 @@ describe('입력 검사', () => {
     expect(estimateProblems(EMPTY_DRAFT, list)).toHaveLength(2)
   })
 
-  it('빈칸뿐인 키는 없는 키로 보고 이름만 알린다', () => {
-    expect(startProblems({ ...draft, expensive: 'high', keys: { KEY_A: 'secret', KEY_B: ' ', KEY_JEV: 'j' } }, list)).toEqual(['키를 넣어 주세요: KEY_B'])
+  it('추정이 남은 금액보다 크면 시작하지 않는다. 같으면 시작한다', () => {
+    expect(startProblems(draft, cost, 0.4)).toEqual([expect.stringContaining('남은 금액 $0.4000보다 커서')])
+    expect(startProblems(draft, cost, 0.5)).toEqual([])
+  })
+
+  it('남은 금액을 모르면 화면은 막지 않는다(서버가 막는다)', () => {
+    expect(startProblems(draft, cost, null)).toEqual([])
   })
 })
 
-describe('키', () => {
-  it('같은 키를 쓰는 파서는 한 번만 묻는다', () => {
-    expect(requiredKeys(list, ['low', 'mid'])).toEqual(['KEY_A', 'KEY_JEV'])
-    expect(requiredKeys(list, ['low', 'high'])).toEqual(['KEY_A', 'KEY_B', 'KEY_JEV'])
+describe('내 문서', () => {
+  it('파일이 여럿이면 첫 파일 외 몇 개로, 올린 PDF를 지웠으면 그렇게 적는다', () => {
+    expect(docTitle({ files: ['a.pdf'] })).toBe('a.pdf')
+    expect(docTitle({ files: ['a.pdf', 'b.pdf', 'c.pdf'] })).toBe('a.pdf 외 2개')
+    expect(docTitle({ files: [] })).toBe('올린 PDF를 지운 작업')
   })
 
-  it('비어 있는 필요한 키의 이름만 알린다', () => {
-    expect(missingKeys(list, ['low', 'high'], { KEY_A: 'secret', KEY_B: ' ' })).toEqual(['KEY_B', 'KEY_JEV'])
-    expect(missingKeys(list, ['low', 'mid'], { KEY_A: 'a', KEY_JEV: 'j' })).toEqual([])
+  it('서버 시각을 시간대를 바꾸지 않고 줄인다', () => {
+    expect(shortTime('2026-12-26T14:10:05+09:00')).toBe('12-26 14:10')
+    expect(shortTime('이상한 값')).toBe('이상한 값')
   })
 
-  it('고르지 않은 파서의 키는 보내지 않는다', () => {
-    const keys = { KEY_A: ' a ', KEY_B: 'b', KEY_JEV: 'j', KEY_ANT: 'c' }
-    expect(keyFields(list, ['low', 'mid'], keys)).toEqual({ keys: { KEY_A: 'a' }, jev_key: 'j', anthropic_key: 'c' })
+  it('상태별 버튼', () => {
+    const pdf = ['a.pdf']
+    const actions = (status: JobStatus, files = pdf) => docActions({ status, files })
+    for (const s of ['queued', 'running', 'stopping'] as const) expect(actions(s)).toEqual(['progress'])
+    for (const s of ['stopped', 'failed'] as const) expect(actions(s)).toEqual(['resume', 'delete'])
+    expect(actions('finished')).toEqual(['result', 'pages', 'delete'])
+  })
+
+  it('올린 PDF를 지운 작업에는 쪽별 비교와 이어하기가 없다', () => {
+    expect(docActions({ status: 'finished', files: [] })).toEqual(['result', 'delete'])
+    expect(docActions({ status: 'stopped', files: [] })).toEqual(['progress', 'delete'])
   })
 })
 
@@ -88,10 +100,10 @@ describe('비용 추정', () => {
     expect(estimateRequest(draft).pages).toEqual([{ file: 'b.pdf', page: 2 }, { file: 'a.pdf', page: 1 }])
   })
 
-  it('쪽이나 파서를 바꾸면 옛 추정을 쓰지 않는다. 허용 오차와 키는 비용과 무관하다', () => {
+  it('쪽이나 파서를 바꾸면 옛 추정을 쓰지 않는다. 허용 오차는 비용과 무관하다', () => {
     const done: Draft = { ...draft, estimated: { key: estimateKey(draft), estimate } }
     expect(currentEstimate(done)).toBe(estimate)
-    expect(currentEstimate({ ...done, tolerance: '5', keys: {} })).toBe(estimate)
+    expect(currentEstimate({ ...done, tolerance: '5' })).toBe(estimate)
     expect(currentEstimate({ ...done, expensive: 'high' })).toBeNull()
     expect(currentEstimate({ ...done, picked: [...done.picked, { file: 'a.pdf', page: 2 }] })).toBeNull()
   })
