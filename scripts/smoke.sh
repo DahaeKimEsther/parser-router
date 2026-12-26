@@ -115,7 +115,7 @@ def estimate():
 
 def start():
     keys = {parser["key_name"]: "smoke-fake-key" for parser in state["parsers"]}
-    body = {**job_input(), "tolerance": 0.02, "max_iterations": 10, "accepted_estimate_usd": state["total"] * 2 + 0.01,
+    body = {**job_input(), "tolerance": 0.02, "max_iterations": 3, "accepted_estimate_usd": state["total"] * 2 + 0.01,
             "keys": keys, "jev_key": "smoke-fake-jev", "anthropic_key": "smoke-fake-anthropic"}
     status, raw = post_json("/api/jobs", body)
     if status == 202:

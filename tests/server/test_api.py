@@ -188,7 +188,7 @@ def test_작업_시작은_202와_긴_번호를_돌려준다(client, engine, gate
 
 @pytest.mark.parametrize(
     "changes",
-    [{"tolerance": 1.5}, {"tolerance": -0.1}, {"max_iterations": 0}, {"max_iterations": 11}, {"accepted_estimate_usd": "많이"}],
+    [{"tolerance": 1.5}, {"tolerance": -0.1}, {"max_iterations": 0}, {"max_iterations": 4}, {"accepted_estimate_usd": "많이"}],
 )
 def test_작업_시작의_값이_틀리면_400(client, changes):
     response = client.post("/api/jobs", json=job_body(upload(client), **changes))
@@ -232,7 +232,7 @@ def test_진행_이벤트와_결과(client):
     for expected in ("iteration_start", "page_start", "page_done", "iteration_done", "questions_generating", "questions_added"):
         assert expected in types
     assert body["progress"]["page"] == 3 and body["progress"]["pages"] == 3
-    assert body["progress"]["iteration"] == 2 and body["progress"]["max_iterations"] == 10
+    assert body["progress"]["iteration"] == 2 and body["progress"]["max_iterations"] == 3
     assert body["progress"]["spent_usd"] > 0
     assert body["next_after"] == len(types)
 
@@ -535,9 +535,9 @@ def test_이어하기_확인_뒤_업로드가_지워지면_409(client, engine, g
 
 def test_진행_응답에_작업_설정이_있고_키와_파일_이름은_없다(client):
     upload_id = upload(client, name="secret-name.pdf")
-    job_id = start_job(client, upload_id=upload_id, pages=pages_of("secret-name.pdf"), tolerance=0.05, max_iterations=4)
+    job_id = start_job(client, upload_id=upload_id, pages=pages_of("secret-name.pdf"), tolerance=0.05, max_iterations=2)
     body = wait_status(client, job_id, "finished")
-    assert (body["upload_id"], body["cheap"], body["expensive"], body["tolerance"], body["max_iterations"]) == (upload_id, "r-1-mini", "r-1", 0.05, 4)
+    assert (body["upload_id"], body["cheap"], body["expensive"], body["tolerance"], body["max_iterations"]) == (upload_id, "r-1-mini", "r-1", 0.05, 2)
     text = json.dumps(body)
     assert not any(secret in text for secret in ALL_SECRETS) and "secret-name" not in text and CODE not in text
 

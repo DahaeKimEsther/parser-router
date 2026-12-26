@@ -168,11 +168,11 @@ def test_adds_a_question_and_finds_in_second_iteration_asking_only_the_new_quest
     assert result.jev_usd == pytest.approx(4 * 0.0001 * 2)
 
 
-def test_ten_iterations_without_finding_returns_best_so_far(tmp_path):
+def test_three_iterations_without_finding_returns_best_so_far(tmp_path):
     world = World(tmp_path)
     result = world.run()
-    assert not result.found and result.iterations == 10 and result.questions_added == 9
-    assert len(world.generate_calls) == 9 and "최대 반복 횟수(10번)" in result.stop_reason
+    assert not result.found and result.iterations == 3 and result.questions_added == 2
+    assert len(world.generate_calls) == 2 and "최대 반복 횟수(3번)" in result.stop_reason
     assert result.rule is not None and not result.rule.found
 
 
@@ -242,17 +242,17 @@ def test_declined_result_can_be_saved(tmp_path):
     assert data["found"] is False and data["rules"] == [] and data["savings"] is None and data["pages"] == 0
 
 
-@pytest.mark.parametrize("count", [0, -1, 11])
-def test_iteration_count_outside_1_to_10_is_error_before_any_call(tmp_path, count):
+@pytest.mark.parametrize("count", [0, -1, 4])
+def test_iteration_count_outside_1_to_3_is_error_before_any_call(tmp_path, count):
     world = World(tmp_path)
 
     def never(*args, **kwargs):
         raise AssertionError("호출하면 안 된다")
 
-    with pytest.raises(RouterError, match=f"반복 횟수는 1~10 사이여야 합니다: {count}"):
+    with pytest.raises(RouterError, match=f"반복 횟수는 1~3 사이여야 합니다: {count}"):
         world.run(max_iterations=count, collect=never, generate=never)
 
 
-def test_ten_iterations_is_allowed(tmp_path):
-    assert World(tmp_path, catching={"q_base"}).run(max_iterations=10).found
+def test_three_iterations_is_allowed(tmp_path):
+    assert World(tmp_path, catching={"q_base"}).run(max_iterations=3).found
 

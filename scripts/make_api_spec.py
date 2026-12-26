@@ -191,7 +191,7 @@ e3 = endpoint(
     + "<ul class='plain'>"
     "<li>샘플은 <strong>최소 2쪽</strong> " + badge("confirmed") + ". 2쪽 미만이면 <code>400</code>.</li>"
     "<li>싼 파서와 비싼 파서가 같으면 <code>400</code>.</li>"
-    "<li>이 추정은 <strong>첫 반복만</strong> 셉니다. 반복이 늘면 비용이 더 든다는 안내를 화면이 보여야 합니다(최대 10번).</li></ul>",
+    "<li>이 추정은 <strong>첫 반복만</strong> 셉니다. 반복이 늘면 비용이 더 든다는 안내를 화면이 보여야 합니다(최대 3번).</li></ul>",
     "api-estimate",
 )
 
@@ -206,7 +206,7 @@ e4 = endpoint(
   "cheap": "r-1-mini",
   "expensive": "r-1",
   "tolerance": 0.02,
-  "max_iterations": 10,
+  "max_iterations": 3,
   "max_jev_usd": 0.5,
   "accepted_estimate_usd": 0.0223,
   "keys": {"REDUCTO_API_KEY": "...", "LLAMA_CLOUD_API_KEY": "..."},
@@ -218,7 +218,7 @@ e4 = endpoint(
         ["필드", "뜻"],
         [
             ["<code>tolerance</code>", "허용 오차(쪽 평균 차이, 0~1, 낱말 F1 기준). 0 이상 1 이하"],
-            ["<code>max_iterations</code>", "1~10(엔진이 10 초과를 오류로 막음) " + badge("confirmed") + ". 생략하면 10"],
+            ["<code>max_iterations</code>", "1~3(엔진이 3 초과를 오류로 막음) " + badge("confirmed") + ". 생략하면 3"],
             ["<code>max_jev_usd</code>", "Jev 비용 한도. 생략하면 한도 없음(<strong>기본값은 미정</strong>)"],
             ["<code>accepted_estimate_usd</code>", "사용자가 화면에서 확인한 추정 비용. 서버가 다시 추정해 이보다 크면 <code>422</code>"],
             ["<code>keys</code>", "두 파서가 쓰는 키만. 필요한 키가 없으면 <code>400</code>(키 이름만 알리고 값은 쓰지 않음)"],
@@ -240,10 +240,10 @@ e5 = endpoint(
   "job_id": "j_...",
   "status": "running",
   "upload_id": "u_...", "cheap": "r-1-mini", "expensive": "r-1",
-  "tolerance": 0.02, "max_iterations": 10,
+  "tolerance": 0.02, "max_iterations": 3,
   "progress": {
     "page": 3, "pages": 20,
-    "iteration": 2, "max_iterations": 10,
+    "iteration": 2, "max_iterations": 3,
     "spent_usd": 0.41
   },
   "events": [
@@ -387,7 +387,7 @@ limits_sec = (
         ["항목", "값", "구분", "이유"],
         [
             ["샘플 최소 쪽 수", "2", badge("confirmed"), "2쪽 미만이면 규칙을 내놓지 않음"],
-            ["반복", "1~10", badge("confirmed"), "최대 10번"],
+            ["반복", "1~3", badge("confirmed"), "최대 3번"],
             ["샘플 최대 쪽 수", "50", badge("proposed"), "비용과 시간"],
             ["업로드 파일 크기", "파일당 50MB", badge("proposed"), "서버 메모리"],
             ["동시에 도는 작업 수", "2 (넘치면 queued 대기)", badge("proposed"), "한 컴퓨터에서 같이 돎. 오류 429는 쓰지 않음"],

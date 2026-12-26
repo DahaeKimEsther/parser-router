@@ -8,7 +8,7 @@ MIN_SAMPLE_PAGES = 2  # 2쪽 미만이면 규칙을 내놓지 않는다(엔진�
 MAX_SAMPLE_PAGES = 50  # 한 작업에서 고를 수 있는 샘플 쪽 수
 MAX_UPLOAD_BYTES = 50 * 1024 * 1024  # 파일당
 MAX_CONCURRENT_JOBS = 2  # 동시에 도는 작업 수. 넘치면 queued로 기다린다
-MAX_ITERATIONS = 10  # 반복 횟수 1~10(엔진의 MAX_ITERATIONS와 같은 값)
+MAX_ITERATIONS = 3  # 반복 횟수 1~3(엔진의 MAX_ITERATIONS와 같은 값)
 IMAGE_MAX_EDGE_PX = 1200  # 쪽 그림(PNG)의 긴 변. 화면용이라 원본보다 줄여 준다
 POLL_INTERVAL_SECONDS = (2, 3)  # 화면이 진행 상황을 묻는 간격. 서버는 쓰지 않고 화면이 참고한다
 

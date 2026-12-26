@@ -3,7 +3,7 @@ import type { Estimate, EstimateRequest, JobEvent, JobStatus, KeyFields, PageRef
 
 /** 샘플 최소 쪽 수. 서버도 같은 값으로 막는다. */
 export const MIN_PAGES = 2
-export const MAX_ITERATIONS = 10
+export const MAX_ITERATIONS = 3
 
 /** 시작 전까지의 입력. 키가 들어 있으므로 저장소·주소·콘솔에 쓰지 않는다. */
 export interface Draft {

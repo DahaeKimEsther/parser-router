@@ -60,8 +60,8 @@ LONG_PROMPT_TOKENS = 100_000
 MAX_PAGE_CHARS = 3000
 MAX_MISSED_PAGES = 8
 MAX_NEW_QUESTIONS = 3
-# 반복 횟수의 위쪽 한도(계획: 최대 10번).
-MAX_ITERATIONS = 10
+# 반복 횟수의 위쪽 한도(최대 3번).
+MAX_ITERATIONS = 3
 _ID = re.compile(r"[a-z][a-z0-9_]*")
 
 SYSTEM = (
@@ -265,7 +265,7 @@ def search_rule(
     on_progress: OnProgress | None = None,
     should_stop: ShouldStop | None = None,
 ) -> SearchResult:
-    """샘플에서 허용 오차 안의 규칙을 찾는다. 못 찾으면 질문을 더해 다시 한다(최대 `max_iterations`번, 1~10).
+    """샘플에서 허용 오차 안의 규칙을 찾는다. 못 찾으면 질문을 더해 다시 한다(최대 `max_iterations`번, 1~3).
 
     `on_progress`는 `progress` 모듈의 이벤트를 낸다(반복: `iteration_start`·`iteration_done`, 질문: `questions_generating`·`questions_added`).
     `should_stop()`은 쪽 사이(`collect`)와 반복이 하나 끝난 뒤(질문 만들기 전)에만 묻는다. True면 `stopped=True`인 결과를 돌려준다.

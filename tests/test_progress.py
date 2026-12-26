@@ -97,7 +97,7 @@ def test_search_rule_event_order_over_two_iterations(tmp_path):
     result = world.run(on_progress=events.append)
     assert result.found and not result.stopped
     order = types(events)
-    assert order[0] == "iteration_start" and events[0] == {"type": "iteration_start", "iteration": 1, "max_iterations": 10, "questions": 1}
+    assert order[0] == "iteration_start" and events[0] == {"type": "iteration_start", "iteration": 1, "max_iterations": 3, "questions": 1}
     first_done = order.index("iteration_done")
     assert order[first_done:first_done + 3] == ["iteration_done", "questions_generating", "questions_added"]
     assert events[first_done + 2] == {"type": "questions_added", "iteration": 1, "count": 1}

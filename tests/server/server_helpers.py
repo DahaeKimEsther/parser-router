@@ -52,7 +52,7 @@ def job_body(upload_id, **changes):
         "cheap": "r-1-mini",
         "expensive": "r-1",
         "tolerance": 0.02,
-        "max_iterations": 10,
+        "max_iterations": 3,
         "accepted_estimate_usd": 1.0,
         "keys": dict(KEYS),
         "jev_key": JEV_KEY,
