@@ -1,4 +1,4 @@
-"""FastAPI 앱. 요청 13개(명세 1~10절)를 엔진 입구(`SearchEngine`)와 저장소(`JobStore`) 위에 얇게 얹는다.
+"""FastAPI 앱. 요청 15개(명세)를 엔진 입구(`SearchEngine`)와 저장소(`JobStore`) 위에 얇게 얹는다.
 
 요청 처리 코드는 작업 상태를 `JobStore` 메서드로만 다루고, 작업 시작은 `submitter.submit`으로만 한다.
 API 키는 서버 설정(환경 변수, .env)에서 `Secrets`로 옮겨 작업 실행 함수에만 넘긴다. 저장소·로그·응답에 쓰지 않는다.

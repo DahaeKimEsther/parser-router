@@ -28,8 +28,9 @@ services:
       timeout: 3s
       retries: 10
       start_period: 5s
-    # 서비스를 늘리거나 uvicorn --workers를 쓰지 않는다. 작업 상태·이벤트가 서버 프로세스의 메모리에 있어서
-    # 프로세스가 둘 이상이면 요청이 서로 다른 프로세스로 가 작업을 찾지 못한다(404). 프로세스는 1개다.
+    # 서비스를 늘리거나 uvicorn --workers를 쓰지 않는다. 작업 상태·이벤트는 SQLite(/data/app.db)에 있지만
+    # 작업 스레드, 동시 작업 상한(2개), 한도 검사·업로드 삭제를 맞추는 잠금이 서버 프로세스 안에 있어서
+    # 프로세스가 둘 이상이면 상한이 따로 세어지고 한도 검사가 어긋날 수 있다. 프로세스는 1개다.
     logging:
       driver: json-file
       options:

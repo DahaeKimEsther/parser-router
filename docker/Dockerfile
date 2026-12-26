@@ -16,5 +16,5 @@ USER app
 VOLUME /data
 EXPOSE 8000
 
-# 프로세스 하나로만 띄운다. --workers를 쓰지 않는다(작업 상태가 프로세스 메모리에 있다).
+# 프로세스 하나로만 띄운다. --workers를 쓰지 않는다(작업 스레드와 동시 상한, 한도 잠금이 프로세스 안에 있다. 작업 상태는 DB에 있다).
 CMD ["python", "-m", "parser_router.server"]
