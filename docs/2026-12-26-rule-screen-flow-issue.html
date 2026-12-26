@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>규칙 찾기 화면: 입력·결과 단계 혼동과 상태 초기화</title>
+<style>
+  :root { --bg:#fff; --fg:#1c1e21; --muted:#667; --line:#d9dce1; --box:#f6f7f9; --bad:#c0362c; --ok:#1d7a4a; --link:#2257c5; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#16181c; --fg:#e6e8eb; --muted:#9aa1ab; --line:#353a42; --box:#1f2228; --bad:#ff7b6e; --ok:#5fd095; --link:#82aaff; }
+  }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.65 -apple-system, "Apple SD Gothic Neo", sans-serif; }
+  main { max-width:860px; margin:0 auto; padding:32px 20px 64px; }
+  h1 { font-size:24px; line-height:1.35; }
+  h2 { font-size:19px; margin-top:40px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+  h3 { font-size:16px; margin-top:24px; }
+  .muted { color:var(--muted); font-size:14px; }
+  .summary { background:var(--box); border-left:4px solid var(--bad); padding:12px 16px; }
+  .scroll { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; font-size:14px; }
+  th, td { border:1px solid var(--line); padding:6px 10px; text-align:left; vertical-align:top; }
+  th { background:var(--box); }
+  pre { background:var(--box); border:1px solid var(--line); border-radius:6px; padding:12px; overflow-x:auto; font-size:13px; line-height:1.5; }
+  code { font-family:ui-monospace, Menlo, monospace; font-size:.92em; }
+  .flow { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:12px 0; }
+  .node { border:1px solid var(--line); border-radius:8px; padding:8px 12px; background:var(--box); font-size:14px; }
+  .node.bad { border-color:var(--bad); }
+  .node.ok { border-color:var(--ok); }
+  .arrow { color:var(--muted); font-size:13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>규칙 찾기 화면: 입력·결과 단계 혼동과 상태 초기화</h1>
+  <p class="muted">2026-12-26 · WBS 2.3 "파일을 입력하는 단계와 결과를 확인하는 단계가 명확히 구분되지 않음" · 근거: web/src 코드 읽기</p>
+
+  <div class="summary">
+    <strong>요약.</strong> 내 문서와 무관한 "평가 결과"가 작업 메뉴에 섞여 있습니다. 거기 다녀오면 돌아오는 링크가 작업 번호 없는
+    처음 화면(<code>#/rule</code>)을 가리켜, 진행과 결과가 사라진 것처럼 보입니다.
+  </div>
+
+  <h2>1. 증상</h2>
+  <ol>
+    <li>"새로 찾기"를 하지 않아도 "평가 결과"를 볼 수 있습니다.</li>
+    <li>2쪽으로 규칙 찾기를 실행한 뒤 "평가 결과"에 들어갔다 나오면, 진행한 과정이 모두 초기화된 것처럼 보입니다.</li>
+  </ol>
+
+  <h2>2. 화면 구조</h2>
+  <p>한 앱 안에 서로 다른 화면 두 벌이 있고, 주소의 <code>#</code> 뒤 값으로 고릅니다.</p>
+  <div class="scroll">
+  <table>
+    <tr><th>화면</th><th>주소</th><th>보여 주는 데이터</th></tr>
+    <tr><td>평가 결과 (<code>EvalApp</code>)</td><td><code>#/</code>, <code>#/pages</code>, <code>#/page/…</code></td><td>미리 만들어 둔 벤치마크 평가 파일 (<code>runs.json</code>)</td></tr>
+    <tr><td>규칙 찾기 (<code>RuleApp</code>)</td><td><code>#/rule</code></td><td>처음 화면: 올리기 → 쪽 고르기 → 조건 → 키 → 비용 확인</td></tr>
+    <tr><td></td><td><code>#/rule/&lt;작업&gt;</code></td><td>내 작업의 진행과 결과</td></tr>
+    <tr><td></td><td><code>#/rule/&lt;작업&gt;/pages</code>, <code>/page/&lt;쪽&gt;</code></td><td>쪽마다 두 파서 비교</td></tr>
+  </table>
+  </div>
+
+<pre><code>// web/src/App.tsx:58-59
+const [draft, setDraft] = useState(EMPTY_DRAFT)
+return isRuleRoute(route)
+  ? &lt;RuleApp route={route} draft={draft} setDraft={setDraft} /&gt;
+  : &lt;EvalApp route={route} /&gt;</code></pre>
+
+  <h2>3. 작업 번호가 사라지는 흐름</h2>
+  <div class="flow">
+    <span class="node ok">#/rule/&lt;작업&gt;<br>진행·결과</span>
+    <span class="arrow">"평가 결과" →</span>
+    <span class="node">#/<br>벤치마크 평가</span>
+    <span class="arrow">"규칙 찾기" →</span>
+    <span class="node bad">#/rule<br>처음 화면</span>
+  </div>
+  <p>작업 번호는 <strong>주소에만</strong> 있습니다. 앱은 마지막 작업 번호를 따로 기억하지 않습니다.</p>
+
+<pre><code>// 작업 시작: 번호를 주소에만 씁니다 (web/src/views/rule/RuleStart.tsx:71)
+window.location.hash = ruleJobHref(job_id)
+
+// 번호가 없으면 처음 화면 (web/src/route.ts:41-42)
+function parseRule([jobId, kind, pageId]: string[], query: string): RuleRoute {
+  if (!jobId) return { view: 'rule' }
+  …
+}
+
+// 평가 화면에서 돌아오는 링크 (web/src/App.tsx:108)
+&lt;a href="#/rule"&gt;규칙 찾기&lt;/a&gt;
+
+// 규칙 찾기 메뉴 (web/src/views/rule/RuleApp.tsx:43, 46)
+&lt;a href="#/rule"&gt;새로 찾기&lt;/a&gt;
+&lt;a href="#/"&gt;평가 결과&lt;/a&gt;</code></pre>
+
+  <h2>4. 무엇이 남고 무엇이 사라지나</h2>
+  <div class="scroll">
+  <table>
+    <tr><th>상태</th><th>보관 위치</th><th>평가 결과에 다녀온 뒤</th></tr>
+    <tr><td>올린 파일 정보, 고른 쪽, 파서, 조건, 키, 비용 추정</td><td><code>App</code>의 <code>draft</code> (메모리)</td><td>남음 (새로고침하면 사라짐)</td></tr>
+    <tr><td>접속 코드</td><td><code>sessionStorage</code></td><td>남음</td></tr>
+    <tr><td>작업 번호</td><td>주소</td><td><strong>잃음</strong></td></tr>
+    <tr><td>작업의 진행과 결과</td><td>서버</td><td>서버를 재시작하지 않았다면 남음. 화면에서 갈 길이 없음</td></tr>
+    <tr><td>파일 선택 칸의 파일 이름</td><td>브라우저 입력 칸</td><td>비어 보임 (올린 정보는 <code>draft</code>에 있음)</td></tr>
+  </table>
+  </div>
+  <p class="muted">표는 코드에서 읽어 낸 동작이며, 화면에서 재현해 확인하지는 않았습니다.</p>
+
+  <h3>지금 결과를 되찾는 방법</h3>
+  <p>브라우저의 <strong>뒤로 가기</strong>로 <code>#/rule/&lt;작업&gt;</code> 주소까지 돌아갑니다. 작업을 다시 시작하지 않으므로 파서 요금이 다시 들지 않습니다.</p>
+
+  <h2>5. 고치는 방향 (아직 적용하지 않음)</h2>
+  <div class="scroll">
+  <table>
+    <tr><th>안</th><th>내용</th><th>해결하는 것</th></tr>
+    <tr><td>A. 작업 번호 기억</td><td><code>draft</code>처럼 <code>App</code>에 마지막 작업 번호를 두고, "규칙 찾기" 링크가 그 작업을 가리키게 함. "새로 찾기"는 지금처럼 처음 화면</td><td>증상 2</td></tr>
+    <tr><td>B. A + 화면 분리</td><td>"평가 결과"를 작업 흐름의 메뉴에서 떼어 "벤치마크 평가"처럼 구분하고, 작업 화면에는 입력 → 진행 → 결과 단계를 표시</td><td>증상 1, 2</td></tr>
+  </table>
+  </div>
+  <p class="muted">A는 새로고침이나 탭을 닫은 뒤에는 작업 번호를 다시 잃습니다. 지난 작업 다시 조회는 WBS의 별도 항목("프로젝트로 저장")입니다.</p>
+</main>
+</body>
+</html>

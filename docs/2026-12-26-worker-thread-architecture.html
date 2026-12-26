@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>스레드로 작업을 나누는 서버 구조</title>
+<style>
+ :root { --bg:#fff; --fg:#1c1e21; --muted:#667; --line:#d9dce1; --box:#f6f7f9; --accent:#2257c5; --bad:#c0362c; }
+ @media (prefers-color-scheme: dark) { :root { --bg:#16181c; --fg:#e6e8eb; --muted:#9aa1ab; --line:#353a42; --box:#1f2228; --accent:#82aaff; --bad:#ff7b6e; } }
+ body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.7 -apple-system, "Apple SD Gothic Neo", sans-serif; word-break:keep-all; }
+ main { max-width:860px; margin:0 auto; padding:32px 20px 72px; }
+ h1 { font-size:25px; } h2 { font-size:19px; margin-top:40px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+ .muted { color:var(--muted); font-size:14px; }
+ .summary { background:var(--box); border-left:4px solid var(--accent); padding:12px 16px; }
+ .warn { background:var(--box); border-left:4px solid var(--bad); padding:12px 16px; }
+ .scroll { overflow-x:auto; }
+ table { border-collapse:collapse; width:100%; font-size:14px; } th,td { border:1px solid var(--line); padding:6px 10px; text-align:left; vertical-align:top; } th { background:var(--box); }
+ pre { background:var(--box); border:1px solid var(--line); border-radius:6px; padding:12px; overflow-x:auto; font:13px/1.5 ui-monospace, Menlo, monospace; }
+ code { font-family:ui-monospace, Menlo, monospace; font-size:.92em; }
+</style>
+</head>
+<body>
+<main>
+<h1>스레드로 작업을 나누는 서버 구조</h1>
+<p class="muted">2026-12-26 · parser-router의 지금 구조 · 근거: <code>src/parser_router/server/</code>, <code>docs/server.md</code></p>
+<p class="summary">서버 프로그램 <b>하나 안에서</b> 스레드(동시에 일하는 일꾼)를 여러 개 둡니다. 한쪽은 요청에 답하고, 다른 쪽은 오래 걸리는 파싱을 합니다. 별도의 작업 큐 프로그램이나 작업 전용 프로세스는 없습니다.</p>
+
+<h2>1. 요청부터 결과까지</h2>
+<pre>브라우저            서버 (프로세스 1개)                      외부 API
+───────            ──────────────────                      ────────
+시작 ──POST /jobs──▶ 입력·키·금액 검사
+                    JobStore에 작업 등록 (메모리)
+     ◀─202 job_id── 스레드 풀에 넘기고 바로 응답
+
+                    [작업 스레드]
+                    쪽 그림 만들기
+                    search_rule() 반복 ───────────────────▶ 파서 2개, Jev, Claude
+                         │ 진행 이벤트
+                         ▼
+2.5초마다 ─GET─────▶ JobStore에서 읽어 응답</pre>
+<p><b>응답이 바로 오는 이유:</b> 파싱은 오래 걸리므로 서버는 작업 번호만 주고 일은 뒤에서 합니다. 탭을 닫아도 작업은 계속됩니다.</p>
+
+<h2>2. 식당으로 비유하면</h2>
+<div class="scroll"><table><tr><th>컴퓨터 용어</th><th>식당</th><th>이 프로젝트</th></tr><tr><td>프로세스 (실행 중인 프로그램)</td><td>가게 하나</td><td>FastAPI 서버</td></tr><tr><td>스레드 (그 안의 일꾼)</td><td>가게 직원</td><td>접수 담당, 작업 담당 2명</td></tr><tr><td>메모리</td><td>가게 안 화이트보드</td><td><code>JobStore</code></td></tr><tr><td>대기열 (queue)</td><td>밀린 주문표</td><td>셋째 작업의 <code>queued</code></td></tr></table></div>
+<ol>
+<li>손님이 주문합니다 (<code>POST /jobs</code>).</li>
+<li>접수 직원이 화이트보드에 적고, 주문표를 주방에 넘긴 뒤 <b>번호표를 바로 줍니다</b> (<code>202 job_id</code>).</li>
+<li>주방 직원이 요리하면서 화이트보드에 진행 상황을 적습니다.</li>
+<li>손님이 2.5초마다 "몇 번 어디까지 됐나요?" 하고 묻습니다. 접수 직원이 화이트보드를 보고 답합니다. 이렇게 주기적으로 묻는 방식을 <b>폴링</b>이라고 합니다.</li>
+</ol>
+
+<h2>3. 코드에서는</h2>
+<pre># server/runner.py (핵심만)
+self._pool = ThreadPoolExecutor(max_workers=2)   # 작업 담당 2명
+self._pool.submit(fn)                            # 일을 맡기고 바로 돌아옴</pre>
+<p><code>submit</code>은 일이 끝나기를 기다리지 않아 바로 응답할 수 있습니다. 두 명이 다 바쁘면 셋째 일은 순서를 기다립니다. <b>대기열은 스레드 풀이 서버 메모리 안에 갖고 있고</b>, Redis 같은 별도의 대기열 프로그램이 없을 뿐입니다.</p>
+
+<h2>4. 왜 스레드로 충분한가</h2>
+<p>파싱 작업은 대부분의 시간을 <b>기다리는 데</b> 씁니다. Reducto, Jev, Claude에 요청을 보내고 답이 올 때까지 쉬며, 그동안 다른 스레드가 일합니다.</p>
+<p>Python은 여러 스레드가 계산을 동시에 하기 어렵다는 제약(GIL)이 있습니다. 여기서는 일이 주로 기다리기라 문제가 작습니다. 무거운 계산을 서버에서 직접 한다면 프로세스를 나누는 편이 낫습니다.</p>
+
+<h2>5. 세 가지 방식 비교</h2>
+<div class="scroll"><table><tr><th>방식</th><th>식당으로 치면</th><th>장점</th><th>단점</th></tr><tr><td><b>스레드</b> (지금)</td><td>한 가게, 직원 여럿</td><td>간단하고 추가 프로그램이 없음</td><td>가게가 닫히면 화이트보드와 주문표가 사라짐</td></tr><tr><td>프로세스 분리</td><td>접수 창구와 주방이 다른 건물</td><td>한쪽이 죽어도 다른 쪽은 유지</td><td>화이트보드를 같이 못 봐서 공유 저장소가 필요</td></tr><tr><td>작업 큐 (Redis 등)</td><td>주문 관리 시스템 도입</td><td>주문 보관, 재시도, 주방 증설 가능</td><td>설치하고 관리할 것이 늘어남</td></tr></table></div>
+<p>스레드는 화이트보드를 같이 보므로 전달 장치가 필요 없습니다. 대신 둘이 동시에 적으면 내용이 꼬일 수 있어, <code>store.py</code>는 <b>잠금</b>(한 번에 한 명만 쓰게 하는 장치)을 씁니다.</p>
+
+<h2>6. 주의할 점</h2>
+<p class="warn">서버를 재시작하면 작업 상태와 대기 중인 작업이 사라집니다. 상태가 메모리에 있어 서버 프로세스를 2개로 늘릴 수도 없습니다. 소수를 초대하는 시연용이면 지금 구조로 충분하고, 결과를 남기려면 작업 큐보다 <b>저장(DB나 파일)</b>을 먼저 붙이면 됩니다.</p>
+</main>
+</body>
+</html>

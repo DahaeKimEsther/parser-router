@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>화면 설계: 내 문서와 입력·진행·결과 단계</title>
+<style>
+  :root { --bg:#fff; --fg:#1c1e21; --muted:#667; --line:#d9dce1; --box:#f6f7f9; --accent:#2257c5; --ok:#1d7a4a; --warn:#a35c00; --bad:#c0362c; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#16181c; --fg:#e6e8eb; --muted:#9aa1ab; --line:#353a42; --box:#1f2228; --accent:#82aaff; --ok:#5fd095; --warn:#f0b055; --bad:#ff7b6e; } }
+  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.6 -apple-system, "Apple SD Gothic Neo", sans-serif; }
+  main { max-width:880px; margin:0 auto; padding:32px 20px 64px; }
+  h1 { font-size:23px; } h2 { font-size:18px; margin-top:44px; }
+  .muted { color:var(--muted); font-size:13px; }
+  .screen { border:1px solid var(--line); border-radius:10px; overflow:hidden; margin:12px 0; }
+  .bar { display:flex; gap:18px; padding:10px 16px; background:var(--box); border-bottom:1px solid var(--line); font-size:14px; }
+  .bar b { margin-right:auto; }
+  .on { color:var(--accent); font-weight:600; border-bottom:2px solid var(--accent); }
+  .body { padding:16px; }
+  .title { font-size:17px; font-weight:600; margin:0 0 8px; }
+  .head { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:8px; }
+  .head .title { margin:0; }
+  .steps { display:flex; gap:8px; margin-bottom:14px; font-size:13px; }
+  .steps span { flex:1; text-align:center; padding:4px; border-bottom:3px solid var(--line); color:var(--muted); }
+  .steps span.now { border-color:var(--accent); color:var(--fg); font-weight:600; }
+  .card { border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin:8px 0; display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; }
+  .card .grow { flex:1; min-width:220px; }
+  .btn { border:1px solid var(--line); border-radius:6px; padding:3px 10px; font-size:13px; background:var(--box); }
+  .btn.main { background:var(--accent); border-color:var(--accent); color:var(--bg); }
+  .ok { color:var(--ok); } .warn { color:var(--warn); } .bad { color:var(--bad); }
+  .scroll { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; font-size:13px; }
+  th, td { border:1px solid var(--line); padding:5px 9px; text-align:left; vertical-align:top; }
+  th { background:var(--box); }
+  .meter { height:8px; background:var(--line); border-radius:4px; }
+  .meter i { display:block; width:50%; height:100%; background:var(--accent); border-radius:4px; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .two div { border:1px dashed var(--line); border-radius:6px; padding:28px 8px; text-align:center; color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>화면 설계: 내 문서와 입력·진행·결과 단계</h1>
+  <p class="muted">2026-12-26 · web/에 구현함(가짜 엔진으로 확인) · 화면 속 파일 이름과 숫자는 모두 예시입니다.</p>
+
+  <h2>1. 원칙과 흐름</h2>
+  <ul>
+    <li>별도의 메뉴 탭 없이 <b>내 문서</b>가 중심이고, 새 작업은 목록의 <b>+ 추가</b> 버튼으로 시작합니다. 벤치마크 평가는 메뉴에서 뺍니다(주소 <code>#/eval</code>로만 열기. 기존 <code>#/pages</code>, <code>#/page/…</code> 주소도 그대로 열립니다).</li>
+    <li>API 키는 서버가 가지고 있어 화면에서 묻지 않습니다. 비용은 접속 코드마다 정한 한도 안에서만 쓰고, 남은 금액을 화면에 보입니다.</li>
+    <li>작업과 결과는 서버(SQLite)에 남아 서버를 다시 켜도 목록에 있습니다. 돌던 작업은 <b>멈춤</b>이 되어 이어할 수 있습니다.</li>
+    <li>문서 하나(작업 하나)는 <b>① 입력 → ② 진행 → ③ 결과</b> 단계를 거치고, 지금 단계가 화면 위에 보입니다.</li>
+    <li>어디를 다녀와도 <b>내 문서</b>에서 다시 들어갑니다.</li>
+    <li>첫 화면은 항상 내 문서입니다(빈 주소, <code>#/</code>, <code>#/rule</code>).</li>
+  </ul>
+  <table>
+    <tr><th>화면</th><th>주소</th></tr>
+    <tr><td>내 문서</td><td><code>#/</code></td></tr>
+    <tr><td>① 입력</td><td><code>#/rule/new</code></td></tr>
+    <tr><td>② 진행, ③ 결과</td><td><code>#/rule/&lt;작업&gt;</code></td></tr>
+    <tr><td>쪽별 비교 목록, 쪽 하나</td><td><code>#/rule/&lt;작업&gt;/pages</code>, <code>#/rule/&lt;작업&gt;/page/&lt;쪽&gt;</code></td></tr>
+    <tr><td>벤치마크 평가</td><td><code>#/eval</code>, <code>#/pages</code>, <code>#/page/&lt;id&gt;</code></td></tr>
+  </table>
+
+  <h2>2. 내 문서</h2>
+  <div class="screen">
+    <div class="bar"><b>parser-router</b></div>
+    <div class="body">
+      <div class="head"><p class="title">내 문서</p><span class="btn main">+ 추가</span></div>
+      <p class="muted">남은 금액 $4.8500 (한도 $5.00, 쓴 금액 $0.1500)</p>
+      <div class="card"><div class="grow"><b>report.pdf</b> · 2쪽<div class="muted">파서 A ↔ 파서 B · 12-26 14:10 · <span class="ok">끝남</span></div></div><span class="btn main">결과 보기</span><span class="btn">쪽별 비교</span><span class="btn">지우기</span></div>
+      <div class="card"><div class="grow"><b>manual.pdf 외 1개</b> · 5쪽<div class="muted">파서 A ↔ 파서 B · 12-26 13:52 · <span class="warn">찾는 중</span></div></div><span class="btn main">진행 보기</span></div>
+      <div class="card"><div class="grow"><b>invoice.pdf</b> · 3쪽<div class="muted">파서 A ↔ 파서 B · 12-25 18:03 · 멈춤</div></div><span class="btn main">이어하기</span><span class="btn">지우기</span></div>
+    </div>
+  </div>
+  <ul class="muted">
+    <li>목록은 서버(<code>GET /api/jobs</code>, 최근 것부터)에서 받고 브라우저에 저장하지 않습니다. 도는 작업이 있으면 2.5초마다 다시 읽습니다.</li>
+    <li>비어 있을 때: "아직 처리한 문서가 없습니다." 와 [+ 추가] 버튼.</li>
+    <li>목록에는 진행 쪽 수가 없어 상태만 보입니다(쪽 수는 ② 진행에서).</li>
+    <li>지우기: 작업을 지우고, 같은 올린 PDF를 쓰는 다른 작업이 없을 때만 PDF도 지웁니다.</li>
+  </ul>
+
+  <h2>3. ① 입력 (+ 추가를 누르면)</h2>
+  <div class="screen">
+    <div class="bar"><b>parser-router</b></div>
+    <div class="body">
+      <div class="muted">← 내 문서</div>
+      <div class="steps"><span class="now">① 입력</span><span>② 진행</span><span>③ 결과</span></div>
+      <div class="card"><div class="grow"><b>1. 샘플 올리기</b><div class="muted">report.pdf 올림</div></div><span class="btn">바꾸기</span></div>
+      <div class="card"><div class="grow"><b>2. 쪽 고르기</b><div class="muted">2쪽 선택 (최소 2쪽)</div></div></div>
+      <div class="card"><div class="grow"><b>3. 조건</b><div class="muted">싼 파서, 비싼 파서, 허용 오차, 반복 횟수(최대 3)</div></div></div>
+      <div class="card"><div class="grow"><b>4. 비용 확인</b><div class="muted">남은 금액과 추정 금액을 보고 시작</div></div><span class="btn main">확인했고, 시작합니다</span></div>
+    </div>
+  </div>
+  <p class="muted">추정 금액이 남은 금액보다 크면 시작 버튼을 막고 이유를 보입니다. 시작하면 입력에서 올린 PDF를 비웁니다(그 PDF는 이제 작업이 씁니다). 파서와 허용 오차는 남깁니다.</p>
+
+  <h2>4. ② 진행</h2>
+  <div class="screen">
+    <div class="bar"><b>parser-router</b></div>
+    <div class="body">
+      <div class="muted">← 내 문서</div>
+      <div class="steps"><span>① 입력</span><span class="now">② 진행</span><span>③ 결과</span></div>
+      <p class="title">report.pdf · 찾는 중</p>
+      <div class="meter"><i></i></div>
+      <p class="muted">1 / 2쪽 · 반복 1 / 최대 3 · 지금까지 쓴 비용</p>
+      <span class="btn">중단</span>
+      <p class="muted">다른 화면에 가도 서버에서 계속 진행합니다.</p>
+    </div>
+  </div>
+
+  <h2>5. ③ 결과와 쪽별 비교</h2>
+  <div class="screen">
+    <div class="bar"><b>parser-router</b></div>
+    <div class="body">
+      <div class="muted">← 내 문서</div>
+      <div class="steps"><span>① 입력</span><span>② 진행</span><span class="now">③ 결과</span></div>
+      <p class="title">report.pdf · 비싼 파서만 쓸 때보다 NN% 절감</p>
+      <p><span class="on">요약</span> &nbsp; 쪽별 비교 &nbsp; 진행 기록</p>
+      <div class="scroll"><table>
+        <tr><th>쪽</th><th>두 파서의 차이</th><th>규칙의 선택</th></tr>
+        <tr><td>1쪽</td><td>NN%</td><td>싼 파서로 끝냄</td></tr>
+        <tr><td>2쪽</td><td>NN%</td><td>비싼 파서로 보냄</td></tr>
+      </table></div>
+      <p class="muted">쪽을 누르면:</p>
+      <div class="two"><div>파서 A 영역 상자</div><div>파서 B 영역 상자</div></div>
+    </div>
+  </div>
+
+  <h2>6. 상태별 동작</h2>
+  <div class="scroll"><table>
+    <tr><th>상태</th><th>목록의 버튼</th><th>들어가면</th></tr>
+    <tr><td>대기, 찾는 중, 멈추는 중</td><td>진행 보기</td><td>② 진행</td></tr>
+    <tr><td>멈춤, 오류</td><td>이어하기, 지우기</td><td>② 진행 + 이어하기(지금 추정 금액을 다시 확인)</td></tr>
+    <tr><td>끝남</td><td>결과 보기, 쪽별 비교, 지우기</td><td>③ 결과</td></tr>
+    <tr><td>올린 PDF를 지운 작업</td><td>쪽별 비교와 이어하기를 뺌(멈춤이면 진행 보기, 끝남이면 결과 보기) + 지우기</td><td>서버가 PDF를 다시 읽어야 해서 쪽별 비교와 이어하기는 할 수 없음</td></tr>
+  </table></div>
+
+  <h2>7. 정한 것과 남은 것</h2>
+  <div class="scroll"><table>
+    <tr><th>항목</th><th>지금</th><th>다른 선택</th></tr>
+    <tr><td>목록 보관</td><td>정함: 서버(SQLite)에 접속 코드마다 저장. 남의 문서는 안 보이고, 같은 코드면 다른 기기에서도 보임</td><td>-</td></tr>
+    <tr><td>목록의 단위</td><td>한 번 시작한 작업 하나가 한 줄</td><td>프로젝트 폴더를 만들어 여러 작업을 묶기</td></tr>
+  </table></div>
+</main>
+</body>
+</html>
