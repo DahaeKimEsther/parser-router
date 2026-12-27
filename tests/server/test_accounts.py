@@ -16,7 +16,8 @@ from test_real_engine import Fakes
 
 from parser_router.server.app import create_app
 from parser_router.server.config import Settings
-from parser_router.server.engine import FakeEngine, RealEngine
+from parser_router.server.engine import RealEngine
+from parser_router.server.mock_runner import MockRunner
 from parser_router.server.runner import ThreadSubmitter
 
 OTHER = "other-access-code"
@@ -24,8 +25,8 @@ OTHER = "other-access-code"
 
 @pytest.fixture
 def two(tmp_path):
-    """같은 서버, 다른 코드 두 사람. 가짜 엔진."""
-    app = create_app(Settings(CODE, tmp_path, keys=SERVER_KEYS), FakeEngine(page_delay=0, sleep=lambda s: None), ThreadSubmitter())
+    """같은 서버, 다른 코드 두 사람. 모의 실행기."""
+    app = create_app(Settings(CODE, tmp_path, keys=SERVER_KEYS), MockRunner(page_delay=0, sleep=lambda s: None), ThreadSubmitter())
     app.state.services.db.add_user("other", OTHER)
     with TestClient(app, headers={"X-Access-Code": CODE}) as mine, TestClient(app, headers={"X-Access-Code": OTHER}) as other:
         yield mine, other
@@ -81,7 +82,7 @@ def test_남의_작업_번호와_없는_번호는_같은_응답이다(two):
 
 def test_계정마다_사용액과_한도가_따로다(tmp_path):
     fakes = Fakes()
-    app = create_app(Settings(CODE, tmp_path, "real", SERVER_KEYS), RealEngine(fakes.collect, fakes.generate), ThreadSubmitter())
+    app = create_app(Settings(CODE, tmp_path, SERVER_KEYS), RealEngine(fakes.collect, fakes.generate), ThreadSubmitter())
     app.state.services.db.add_user("other", OTHER, 0.5)
     with TestClient(app, headers={"X-Access-Code": CODE}) as mine, TestClient(app, headers={"X-Access-Code": OTHER}) as other:
         wait_status(other, start_job(other), "finished")

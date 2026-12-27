@@ -18,7 +18,8 @@ from test_real_engine import Fakes
 
 from parser_router.server.app import create_app
 from parser_router.server.config import Settings
-from parser_router.server.engine import FakeEngine, RealEngine
+from parser_router.server.engine import RealEngine
+from parser_router.server.mock_runner import MockRunner
 from parser_router.server.runner import LIMIT_REASON, ThreadSubmitter
 from parser_router.server.store import job_cost
 
@@ -28,7 +29,7 @@ from parser_router.server.store import job_cost
 @pytest.fixture
 def real_app(tmp_path):
     fakes = Fakes()
-    app = create_app(Settings(CODE, tmp_path, "real", SERVER_KEYS), RealEngine(fakes.collect, fakes.generate), ThreadSubmitter())
+    app = create_app(Settings(CODE, tmp_path, SERVER_KEYS), RealEngine(fakes.collect, fakes.generate), ThreadSubmitter())
     app.state.fakes = fakes
     return app
 
@@ -70,8 +71,8 @@ def test_남은_한도보다_추정이_크면_시작을_거절하고_작업을_�
     assert client.app.state.fakes.calls == 0  # 유료 호출이 나가지 않았다
 
 
-def test_가짜_엔진은_차감도_한도_검사도_하지_않는다(tmp_path):
-    app = create_app(Settings(CODE, tmp_path, keys=SERVER_KEYS), FakeEngine(page_delay=0, sleep=lambda s: None), ThreadSubmitter())
+def test_모의_실행기는_차감도_한도_검사도_하지_않는다(tmp_path):
+    app = create_app(Settings(CODE, tmp_path, keys=SERVER_KEYS), MockRunner(page_delay=0, sleep=lambda s: None), ThreadSubmitter())
     with TestClient(app, headers={"X-Access-Code": CODE}) as client:
         set_limit(client, 0.0)
         wait_status(client, start_job(client), "finished")
@@ -166,7 +167,7 @@ def test_작업을_지워도_사용액은_그대로다(client):
 
 def test_도는_작업이_잡아_둔_금액만큼_다른_시작도_줄어든다(tmp_path):
     submitter = ManualSubmitter()
-    app = create_app(Settings(CODE, tmp_path, "real", SERVER_KEYS), RealEngine(), submitter)
+    app = create_app(Settings(CODE, tmp_path, SERVER_KEYS), RealEngine(), submitter)
     with TestClient(app, headers={"X-Access-Code": CODE}) as client:
         set_limit(client, 0.05)  # 추정 하나($0.034)는 들어가지만 둘은 안 들어간다
         first = start_job(client)

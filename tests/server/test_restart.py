@@ -16,13 +16,14 @@ from test_real_engine import Fakes
 from parser_router.server import store as states
 from parser_router.server.app import create_app
 from parser_router.server.config import Settings
-from parser_router.server.engine import FakeEngine, RealEngine
+from parser_router.server.engine import RealEngine
+from parser_router.server.mock_runner import MockRunner
 from parser_router.server.runner import ThreadSubmitter
 from parser_router.server.store import RESTARTED, job_cost
 
 
 def fake_app(data_dir, submitter=None):
-    return create_app(Settings(CODE, data_dir, keys=SERVER_KEYS), FakeEngine(page_delay=0, sleep=lambda s: None), submitter or ThreadSubmitter())
+    return create_app(Settings(CODE, data_dir, keys=SERVER_KEYS), MockRunner(page_delay=0, sleep=lambda s: None), submitter or ThreadSubmitter())
 
 
 def open_client(app):
@@ -73,7 +74,7 @@ def test_끝난_작업과_실패한_작업은_다시_켜도_상태가_바뀌지_
 
 def test_다시_켜도_사용액과_한도가_남는다(tmp_path):
     fakes = Fakes()
-    real = lambda: create_app(Settings(CODE, tmp_path, "real", SERVER_KEYS), RealEngine(fakes.collect, fakes.generate), ThreadSubmitter())
+    real = lambda: create_app(Settings(CODE, tmp_path, SERVER_KEYS), RealEngine(fakes.collect, fakes.generate), ThreadSubmitter())
     with open_client(real()) as first:
         first.app.state.services.db.set_limit("default", 0.5)
         wait_status(first, start_job(first), "finished")
@@ -85,7 +86,7 @@ def test_다시_켜도_사용액과_한도가_남는다(tmp_path):
 def test_꺼지기_직전에_쓴_비용은_다시_켤_때_차감한다(tmp_path):
     """작업 중에 서버가 죽어 차감 못 한 비용을, 폴더 기록을 보고 다시 켤 때 더한다."""
     fakes = Fakes()
-    real = lambda: create_app(Settings(CODE, tmp_path, "real", SERVER_KEYS), RealEngine(fakes.collect, fakes.generate), ThreadSubmitter())
+    real = lambda: create_app(Settings(CODE, tmp_path, SERVER_KEYS), RealEngine(fakes.collect, fakes.generate), ThreadSubmitter())
     with open_client(real()) as first:
         job_id = start_job(first)
         wait_status(first, job_id, "finished")

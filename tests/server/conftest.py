@@ -4,7 +4,7 @@ from server_helpers import CODE, SERVER_KEYS, Gate
 
 from parser_router.server.app import create_app
 from parser_router.server.config import Settings
-from parser_router.server.engine import FakeEngine
+from parser_router.server.mock_runner import MockRunner
 from parser_router.server.runner import ThreadSubmitter
 
 
@@ -17,7 +17,7 @@ def gate():
 
 @pytest.fixture
 def engine():
-    return FakeEngine(page_delay=0, sleep=lambda seconds: None)
+    return MockRunner(page_delay=0, sleep=lambda seconds: None)
 
 
 @pytest.fixture

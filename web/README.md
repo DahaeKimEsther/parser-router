@@ -45,11 +45,12 @@ npm run sample       # 가짜 데이터 다시 만들기 (public/sample/)
 화면 설계는 `../docs/2026-12-26-design-my-documents-screens.html`, 요청 형식은 `../docs/2026-12-19-backend-api-spec.html`을 본다. 첫 화면(빈 주소, `#/`, `#/rule`)은 내 문서이고, 벤치마크 평가 화면은 메뉴에 없이 `#/eval`로만 연다.
 
 ```bash
-# 저장소 루트에서 서버를 먼저 켠다. 기본은 유료 API를 부르지 않는 가짜 엔진이다.
-PARSER_ROUTER_ACCESS_CODE=<접속 코드> uv run --extra server python -m parser_router.server
-# web/에서. 개발 서버가 /api 요청을 127.0.0.1:8000으로 넘긴다(vite.config.ts).
-npm run dev
+# 저장소 루트에서. 화면과 API 서버를 같이 띄운다.
+scripts/dev-mock.sh   # 모의 실행(MockRunner): 유료 API를 부르지 않는다. 화면 http://localhost:5174, API 8001
+scripts/dev.sh        # 실제 실행(항상 real): 유료 호출이 나간다(비용이 든다)
 ```
+
+서버가 모의 실행이면(`GET /api/parsers`의 `engine: "mock"`) 규칙 찾기 화면 위에 "모의 실행 결과입니다" 띠가 늘 보인다.
 
 | 주소 | 화면 |
 |---|---|
@@ -69,7 +70,7 @@ npm run dev
 
 ## 확인하지 않은 것
 
-- 규칙 찾기 화면은 가짜 엔진으로만 확인했다(2026-12-19, 내 문서는 2026-12-26, WebKit). 실제 쪽 이미지 위에 실제 파서의 상자가 맞게 겹치는지는 아직 보지 않았다.
+- 규칙 찾기 화면은 모의 실행(당시 이름은 가짜 엔진)으로만 확인했다(2026-12-19, 내 문서는 2026-12-26, WebKit). 실제 쪽 이미지 위에 실제 파서의 상자가 맞게 겹치는지는 아직 보지 않았다.
 
 - 실제 결과(514쪽)는 개발 서버가 `/eval/`로 내보내는 것까지 확인했다(2026-12-08). 브라우저에서 bbox가 맞게 겹치는지는 아직 눈으로 보지 않았다.
 - 실행 드롭다운(2026-12-09)은 테스트와 개발 서버 응답(가짜 runs.json·실행 폴더 파일, `/eval/runs.json` 없을 때 404)까지 확인했다. 브라우저 화면은 눈으로 보지 않았다.

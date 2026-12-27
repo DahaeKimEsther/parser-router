@@ -62,9 +62,9 @@ hero = """
   </div>
   """ + callout(
     "info",
-    "엔진은 가짜와 진짜 둘",
-    "서버는 엔진을 하나 골라 씁니다(<code>PARSER_ROUTER_ENGINE</code>, 기본 <code>fake</code>). 화면은 <code>GET /api/parsers</code>의 <code>engine</code>으로 압니다. "
-    "<strong>한도 검사와 비용 차감은 <code>real</code>일 때만</strong> 합니다. <code>fake</code>는 결과가 가짜이고 유료 호출이 없습니다.",
+    "진짜 서버와 모의 서버",
+    "기본 서버(<code>python -m parser_router.server</code>)는 <strong>항상 진짜 엔진</strong>이고 설정으로 바꿀 수 없습니다. 화면 개발용 <strong>모의 서버</strong>는 별도 진입점(<code>python -m parser_router.server.mock_server</code>, 포트 8001, 저장 폴더 <code>data/server-mock</code>)이며 API 키가 필요 없고 결과가 가짜입니다. "
+    "화면은 <code>GET /api/parsers</code>의 <code>engine</code>(<code>real</code> 또는 <code>mock</code>)으로 압니다. <strong>한도 검사와 비용 차감은 <code>real</code>일 때만</strong> 합니다. 모의 서버에는 요금도 한도도 없습니다.",
 ) + """
   <div class="legend"><span class="tag tag-ok">확정</span> 이미 정한 값 <span class="tag tag-prop">제안</span> 이 명세에서 정한 값, 바뀔 수 있음</div>
 </header>
@@ -154,7 +154,7 @@ e1 = endpoint(
   "engine": "real"
 }"""
     )
-    + "<ul class='plain'><li><code>engine</code>은 서버가 쓰는 엔진입니다. <code>fake</code>(가짜 엔진, 결과가 가짜)이면 화면이 알려 줄 수 있습니다.</li></ul>",
+    + "<ul class='plain'><li><code>engine</code>은 서버가 쓰는 엔진입니다: <code>real</code>(기본 서버) 또는 <code>mock</code>(모의 서버, 결과가 가짜). <code>mock</code>이면 화면이 가짜 결과임을 알릴 수 있습니다.</li></ul>",
     "api-parsers",
 )
 
@@ -373,7 +373,7 @@ e12 = endpoint(
     "<p>화면이 남은 금액을 보여 줄 때 씁니다.</p><h4>응답</h4>"
     + code('{"name": "default", "limit_usd": 5.0, "spent_usd": 0.0359, "remaining_usd": 4.9641}')
     + "<ul class='plain'><li><code>spent_usd</code>는 이 계정이 지금까지 쓴 누적 금액입니다. 작업을 지워도 줄지 않습니다. <code>remaining_usd</code>는 한도에서 쓴 금액을 뺀 값(0 아래로 내려가지 않음)이고, 도는 작업이 잡아 둔 금액은 빼지 않습니다.</li>"
-    "<li><code>fake</code> 엔진에서는 차감하지 않아 <code>spent_usd</code>가 늘지 않습니다.</li>"
+    "<li>모의 서버(<code>engine: mock</code>)에서는 차감하지 않아 <code>spent_usd</code>가 늘지 않습니다.</li>"
     "<li>한도와 코드는 서버 운영자가 <code>python -m parser_router.server.codes</code>(<code>add</code>, <code>list</code>, <code>limit</code>)로 바꾸며 서버가 켜져 있어도 바로 반영됩니다.</li></ul>",
     "api-me",
 )

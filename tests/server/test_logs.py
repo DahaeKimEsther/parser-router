@@ -20,7 +20,8 @@ from server_helpers import (
 from parser_router.server import logs
 from parser_router.server.app import create_app
 from parser_router.server.config import Settings
-from parser_router.server.engine import FakeEngine, Secrets
+from parser_router.server.engine import Secrets
+from parser_router.server.mock_runner import MockRunner
 from parser_router.server.runner import ThreadSubmitter
 
 LINE = re.compile(
@@ -133,7 +134,7 @@ def test_Secrets는_글로_찍어도_값이_나오지_않는다():
 
 def test_작업을_돌려도_로그에_키와_접속_코드와_파일_이름과_번호_전체가_남지_않는다(captured, tmp_path):
     secret_name = "비밀-계약서-원본.pdf"
-    engine = FakeEngine(page_delay=0, sleep=lambda seconds: None)
+    engine = MockRunner(page_delay=0, sleep=lambda seconds: None)
     app = create_app(Settings(CODE, tmp_path), engine, ThreadSubmitter())
     with TestClient(app, headers={"X-Access-Code": CODE}) as client:
         files = [("files", (secret_name, pdf_bytes(4), "application/pdf"))]

@@ -2,7 +2,7 @@ import { type Dispatch, type SetStateAction, useMemo, useState } from 'react'
 import { type Api, createApi, type ParserList } from '../../api'
 import { DOCS_HREF, type RuleRoute } from '../../route'
 import type { Draft } from '../../rule'
-import { FakeEngineNotice } from './FakeEngineNotice'
+import { MockRunNotice } from './MockRunNotice'
 import { MyDocs } from './MyDocs'
 import { RuleJob } from './RuleJob'
 import { RulePageDetail } from './RulePageDetail'
@@ -95,7 +95,7 @@ function Entered({ code, onReject, route, draft, setDraft }: { code: string; onR
   if (!list) return <p className="muted">서버에 연결하는 중…</p>
   return (
     <>
-      <FakeEngineNotice engine={list.engine} />
+      <MockRunNotice engine={list.engine} />
       <RuleView api={api} list={list} route={route} draft={draft} setDraft={setDraft} />
     </>
   )

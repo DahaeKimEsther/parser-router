@@ -12,8 +12,7 @@ services:
     environment:
       # 접속 코드. 셸 환경 변수나 .env로 정한다(코드에 쓰지 않는다).
       PARSER_ROUTER_ACCESS_CODE: ${PARSER_ROUTER_ACCESS_CODE:?PARSER_ROUTER_ACCESS_CODE를 정해 주세요}
-      PARSER_ROUTER_ENGINE: ${PARSER_ROUTER_ENGINE:-fake} # fake(기본, 유료 호출 없음) 또는 real
-      # 서비스의 API 키. 값은 셸 환경 변수나 .env에서 받는다(이 파일에 쓰지 않는다). real 엔진이면 필요하다.
+      # 서비스의 API 키. 값은 셸 환경 변수나 .env에서 받는다(이 파일에 쓰지 않는다). 서버는 항상 진짜 엔진이라 필요하다.
       REDUCTO_API_KEY: ${REDUCTO_API_KEY:-}
       LLAMA_CLOUD_API_KEY: ${LLAMA_CLOUD_API_KEY:-}
       JEV_API_KEY: ${JEV_API_KEY:-}

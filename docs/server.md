@@ -1,13 +1,14 @@
 # 백엔드 서버 (골격)
 
-작성: 2026-12-19, 갱신: 2026-12-26(SQLite 저장소, 접속 코드별 계정과 한도, 서버 키). 명세는 `2026-12-19-backend-api-spec.html`. 엔진은 두 가지다. **가짜 엔진**(`FakeEngine`, 기본)은 미리 정한 결과를 돌려주고 유료 API를 부르지 않는다. **진짜 엔진**(`RealEngine`)은 `question_loop.search_rule`을 불러 유료 API를 쓴다.
+작성: 2026-12-19, 갱신: 2026-12-27(SQLite 저장소, 접속 코드별 계정과 한도, 서버 키, 모의 서버 분리). 명세는 `2026-12-19-backend-api-spec.html`. **기본 서버는 항상 진짜 엔진**(`RealEngine`)이다. `question_loop.search_rule`을 불러 유료 API를 쓰고, 설정으로 바꿀 수 없다(`PARSER_ROUTER_ENGINE`은 없다). 화면 개발용 **모의 서버**는 별도 진입점이다. `MockRunner`(`mock_runner.py`)가 미리 정한 결과를 돌려주고 유료 API를 부르지 않는다.
 
 ## 실행
 
 ```bash
 # 한 줄(권장): scripts/demo.sh  (docker, http://localhost:8080/#/rule) · scripts/demo.sh stop · scripts/demo.sh logs
-# 개발용(docker 없이 서버 8000 + 화면 5173): scripts/dev.sh · 떠 있는 서버 점검(가짜 엔진 전용): scripts/smoke.sh [주소]
-# 처음 한 번 `cp .env.example .env`. PARSER_ROUTER_ACCESS_CODE가 비어 있으면 demo.sh/dev.sh가 임의 코드를 만들어 한 번만 보여 준다(파일에 저장하지 않는다).
+# 개발용(docker 없이 서버 8000 + 화면 5173, 진짜 엔진): scripts/dev.sh
+# 유료 호출 없는 모의 서버 8001 + 화면 5174(dev.sh와 동시에 가능): scripts/dev-mock.sh · 모의 서버 점검: scripts/smoke-mock.sh [주소] (기본 http://localhost:8001)
+# 처음 한 번 `cp .env.example .env`. PARSER_ROUTER_ACCESS_CODE가 비어 있으면 demo.sh/dev.sh/dev-mock.sh가 임의 코드를 만들어 한 번만 보여 준다(파일에 저장하지 않는다).
 
 # 로컬
 PARSER_ROUTER_ACCESS_CODE=<접속 코드> uv run --extra server python -m parser_router.server   # 기본 포트 8000
@@ -22,11 +23,12 @@ docker compose -f docker/docker-compose.yml up --build      # http://localhost:8
 - **업로드 크기.** nginx 기본 1MB 제한은 PDF 한 개도 막는다. `docker/nginx.conf`의 `client_max_body_size`를 200MB로 두었다(서버는 파일당 50MB를 검사하고 한 요청에 파일 여러 개를 받는다). 파일별 상한 검사는 서버가 한다.
 - 로컬 개발(`npm run dev`)은 Vite 개발 서버가 `/api`를 `127.0.0.1:8000`으로 넘긴다(`web/vite.config.ts`).
 
-- 환경 변수: `PARSER_ROUTER_ACCESS_CODE`(필수. 없으면 서버가 뜨지 않는다. `default` 계정의 코드), `PARSER_ROUTER_DATA_DIR`(DB `app.db`, 올린 PDF, 작업 저장 폴더를 두는 곳, 기본 `data/server`), `HOST`, `PORT`, `PARSER_ROUTER_ENGINE`(`fake` 또는 `real`, 기본 `fake`. 실수로 유료 호출이 나가지 않게 `real`은 일부러 골라야 한다. 그 밖의 값이면 서버가 뜨지 않는다).
+- 환경 변수: `PARSER_ROUTER_ACCESS_CODE`(필수. 없으면 서버가 뜨지 않는다. `default` 계정의 코드), `PARSER_ROUTER_DATA_DIR`(DB `app.db`, 올린 PDF, 작업 저장 폴더를 두는 곳, 기본 `data/server`), `HOST`, `PORT`. 엔진을 고르는 환경 변수는 없다(기본 서버는 항상 진짜 엔진).
 - **서버 키**: 사용자는 API 키를 넣지 않는다. 서버가 환경 변수 `REDUCTO_API_KEY`, `LLAMA_CLOUD_API_KEY`, `JEV_API_KEY`, `ANTHROPIC_API_KEY`(없으면 현재 폴더의 `.env`)에서 읽는다. 요청 본문에 키를 담아 보내도 무시한다. Docker에서는 `docker-compose.yml`이 이 넷을 호스트의 환경 변수나 `.env`에서 받아 `server`에 넘긴다.
-  - `real` 엔진에서 필요한 키가 없으면 작업 시작·이어하기가 `503`(`server_keys_missing`)이다. 파서 비용을 쓰기 전에 거절하고, 작업은 만들지 않는다. 필요한 키는 고른 두 파서의 키와 `JEV_API_KEY`이고, 반복 횟수가 2 이상이면 질문 만들기용 `ANTHROPIC_API_KEY`도 필요하다. 빠진 키 이름은 서버 로그에만 남고 응답에는 없다. `fake` 엔진은 키 없이 돈다.
+  - 필요한 키가 없으면 작업 시작·이어하기가 `503`(`server_keys_missing`)이다. 파서 비용을 쓰기 전에 거절하고, 작업은 만들지 않는다. 필요한 키는 고른 두 파서의 키와 `JEV_API_KEY`이고, 반복 횟수가 2 이상이면 질문 만들기용 `ANTHROPIC_API_KEY`도 필요하다. 빠진 키 이름은 서버 로그에만 남고 응답에는 없다. 모의 서버는 키를 읽지 않고 키 없이 돈다.
 - 모든 요청에 헤더 `X-Access-Code`가 필요하다. 코드마다 계정이 하나이고 자기 업로드와 작업만 보인다(남의 것은 있는지도 알려 주지 않는 `404`).
-- `GET /api/parsers` 응답 최상위의 `engine`(`fake` 또는 `real`)으로 화면이 가짜 엔진인지 알 수 있다. 값은 설정이 아니라 실제로 쓰는 엔진 객체의 `kind`다.
+- `GET /api/parsers` 응답 최상위의 `engine`(`real` 또는 `mock`)으로 화면이 모의 서버인지 알 수 있다. 값은 설정이 아니라 실제로 쓰는 엔진 객체의 `kind`다.
+- **모의 서버**: `python -m parser_router.server.mock_server`(`scripts/dev-mock.sh`가 화면과 같이 띄운다). 기본 포트 8001, 이 컴퓨터에서만 받는다(`HOST` 기본 `127.0.0.1`). 접속 코드만 환경 변수로 받고 **API 키는 읽지 않는다**(`Settings.keys`가 비어 있다). 유료 호출, 요금, 한도 차감이 없고 결과는 가짜다. 저장 폴더는 `data/server-mock`으로 고정이라 `PARSER_ROUTER_DATA_DIR`을 줘도 진짜 DB(`data/server`)와 섞이지 않는다. 점검은 `scripts/smoke-mock.sh`가 하며, `engine`이 `mock`이 아닌 서버에는 요청을 보내지 않고 멈춘다.
 
 ## 접속 코드, 계정, 한도
 
@@ -40,7 +42,7 @@ uv run python -m parser_router.server.codes limit <이름> <금액>       # 한�
 ```
 
   명령은 `PARSER_ROUTER_DATA_DIR`의 DB를 쓴다. 한도는 0 이상의 유한한 금액만 받는다(`inf`는 한도가 없는 것과 같고 `nan`은 저장하지 못해 거절한다).
-- **한도는 코드마다 누적 $5가 기본**이다(`db.py`의 `DEFAULT_LIMIT_USD`). 갱신은 없다. 비용 차감과 한도 검사는 **`real` 엔진일 때만** 한다.
+- **한도는 코드마다 누적 $5가 기본**이다(`db.py`의 `DEFAULT_LIMIT_USD`). 갱신은 없다. 비용 차감과 한도 검사는 **`real` 엔진(기본 서버)일 때만** 한다. 모의 서버는 하지 않는다.
   - 시작: 남은 한도(한도 − 쓴 금액 − 도는 작업이 잡아 둔 금액)가 추정 금액보다 적으면 `422 limit_exceeded`이고 작업을 만들지 않는다. 접수하면 추정 금액만큼 잡아 둔다.
   - 도는 중: 쪽 사이마다 "쓴 금액 + 한 쪽 분 ≤ 한도"를 본다. 반복이 끝난 뒤 질문 만들기(유료) 호출 전에도 본다. 모자라면 `stopped`가 되고 `error`와 `stopped` 이벤트에 "남은 한도가 부족해 멈췄습니다"가 담긴다. 한도를 확인하지 못해도(DB 오류 등) 멈춘다. 엔진은 `should_stop`의 예외를 삼키고 계속하기 때문이다.
   - 이어하기: 남은 한도가 한 쪽 분보다 적으면 `422`이다. 한도를 늘리거나 코드를 바꿔서 이어할 수 있다.
@@ -55,7 +57,9 @@ uv run python -m parser_router.server.codes limit <이름> <금액>       # 한�
 | `config.py` | 제한값(최대 50쪽, 파일당 50MB, 동시 작업 2개, 반복 최대 3번, 폴링 2~3초)과 환경 변수·서버 키 설정 |
 | `db.py` | SQLite(`app.db`). 계정(코드 해시, 한도, 쓴 금액), 업로드 주인, 작업, 이벤트 테이블과 연결(잠금 하나로 나눠 씀) |
 | `codes.py` | 접속 코드 관리 명령(`add`, `list`, `limit`) |
-| `engine.py` | 엔진 입구 `SearchEngine`(Protocol: `estimate`, `search(…, on_progress, should_stop)`)과 `FakeEngine`·`RealEngine` |
+| `engine.py` | 엔진 입구 `SearchEngine`(Protocol: `estimate`, `search(…, on_progress, should_stop)`, `kind`)과 `RealEngine` |
+| `mock_runner.py` | 모의 실행기 `MockRunner`(`kind = "mock"`). 미리 정한 결과, 유료 호출 없음. 시험과 모의 서버용이고 기본 서버는 가져오지 않는다 |
+| `mock_server.py` | 모의 서버 진입점(포트 8001, 키 없음, 저장 폴더 `data/server-mock`) |
 | `store.py` | 작업 상태·이벤트 저장소 `JobStore`(SQLite). 요청 처리 코드는 이 메서드로만 상태를 바꾼다. 켤 때 끝나지 않은 작업을 `stopped`로 바꾸고(`recover`), 쓴 금액을 계정에 더한다(`charge`) |
 | `runner.py` | `ThreadSubmitter.submit`(작업 시작)과 `run_job`(한 작업의 실행, 한도 검사와 차감) |
 | `uploads.py` | 올린 PDF 보관(주인은 DB에 있다) |

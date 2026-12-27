@@ -45,5 +45,6 @@ function serveEvalDir(): Plugin {
 export default defineConfig({
   plugins: [react(), serveEvalDir()],
   // 규칙 찾기 서버(docs/server.md, 기본 포트 8000). 개발 서버에서만 쓴다.
-  server: { proxy: { '/api': 'http://127.0.0.1:8000' } },
+  // 모의 서버(scripts/dev-mock.sh)는 API_PROXY_TARGET=http://127.0.0.1:8001로 다른 서버를 가리킨다.
+  server: { proxy: { '/api': process.env.API_PROXY_TARGET ?? 'http://127.0.0.1:8000' } },
 })

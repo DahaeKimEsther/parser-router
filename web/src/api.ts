@@ -8,8 +8,8 @@ export interface ParserInfo {
 
 export interface ParserList {
   parsers: ParserInfo[]
-  /** 서버가 쓰는 엔진. 이 값을 보내지 않는 서버도 있다. */
-  engine?: 'fake' | 'real'
+  /** 서버가 쓰는 엔진. mock은 모의 실행(MockRunner)이다. 이 값을 보내지 않는 서버도 있다. */
+  engine?: 'mock' | 'real'
 }
 
 export interface UploadResult {

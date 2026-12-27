@@ -1,28 +1,19 @@
 #!/usr/bin/env bash
-# 떠 있는 서버를 처음부터 끝까지 한 번 건드려 본다: 3쪽 빈 PDF 올리기 → 비용 추정 → 작업 시작 → finished까지 기다리기
+# 떠 있는 모의 서버를 처음부터 끝까지 한 번 건드려 본다: 3쪽 빈 PDF 올리기 → 비용 추정 → 작업 시작 → finished까지 기다리기
 # → 결과 확인 → 작업·업로드 지우기. 단계마다 PASS/FAIL을 찍고, 하나라도 실패하면 종료 코드 1이다.
+# 모의 서버 전용이다. 먼저 GET /api/parsers의 engine을 보고, mock이 아니면 업로드 등 다른 요청은 하나도 보내지 않고 멈춘다(종료 코드 3).
 # 접속 코드는 환경 변수 PARSER_ROUTER_ACCESS_CODE 또는 .env에서 읽는다(화면에 찍지 않는다).
 #
-# 사용: scripts/smoke.sh [주소] [--yes]      주소 기본값 http://localhost:8080
+# 사용: scripts/dev-mock.sh 로 모의 서버를 띄운 뒤  scripts/smoke-mock.sh [주소]      주소 기본값 http://localhost:8001
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 source scripts/lib-env.sh
 
-base=http://localhost:8080
-assume_yes=""
+base=http://localhost:8001
 for arg in "$@"; do
-  case "$arg" in
-    --yes) assume_yes=yes ;;
-    *) base=$arg ;;
-  esac
+  base=$arg
 done
-
-echo "경고: 이 스크립트는 가짜 엔진 전용입니다. 서버 엔진이 real이면 유료 호출이 나갑니다(서버가 엔진을 알려 주지 않습니다)." >&2
-echo "      가짜 키를 보내므로 실제 엔진에서도 유료 호출은 성사되지 않지만, real 서버에는 쓰지 마세요." >&2
-if [[ "$assume_yes" != "yes" ]]; then
-  confirm_yes "서버($base)의 엔진이 fake임을 알고 계속할까요?" || { echo "취소했습니다."; exit 1; }
-fi
 
 code=$(env_value PARSER_ROUTER_ACCESS_CODE)
 if [[ -z "$code" ]]; then
@@ -74,9 +65,17 @@ state = {}
 
 
 def parsers():
+    """모의 서버인지 먼저 확인한다. mock이 아니면 다른 요청을 하나도 보내지 않고 멈춘다."""
     status, body = call("GET", "/api/parsers")
-    state["parsers"] = json.loads(body)["parsers"] if status == 200 else []
-    return status == 200, str(status) if status != 401 else "401: 접속 코드가 틀렸습니다"
+    if status == 401:
+        return False, "401: 접속 코드가 틀렸습니다"
+    if status != 200:
+        return False, str(status)
+    engine = json.loads(body).get("engine")
+    if engine != "mock":
+        print(f"FAIL | 1 /api/parsers | engine={engine!r}: 모의 서버(mock)가 아니라 멈춥니다. 요청은 이것 하나만 보냈습니다. scripts/dev-mock.sh로 띄운 서버(기본 http://localhost:8001)에 쓰세요.")
+        sys.exit(3)
+    return True, "engine=mock"
 
 
 def upload():
@@ -114,9 +113,7 @@ def estimate():
 
 
 def start():
-    keys = {parser["key_name"]: "smoke-fake-key" for parser in state["parsers"]}
-    body = {**job_input(), "tolerance": 0.02, "max_iterations": 3, "accepted_estimate_usd": state["total"] * 2 + 0.01,
-            "keys": keys, "jev_key": "smoke-fake-jev", "anthropic_key": "smoke-fake-anthropic"}
+    body = {**job_input(), "tolerance": 0.02, "max_iterations": 3, "accepted_estimate_usd": state["total"] * 2 + 0.01}
     status, raw = post_json("/api/jobs", body)
     if status == 202:
         state["job"] = json.loads(raw)["job_id"]
@@ -151,8 +148,8 @@ def delete_upload():
     return status == 204, str(status)
 
 
-if step("1 /api/parsers (접속 코드)", parsers) and step("2 3쪽 PDF 올리기", upload) and step("3 비용 추정", estimate) \
-        and step("4 작업 시작(가짜 키)", start) and step("5 finished까지 기다리기", wait):
+if step("1 /api/parsers (접속 코드, 모의 서버 확인)", parsers) and step("2 3쪽 PDF 올리기", upload) and step("3 비용 추정", estimate) \
+        and step("4 작업 시작", start) and step("5 finished까지 기다리기", wait):
     step("6 결과 확인", result)
 if "job" in state:
     step("7 작업 지우기", delete_job)

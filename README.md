@@ -10,7 +10,7 @@ PDF 페이지마다 파서를 골라 `.md`로 만드는 파이프라인과, "싼
   - 그 밖에는 `r-1-mini` 결과를 그대로 쓴다.
 - **규칙 찾기(엔진 모듈):** 샘플 쪽을 두 파서로 파싱하고 Jev 질문 확률을 모은 뒤(`sampling.py`), 허용 오차 안에서 비싼 파서로 보내는 쪽이 가장 적은 규칙을 찾는다(`rule_search.py`). 못 찾으면 Haiku 5.5로 질문을 더해 반복한다(`question_loop.py`). 명령줄 입구는 아직 없다.
 - **평가(`parser-router-eval`)와 화면(`web/`):** 데이터셋의 쪽으로 전략별 비용과 점수를 재고 화면에서 본다.
-- **서버(`server/`):** 규칙 찾기를 웹 요청으로 부르는 FastAPI 입구. 지금은 가짜 엔진으로만 동작한다(`docs/server.md`).
+- **서버(`server/`):** 규칙 찾기를 웹 요청으로 부르는 FastAPI 입구. 기본 서버는 항상 진짜 엔진이다. 화면 개발용 모의 서버는 따로 있다(`docs/server.md`).
 
 ## 폴더 지도
 
@@ -21,13 +21,13 @@ parser-router/
 │   ├── parsers.py, reducto.py, llamaparse.py, jev.py, pages.py, pricing.py   파서 호출·쪽 자르기·비용
 │   ├── sampling.py, rule_search.py, question_loop.py, questions.py, rules.py   샘플 모으기와 Jev 규칙 찾기
 │   ├── eval/                 평가(parser-router-eval)
-│   └── server/               백엔드 서버(FastAPI, 지금은 가짜 엔진). 설명: docs/server.md
+│   └── server/               백엔드 서버(FastAPI, 기본은 진짜 엔진, 모의 서버 별도). 설명: docs/server.md
 ├── web/                      평가 결과 화면(TypeScript, Vite). 파이썬이 아니라 따로 둔다
 ├── tests/                    pytest. tests/server/는 서버, tests/eval/은 평가
 ├── experiments/              실험별 폴더(날짜-이름). 개관은 experiments/README.md
 ├── docker/                   Dockerfile(server), web.Dockerfile, nginx.conf, docker-compose.yml (.dockerignore만 루트)
 ├── docs/                     의도(intent/), 설계(superpowers/specs/), 출력 형식, 서버 명세와 설명
-├── scripts/                  실행 스크립트(demo.sh, dev.sh, smoke.sh), 평가 보조(run-eval.sh)
+├── scripts/                  실행 스크립트(demo.sh, dev.sh, smoke-mock.sh), 평가 보조(run-eval.sh)
 ├── samples/                  평가용 쪽 목록
 └── data/                     실행 결과와 캐시(git에 올리지 않음)
 ```
@@ -46,18 +46,19 @@ uv run pytest                                  # 실제 API를 호출하지 않�
 
 **화면:** `cd web && npm install && npm run dev`. 자세한 내용은 `web/README.md`.
 
-**서버와 화면(가짜 엔진, 유료 호출 없음):**
+**서버와 화면:** 기본 서버는 항상 진짜 엔진이라 작업을 시작하면 유료 호출이 나간다(`.env`에 API 키 4개가 필요하고, 계정 한도 안에서 쓴다). 유료 호출 없이 화면만 만지려면 모의 서버(`scripts/dev-mock.sh`)를 쓴다.
 
 ```bash
 cp .env.example .env                  # 처음 한 번. PARSER_ROUTER_ACCESS_CODE를 비워 두면 실행할 때 임의 코드를 한 번 보여 준다
-scripts/demo.sh                       # docker로 server + web을 띄운다 → http://localhost:8080/#/rule
+scripts/demo.sh                       # docker로 server + web을 띄운다(진짜 엔진, y/N 확인) → http://localhost:8080/#/rule
 scripts/demo.sh stop                  # 끄기 (logs: 로그 보기)
-scripts/smoke.sh                      # 떠 있는 서버를 올리기→작업→지우기까지 한 번 건드려 본다(가짜 엔진 전용)
-scripts/dev.sh                        # docker 없이 개발용: 서버(8000) + 화면(5173)을 같이 띄운다
+scripts/dev.sh                        # docker 없이 개발용: 서버(8000) + 화면(5173)을 같이 띄운다(진짜 엔진, y/N 확인)
+scripts/dev-mock.sh                   # 유료 호출 없는 모의 서버(8001, 키 불필요) + 화면(5174). dev.sh와 동시에 띄울 수 있다
+scripts/smoke-mock.sh                      # 떠 있는 모의 서버(기본 http://localhost:8001)를 올리기→작업→지우기까지 한 번 건드려 본다. mock이 아니면 요청 없이 멈춘다
 scripts/eval.sh                       # 벤치마크 평가 화면만 띄우고 브라우저로 /#/eval을 연다(API 서버 없음, 요금 없음)
 ```
 
-`PARSER_ROUTER_ENGINE=real`이면 유료 호출이 나간다(기본은 `fake`). 직접 부르려면 `PARSER_ROUTER_ACCESS_CODE=<접속 코드> uv run python -m parser_router.server`(포트 8000) 또는 `docker compose --env-file .env -f docker/docker-compose.yml up --build`.
+모의 서버의 결과는 가짜이고 요금·차감이 없으며 저장 폴더는 `data/server-mock`이다(진짜 `data/server`와 섞이지 않는다). 직접 부르려면 `PARSER_ROUTER_ACCESS_CODE=<접속 코드> uv run python -m parser_router.server`(포트 8000, 항상 진짜 엔진) 또는 `docker compose --env-file .env -f docker/docker-compose.yml up --build`. 모의 서버는 `PARSER_ROUTER_ACCESS_CODE=<접속 코드> uv run --extra server python -m parser_router.server.mock_server`(포트 8001).
 
 ## 주의
 

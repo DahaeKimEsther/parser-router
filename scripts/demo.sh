@@ -4,7 +4,7 @@
 # 사용: scripts/demo.sh [stop|logs]
 #   (없음) 빌드해서 띄운다(up -d --build)   stop  내린다(down)   logs  로그를 따라 본다(logs -f)
 # .env의 PARSER_ROUTER_ACCESS_CODE가 비어 있으면 임의 코드를 만들어 화면에 한 번만 보여 준다(파일에는 저장하지 않는다).
-# PARSER_ROUTER_ENGINE=real이면 유료 호출이 나가므로 y/N로 확인한다.
+# 서버는 항상 진짜 엔진이라 유료 호출이 나가므로 y/N로 확인한다. 유료 호출 없이 화면만 보려면 scripts/dev-mock.sh.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -19,19 +19,15 @@ compose() { docker compose --env-file .env -f docker/docker-compose.yml "$@"; }
 
 case "${1:-up}" in
   up)
-    engine=$(env_value PARSER_ROUTER_ENGINE)
-    engine=${engine:-fake}
-    if [[ "$engine" == "real" ]]; then
-      echo "경고: PARSER_ROUTER_ENGINE=real입니다. 유료 호출이 나갑니다(비용이 듭니다)." >&2
-      confirm_yes "계속할까요?" || { echo "취소했습니다."; exit 1; }
-    fi
+    echo "경고: 진짜 서버입니다. 작업을 시작하면 유료 호출이 나갑니다(계정 한도 안에서 비용이 듭니다)." >&2
+    confirm_yes "계속할까요?" || { echo "취소했습니다."; exit 1; }
     code=$(env_value PARSER_ROUTER_ACCESS_CODE)
     generated=no
     if [[ -z "$code" ]]; then
       code=$(random_code)
       generated=yes
     fi
-    export PARSER_ROUTER_ACCESS_CODE=$code PARSER_ROUTER_ENGINE=$engine
+    export PARSER_ROUTER_ACCESS_CODE=$code
     compose up -d --build
     port=$(env_value WEB_PORT)
     echo

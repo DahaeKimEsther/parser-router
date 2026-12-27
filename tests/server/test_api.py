@@ -20,7 +20,8 @@ from server_helpers import (
 import parser_router.server.app as app_module
 from parser_router.server.app import create_app
 from parser_router.server.config import Settings
-from parser_router.server.engine import FakeEngine, RealEngine
+from parser_router.server.engine import RealEngine
+from parser_router.server.mock_runner import MockRunner
 from parser_router.server.runner import ThreadSubmitter
 
 
@@ -221,7 +222,7 @@ def test_작업_시작의_값이_틀리면_400(client, changes):
 
 
 def _real_client(tmp_path, keys):
-    app = create_app(Settings(CODE, tmp_path, "real", keys), RealEngine(), ThreadSubmitter())
+    app = create_app(Settings(CODE, tmp_path, keys), RealEngine(), ThreadSubmitter())
     return TestClient(app, headers={"X-Access-Code": CODE})
 
 
@@ -238,7 +239,7 @@ def test_서버에_키가_없으면_real은_503이고_이름은_로그에만(tmp
 def test_요청에_담긴_키는_무시하고_서버_키만_쓴다(tmp_path):
     seen = []
 
-    class Spy(FakeEngine):
+    class Spy(MockRunner):
         def search(self, request, secrets, on_progress, should_stop):
             seen.append(secrets)
             return super().search(request, secrets, on_progress, should_stop)
@@ -602,5 +603,5 @@ def test_어떤_응답에도_키가_없다(client):
     assert all(secret not in store_state for secret in ALL_SECRETS)
 
 
-def test_파서_목록은_엔진_종류를_알린다_기본은_fake(client):
-    assert client.get("/api/parsers").json()["engine"] == "fake"
+def test_파서_목록은_엔진_종류를_알린다_시험용_client는_mock(client):
+    assert client.get("/api/parsers").json()["engine"] == "mock"

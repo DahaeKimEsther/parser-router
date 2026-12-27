@@ -28,13 +28,13 @@ from parser_router.sampling import collect_samples
 from parser_router.server.app import create_app
 from parser_router.server.config import Settings
 from parser_router.server.engine import (
-    FakeEngine,
     RealEngine,
     SearchRequest,
     SearchSpec,
     SearchStopped,
     Secrets,
 )
+from parser_router.server.mock_runner import MockRunner
 from parser_router.server.runner import ThreadSubmitter
 
 
@@ -176,7 +176,7 @@ def test_키가_든_오류_글은_임시_파일에_쓰기_전에_가려진다(tm
 @pytest.fixture
 def real_client(tmp_path):
     fakes = Fakes()
-    app = create_app(Settings(CODE, tmp_path, "real", SERVER_KEYS), RealEngine(fakes.collect, fakes.generate), ThreadSubmitter())
+    app = create_app(Settings(CODE, tmp_path, SERVER_KEYS), RealEngine(fakes.collect, fakes.generate), ThreadSubmitter())
     with TestClient(app, headers={"X-Access-Code": CODE}) as client:
         client.fakes = fakes
         yield client
@@ -210,32 +210,34 @@ def test_서버를_거친_중단은_stopped이고_결과가_없다(real_client):
     assert real_client.get(f"/api/jobs/{job_id}/result").status_code == 409
 
 
-# --- 엔진 고르기 ---
+# --- 엔진은 기본이 항상 real ---
 
 
-def test_기본은_가짜_엔진이고_real만_진짜_엔진(tmp_path):
-    assert isinstance(create_app(Settings(CODE, tmp_path)).state.services.engine, FakeEngine)
-    assert isinstance(create_app(Settings(CODE, tmp_path, "real")).state.services.engine, RealEngine)
-
-
-def test_환경_변수로_엔진을_고르고_모르는_값은_거절(monkeypatch):
+def test_기본_서버는_항상_real_엔진이고_PARSER_ROUTER_ENGINE은_없다(tmp_path, monkeypatch):
+    assert isinstance(create_app(Settings(CODE, tmp_path)).state.services.engine, RealEngine)
     monkeypatch.setenv("PARSER_ROUTER_ACCESS_CODE", CODE)
-    monkeypatch.delenv("PARSER_ROUTER_ENGINE", raising=False)
-    assert Settings.from_env().engine == "fake"
-    monkeypatch.setenv("PARSER_ROUTER_ENGINE", "real")
-    assert Settings.from_env().engine == "real"
-    monkeypatch.setenv("PARSER_ROUTER_ENGINE", "paid")
-    with pytest.raises(RuntimeError):
-        Settings.from_env()
+    monkeypatch.setenv("PARSER_ROUTER_ENGINE", "fake")  # 옛 설정이 남아 있어도 모의로 바뀌지 않는다
+    settings = Settings.from_env()
+    assert not hasattr(settings, "engine")
+    assert isinstance(create_app(Settings(CODE, tmp_path / "x")).state.services.engine, RealEngine)
 
 
-def test_파서_목록은_real_설정이면_engine이_real(tmp_path):
-    with TestClient(create_app(Settings(CODE, tmp_path, "real")), headers={"X-Access-Code": CODE}) as c:
-        assert c.get("/api/parsers").json()["engine"] == "real"
+def test_python_m_parser_router_server는_real_엔진으로_뜬다(tmp_path, monkeypatch):
+    import parser_router.server.__main__ as entry
+
+    served = []
+    monkeypatch.setattr(entry, "setup_logging", lambda: None)
+    monkeypatch.setattr(entry.uvicorn, "run", lambda app, **kwargs: served.append((app, kwargs)))
+    monkeypatch.setenv("PARSER_ROUTER_ACCESS_CODE", CODE)
+    monkeypatch.setenv("PARSER_ROUTER_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("PARSER_ROUTER_ENGINE", "fake")
+    entry.main()
+    app = served[0][0]
+    assert app.state.services.engine.kind == "real" and (tmp_path / "app.db").is_file()
 
 
 def test_파서_목록의_engine은_설정이_아니라_주입된_엔진을_따른다(tmp_path):
-    cases = [(Settings(CODE, tmp_path / "a", "real"), FakeEngine(), "fake"), (Settings(CODE, tmp_path / "b"), RealEngine(), "real")]
+    cases = [(Settings(CODE, tmp_path / "a"), MockRunner(), "mock"), (Settings(CODE, tmp_path / "b"), RealEngine(), "real"), (Settings(CODE, tmp_path / "c"), None, "real")]
     for settings, engine, expected in cases:
         with TestClient(create_app(settings, engine), headers={"X-Access-Code": CODE}) as c:
             assert c.get("/api/parsers").json()["engine"] == expected
@@ -247,7 +249,7 @@ def test_파서_목록의_engine은_설정이_아니라_주입된_엔진을_따�
 def _app_without_anthropic_key(tmp_path):
     fakes = Fakes()
     keys = {name: value for name, value in SERVER_KEYS.items() if name != "ANTHROPIC_API_KEY"}
-    app = create_app(Settings(CODE, tmp_path, "real", keys), RealEngine(fakes.collect, fakes.generate), ThreadSubmitter())
+    app = create_app(Settings(CODE, tmp_path, keys), RealEngine(fakes.collect, fakes.generate), ThreadSubmitter())
     return app, fakes, keys
 
 

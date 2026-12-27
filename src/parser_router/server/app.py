@@ -31,7 +31,6 @@ from parser_router.server.config import (
 )
 from parser_router.server.db import Database, User
 from parser_router.server.engine import (
-    FakeEngine,
     PageRef,
     RealEngine,
     SearchEngine,
@@ -149,7 +148,7 @@ def _check_budget(services: Services, user_id: int, needed: float) -> None:
 
 
 def create_app(settings: Settings, engine: SearchEngine | None = None, submitter: Submitter | None = None) -> FastAPI:
-    engine = engine or (RealEngine() if settings.engine == "real" else FakeEngine())
+    engine = engine or RealEngine()  # 기본은 항상 진짜. 모의 실행기는 mock_server.py가 직접 넘긴다
     logger.info("엔진: %s", type(engine).__name__)
     db = Database(settings.data_dir)
     db.ensure_user(OWNER_NAME, settings.access_code)

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# demo.sh, dev.sh, smoke.sh가 함께 쓰는 함수. 직접 실행하지 않고 `source`로 부른다(저장소 루트에서).
+# demo.sh, dev.sh, smoke-mock.sh가 함께 쓰는 함수. 직접 실행하지 않고 `source`로 부른다(저장소 루트에서).
 # .env를 통째로 읽어 들이지 않는다(키가 셸 환경에 퍼지지 않게). 필요한 이름 하나씩만 꺼낸다.
 
 # env_value 이름: 셸 환경 변수가 있으면 그것, 없으면 .env의 값(따옴표 제거). 둘 다 없으면 빈 글.
