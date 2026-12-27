@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { type Api, ApiError, type ParserList } from '../../api'
+import { type Api, ApiError, type ParserList, replaceUpload } from '../../api'
 import { ruleJobHref } from '../../route'
 import {
   currentEstimate,
@@ -36,7 +36,8 @@ export function RuleStart({ api, list, draft, setDraft }: { api: Api; list: Pars
     setBusy('upload')
     setError(null)
     try {
-      patch({ upload: await api.upload(files), picked: [], estimated: null })
+      // 입력의 올린 문서는 아직 어느 작업도 쓰지 않는다(시작하면 입력에서 비운다). 그래서 다시 고르면 이전 것을 지운다.
+      patch({ upload: await replaceUpload(api, files, draft.upload?.upload_id ?? null), picked: [], estimated: null })
     } catch (e) {
       setError({ at: 'upload', message: messageOf(e) })
     }
@@ -113,8 +114,7 @@ export function RuleStart({ api, list, draft, setDraft }: { api: Api; list: Pars
         {draft.upload && (
           <>
             <p className="note">
-              파일 {draft.upload.files.length}개를 올렸습니다. 다시 고르면 새로 올린 파일로 바뀌지만 앞서 올린 문서는 서버에 남으니, 필요 없으면 먼저
-              지워 주세요.
+              파일 {draft.upload.files.length}개를 올렸습니다. 다시 고르면 새 파일로 바뀌고 이전 파일은 지웁니다.
             </p>
             <DeleteButton
               key={draft.upload.upload_id}

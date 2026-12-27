@@ -242,6 +242,16 @@ export function createApi(accessCode: string, onUnauthorized?: () => void) {
 export type Api = ReturnType<typeof createApi>
 
 /**
+ * 새 파일을 올리고, 성공하면 입력에서 쓰던 이전 업로드를 지운다. 올리기가 실패하면 이전 것은 남긴다(던진다).
+ * 이전 것 지우기는 실패해도(404, 409, 연결 실패 등) 새 업로드를 그대로 돌려준다. 남은 것은 서버에만 남고 흐름은 막지 않는다.
+ */
+export async function replaceUpload(api: Pick<Api, 'upload' | 'deleteUpload'>, files: File[], previousId: string | null): Promise<UploadResult> {
+  const next = await api.upload(files)
+  if (previousId) await api.deleteUpload(previousId).catch(() => undefined)
+  return next
+}
+
+/**
  * 작업을 지우고, 같은 올린 문서를 쓰는 작업이 더는 없으면 그 문서도 지운다. 문서를 지웠으면 true.
  * 목록을 본 직후 같은 문서로 새 작업이 생기면 서버가 문서 지우기를 거절하므로(409) 작업만 지운 것(false)으로 본다.
  * 문서 지우기만 실패했을 때 다시 부르면 이미 지운 작업은 건너뛴다.

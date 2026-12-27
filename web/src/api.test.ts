@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { ApiError, createApi, deleteJobAndUnusedUpload, type JobState, type JobStatus, MAX_POLL_FAILURES, mergeJob, POLL_MS, pollJob, resumeJob } from './api'
+import { ApiError, createApi, deleteJobAndUnusedUpload, type JobState, type JobStatus, MAX_POLL_FAILURES, mergeJob, POLL_MS, pollJob, replaceUpload, resumeJob } from './api'
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
@@ -158,6 +158,43 @@ describe('지우기', () => {
     fetchMock.mockResolvedValueOnce(gone()).mockResolvedValueOnce(list()).mockResolvedValueOnce(empty())
     await deleteJobAndUnusedUpload(api, 'j_1', 'u_1')
     expect(requests().at(-1)).toBe('DELETE /api/uploads/u_1')
+  })
+})
+
+describe('replaceUpload', () => {
+  const uploaded = { upload_id: 'u_new', files: [{ name: 'b.pdf', pages: 2 }] }
+  const requests = () => fetchMock.mock.calls.map(([url, init]) => `${init?.method ?? 'GET'} ${String(url)}`)
+  const pdf = [new File(['x'], 'b.pdf')]
+
+  it('새 업로드가 성공한 뒤에 이전 업로드를 지운다', async () => {
+    fetchMock.mockResolvedValueOnce(json(uploaded)).mockResolvedValueOnce(new Response(null, { status: 204 }))
+    expect(await replaceUpload(createApi('c'), pdf, 'u_old')).toEqual(uploaded)
+    expect(requests()).toEqual(['POST /api/uploads', 'DELETE /api/uploads/u_old'])
+  })
+
+  it('이전 업로드가 없으면 지우지 않는다', async () => {
+    fetchMock.mockResolvedValueOnce(json(uploaded))
+    expect(await replaceUpload(createApi('c'), pdf, null)).toEqual(uploaded)
+    expect(requests()).toEqual(['POST /api/uploads'])
+  })
+
+  it('이전 것 지우기가 404, 409, 연결 실패여도 새 업로드를 그대로 쓴다', async () => {
+    const failures = [
+      () => json({ error: { code: 'not_found', message: '없음' } }, 404),
+      () => json({ error: { code: 'conflict', message: '쓰는 작업이 있음' } }, 409),
+    ]
+    for (const fail of failures) {
+      fetchMock.mockResolvedValueOnce(json(uploaded)).mockResolvedValueOnce(fail())
+      expect(await replaceUpload(createApi('c'), pdf, 'u_old')).toEqual(uploaded)
+    }
+    fetchMock.mockResolvedValueOnce(json(uploaded)).mockRejectedValueOnce(new TypeError('x'))
+    expect(await replaceUpload(createApi('c'), pdf, 'u_old')).toEqual(uploaded)
+  })
+
+  it('업로드가 실패하면 알리고 이전 것은 남긴다', async () => {
+    fetchMock.mockResolvedValueOnce(json({ error: { code: 'too_large', message: '너무 큼' } }, 413))
+    await expect(replaceUpload(createApi('c'), pdf, 'u_old')).rejects.toMatchObject({ status: 413 })
+    expect(requests()).toEqual(['POST /api/uploads'])
   })
 })
 
