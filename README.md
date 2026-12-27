@@ -54,6 +54,7 @@ scripts/demo.sh                       # docker로 server + web을 띄운다 → 
 scripts/demo.sh stop                  # 끄기 (logs: 로그 보기)
 scripts/smoke.sh                      # 떠 있는 서버를 올리기→작업→지우기까지 한 번 건드려 본다(가짜 엔진 전용)
 scripts/dev.sh                        # docker 없이 개발용: 서버(8000) + 화면(5173)을 같이 띄운다
+scripts/eval.sh                       # 벤치마크 평가 화면만 띄우고 브라우저로 /#/eval을 연다(API 서버 없음, 요금 없음)
 ```
 
 `PARSER_ROUTER_ENGINE=real`이면 유료 호출이 나간다(기본은 `fake`). 직접 부르려면 `PARSER_ROUTER_ACCESS_CODE=<접속 코드> uv run python -m parser_router.server`(포트 8000) 또는 `docker compose --env-file .env -f docker/docker-compose.yml up --build`.
