@@ -110,7 +110,7 @@ def collect_samples(
     `keys`는 파서의 키 이름(예: `REDUCTO_API_KEY`) → 키 값이다. 호출 전에 `confirm(추정)`을 부르고 False면 아무것도 부르지 않는다.
     쪽 하나가 실패하면 오류를 내고 멈춘다. 그때까지 저장한 것은 남고, 다시 실행하면 이어서 한다.
     LlamaParse 작업은 만들자마자 ID를 저장하고, 다시 실행하면 새로 만들지 않고 그 작업을 조회한다.
-    `on_progress(event)`에는 `page_start`(page, pages), `page_done`(page, pages, cost_usd=그 쪽에 이번에 쓴 비용, 저장된 쪽은 0), 중단하면 `stopped`가 간다.
+    `on_progress(event)`에는 `page_start`(page, pages), `page_done`(page, pages, cost_usd=그 쪽에 이번에 쓴 합계, parser_usd=이번에 실제로 부른 파서별 비용, jev_usd=이번에 쓴 Jev 비용. 저장된 쪽은 0·{}·0), 중단하면 `stopped`가 간다.
     `should_stop()`은 쪽 하나를 저장한 직후, 다음 쪽이 남아 있을 때만 묻는다. True면 `Stopped`를 내고 멈춘다(저장된 것은 남고, 다시 실행하면 이어서 한다).
     `parse(파서 이름, page_pdf, key, on_job=, job_id=)`와 `ask(글, 그림 설명, 질문, key)`는 테스트용으로 바꿔 끼운다.
     """
@@ -135,22 +135,28 @@ def collect_samples(
         digest = digests.setdefault(sample.pdf, hashlib.sha256(sample.pdf.read_bytes()).hexdigest()[:8])
         base = store_dir / f"{sample.pdf.stem}-{digest}-p{sample.page}"
         try:
-            cost = _collect_page(sample, base, cheap, expensive, questions, keys, jev_key, parse, ask)
+            parser_usd, jev_usd = _collect_page(sample, base, cheap, expensive, questions, keys, jev_key, parse, ask)
         except RouterError as error:
             raise RouterError(f"{sample.pdf.name} {sample.page}쪽: {error}") from error
+        cost = sum(parser_usd.values()) + jev_usd
         results.append(PageResult(sample, base.with_suffix(".json"), cost))
-        emit(on_progress, {"type": "page_done", "page": number, "pages": len(pages), "cost_usd": round(cost, 6)})
+        emit(on_progress, {
+            "type": "page_done", "page": number, "pages": len(pages), "cost_usd": round(cost, 6),
+            "parser_usd": {name: round(value, 6) for name, value in parser_usd.items()}, "jev_usd": round(jev_usd, 6),
+        })
         if number < len(pages) and stop_requested(should_stop):
             emit(on_progress, {"type": "stopped", "stop_reason": STOP_REASON})
             raise Stopped(STOP_REASON)
     return results
 
 
-def _collect_page(sample, base, cheap, expensive, questions, keys, jev_key, parse, ask) -> float:
+def _collect_page(sample, base, cheap, expensive, questions, keys, jev_key, parse, ask) -> tuple[dict[str, float], float]:
+    """이번에 쓴 (파서 이름 → 비용, Jev 비용)을 돌려준다."""
     record_path = base.with_suffix(".json")
     record = _read_json(record_path)
     record.setdefault("parses", {})
-    spent = 0.0
+    parser_usd: dict[str, float] = {}
+    jev_usd = 0.0
     page_pdf = None
     for name in (cheap, expensive):
         md_path = base.with_name(f"{base.name}.{name}.md")
@@ -177,7 +183,7 @@ def _collect_page(sample, base, cheap, expensive, questions, keys, jev_key, pars
         _write_json(record_path, record)
         md_path.write_text(parsed.markdown, encoding="utf-8")
         job_path.unlink(missing_ok=True)
-        spent += parser.cost_per_page
+        parser_usd[name] = parser.cost_per_page
 
     jev_record = record.setdefault("jev", {"seconds": 0.0, "cost_usd": 0.0, "answers": {}})
     todo = [q for q in questions if jev_record["answers"].get(q.id, {}).get("digest") != q.digest()]
@@ -189,6 +195,6 @@ def _collect_page(sample, base, cheap, expensive, questions, keys, jev_key, pars
         jev_record["cost_usd"] += answers.cost_usd
         for question in todo:
             jev_record["answers"][question.id] = {"probability": answers.probabilities[question.id], "digest": question.digest()}
-        spent += answers.cost_usd
+        jev_usd = answers.cost_usd
     _write_json(record_path, record)
-    return spent
+    return parser_usd, jev_usd

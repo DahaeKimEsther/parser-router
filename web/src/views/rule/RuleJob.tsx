@@ -177,7 +177,9 @@ function EventLog({ events, active }: { events: JobEvent[]; active: boolean }) {
                 </summary>
                 <ul>
                   {g.lines.map((line) => (
-                    <li key={line.key}>{line.text}</li>
+                    <li key={line.key}>
+                      <LineText text={line.text} strong={line.strong} />
+                    </li>
                   ))}
                 </ul>
               </details>
@@ -186,6 +188,19 @@ function EventLog({ events, active }: { events: JobEvent[]; active: boolean }) {
         </div>
       )}
     </section>
+  )
+}
+
+/** text에서 strong 부분만 굵게 보인다. */
+function LineText({ text, strong }: { text: string; strong?: string }) {
+  const at = strong ? text.indexOf(strong) : -1
+  if (!strong || at < 0) return text
+  return (
+    <>
+      {text.slice(0, at)}
+      <strong>{strong}</strong>
+      {text.slice(at + strong.length)}
+    </>
   )
 }
 

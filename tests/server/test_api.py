@@ -374,6 +374,10 @@ def test_중단한_작업을_이어하면_저장된_쪽은_건너뛴다(client, 
     after = [e for e in finished["events"] if e["n"] > stopped["next_after"]]
     first_pass = [e for e in after if e["type"] == "page_done"][:3]
     assert [e["cost_usd"] > 0 for e in first_pass] == [False, True, True]  # 1쪽은 저장돼 있어 비용 0
+    assert first_pass[0]["parser_usd"] == {} and first_pass[0]["jev_usd"] == 0
+    for event in first_pass[1:]:  # 모의 이벤트도 실제와 같은 모양: 합계 = 파서별 합 + Jev
+        assert len(event["parser_usd"]) == 2 and event["jev_usd"] > 0
+        assert event["cost_usd"] == pytest.approx(sum(event["parser_usd"].values()) + event["jev_usd"], abs=1e-6)
     assert finished["events"][0]["n"] == 1 and finished["next_after"] > stopped["next_after"]  # 이벤트 번호가 이어진다
     assert client.get(f"/api/jobs/{job_id}/result").json()["found"] is True
 

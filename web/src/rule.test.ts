@@ -201,6 +201,30 @@ describe('있었던 일 묶기', () => {
     expect(groups[0].lines.at(-1)).toBe('■ 멈춤: 사용자가 중단했습니다')
   })
 
+  it('parser_usd가 있으면 쪽 비용을 파서별과 Jev로 나눈다', () => {
+    const done = (page: number, parser_usd: Record<string, number>, jev_usd: number): Ev => ({
+      type: 'page_done', page, pages: 5, cost_usd: Object.values(parser_usd).reduce((a, b) => a + b, jev_usd), parser_usd, jev_usd,
+    })
+    const lines = (iteration: number, e: Ev) => groupEvents(numbered([start(iteration, 10), e]), false)[0].lines.map((l) => l.text)
+    expect(lines(1, done(1, { 'r-1-mini': 0.001, 'r-1': 0.01 }, 0.000083))).toEqual(['✓ 1/5쪽 $0.0111 (r-1-mini $0.0010 · r-1 $0.0100 · Jev $0.0001)'])
+    expect(lines(2, done(1, {}, 0.0001))).toEqual(['✓ 1/5쪽 Jev $0.0001'])
+    // 1번째 반복이어도 Jev만 썼으면 Jev라고 한다(나눈 값이라 거짓이 아니다)
+    expect(lines(1, done(2, {}, 0.0001))).toEqual(['✓ 2/5쪽 Jev $0.0001'])
+    expect(lines(1, done(3, {}, 0))).toEqual(['✓ 3/5쪽 저장된 결과 사용'])
+    // 파서만 부르고 Jev는 저장본이면 Jev를 빼고 보인다
+    expect(lines(1, done(4, { 'r-1': 0.01 }, 0))).toEqual(['✓ 4/5쪽 $0.0100 (r-1 $0.0100)'])
+  })
+
+  it('파서를 부른 쪽만 총액을 굵게 보일 부분으로 내고, 총액은 cost_usd다', () => {
+    const strong = (e: Ev) => groupEvents(numbered([start(1, 10), e]), false)[0].lines[0].strong
+    // 총액은 나눈 값의 합이 아니라 cost_usd를 그대로 쓴다
+    expect(strong({ type: 'page_done', page: 1, pages: 22, cost_usd: 0.0111, parser_usd: { 'r-1': 0.01 }, jev_usd: 0.0001 })).toBe('$0.0111')
+    expect(strong({ type: 'page_done', page: 1, pages: 22, cost_usd: 0.0001, parser_usd: {}, jev_usd: 0.0001 })).toBeUndefined()
+    expect(strong({ type: 'page_done', page: 1, pages: 22, cost_usd: 0, parser_usd: {}, jev_usd: 0 })).toBeUndefined()
+    expect(strong({ type: 'page_done', page: 1, pages: 22, cost_usd: 0.01 })).toBeUndefined()
+    expect(strong({ type: 'page_start', page: 1, pages: 22 })).toBeUndefined()
+  })
+
   it('이벤트가 없으면 빈 목록, 반복 전에 온 이벤트는 준비로 묶는다', () => {
     expect(groupEvents([], true)).toEqual([])
     expect(view(numbered([{ type: 'new_kind' }]), false)).toEqual([{ title: '준비 · 끝나지 않음', current: false, lines: ['new_kind'] }])

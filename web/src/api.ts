@@ -65,6 +65,10 @@ export interface JobEvent {
   page?: number
   pages?: number
   cost_usd?: number
+  /** page_done: 이번에 실제로 부른 파서 이름 → 비용. 저장본을 쓰면 {}. 예전 이벤트에는 없다. cost_usd는 그대로 합계다. */
+  parser_usd?: Record<string, number>
+  /** page_done: 이번에 쓴 Jev 비용(안 물었으면 0). */
+  jev_usd?: number
   iteration?: number
   max_iterations?: number
   questions?: number

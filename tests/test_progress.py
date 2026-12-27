@@ -43,7 +43,10 @@ def test_collect_emits_page_events_in_order_with_page_cost(tmp_path):
     assert types(events) == ["page_start", "page_done", "page_start", "page_done"]
     assert events[0] == {"type": "page_start", "page": 1, "pages": 2}
     assert events[3]["page"] == 2 and events[3]["pages"] == 2 and events[3]["cost_usd"] > 0
-    assert set(events[1]) == {"type", "page", "pages", "cost_usd"}  # 파일 이름·글·키가 없다
+    assert set(events[1]) == {"type", "page", "pages", "cost_usd", "parser_usd", "jev_usd"}  # 파일 이름·글·키가 없다
+    done = events[1]
+    assert set(done["parser_usd"]) == {"r-1-mini", "r-1"} and done["jev_usd"] > 0
+    assert done["cost_usd"] == pytest.approx(sum(done["parser_usd"].values()) + done["jev_usd"])
 
 
 def test_skipped_stored_pages_still_report_progress_with_zero_cost(tmp_path):
@@ -52,7 +55,9 @@ def test_skipped_stored_pages_still_report_progress_with_zero_cost(tmp_path):
     events = []
     collect(tmp_path, 2, fakes, on_progress=events.append)
     assert types(events) == ["page_start", "page_done", "page_start", "page_done"]
-    assert [e["cost_usd"] for e in events if e["type"] == "page_done"] == [0, 0]
+    dones = [e for e in events if e["type"] == "page_done"]
+    assert [e["cost_usd"] for e in dones] == [0, 0]
+    assert all(e["parser_usd"] == {} and e["jev_usd"] == 0 for e in dones)
 
 
 def test_should_stop_is_asked_only_between_pages_after_saving(tmp_path):

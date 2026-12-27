@@ -260,7 +260,8 @@ e5 = endpoint(
     "question_gen_usd": 0.002
   },
   "events": [
-    {"n": 7, "type": "page_done", "page": 3, "pages": 20, "cost_usd": 0.011}
+    {"n": 7, "type": "page_done", "page": 3, "pages": 20, "cost_usd": 0.011083,
+     "parser_usd": {"r-1-mini": 0.001, "r-1": 0.01}, "jev_usd": 0.000083}
   ],
   "next_after": 7
 }"""
@@ -424,7 +425,7 @@ status_sec = (
     + table(
         ["<code>type</code>", "값"],
         [
-            ["<code>page_start</code> / <code>page_done</code>", "쪽 번호, 전체 쪽 수. <code>page_done</code>은 이번에 쓴 비용"],
+            ["<code>page_start</code> / <code>page_done</code>", "쪽 번호, 전체 쪽 수. <code>page_done</code>은 이번에 쓴 비용: 합계 <code>cost_usd</code>, 실제로 부른 파서별 <code>parser_usd</code>(저장본을 쓰면 <code>{}</code>), Jev <code>jev_usd</code>(안 물었으면 0)"],
             ["<code>iteration_start</code> / <code>iteration_done</code>", "반복 번호, 질문 수. <code>iteration_done</code>은 지금까지 찾은 절감률"],
             ["<code>questions_generating</code> / <code>questions_added</code>", "질문 만드는 중, 더한 질문 수(<code>count</code>)와 질문 만들기 비용(<code>cost_usd</code>)"],
             ["<code>stopped</code>", "멈춘 이유(<code>stop_reason</code>). 한도 때문이면 “남은 한도가 부족해 멈췄습니다”"],

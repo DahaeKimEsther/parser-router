@@ -96,7 +96,7 @@ uv run --extra server pytest tests/server -q
 
 ## 진짜 엔진 연결 (`RealEngine`)
 
-- 이벤트는 엔진이 내는 그대로(`page_start`, `page_done`, `iteration_*`, `questions_*`, `stopped`) 저장소에 쌓인다. `page_done.cost_usd`(그 쪽에 쓴 비용)는 `JobStore.add_event`가 `progress.spent_usd`에 더한다.
+- 이벤트는 엔진이 내는 그대로(`page_start`, `page_done`, `iteration_*`, `questions_*`, `stopped`) 저장소에 쌓인다. `page_done.cost_usd`(그 쪽에 쓴 합계. 나눠 보기용으로 `parser_usd`=이번에 부른 파서별 비용(저장본이면 `{}`)과 `jev_usd`=Jev 비용(안 물었으면 0)이 함께 간다)는 `JobStore.add_event`가 `progress.spent_usd`에 더한다.
 - 중단(`SearchResult.stopped`)은 `SearchStopped`로 바꿔 `stopped` 상태로 둔다. 결과는 만들지 않는다. 이어하면 같은 작업 폴더의 저장본을 건너뛴다.
 - `RouterError`는 `failed`와, 키·서버 경로를 뺀 메시지로 둔다. 질문 만들기 오류는 엔진이 `stop_reason`에 담아 돌려주므로 `stop_reason`(과 `rule.reason`)의 키 값을 `save_result`로 쓰기 전에 가린다(임시 파일에도 키가 닿지 않는다).
 - 결과 dict는 `question_loop.save_result`를 임시 폴더에 써서 읽은 값이다(`save_result`와 같은 모양). 작업 폴더에 `result.json`을 두면 `rule_search.load_samples`가 폴더의 `*.json`을 샘플로 읽어 이어하기가 깨지기 때문이다.

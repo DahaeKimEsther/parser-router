@@ -86,14 +86,19 @@ class MockRunner:
             json.loads(record_path.read_text(encoding="utf-8")).get("jev", {}).get("answers", {}).get(q.id, {}).get("digest") == q.digest()
             for q in questions
         )
-        cost = 0.0
+        parser_usd: dict[str, float] = {}
+        jev_usd = 0.0
         if not stored:
             if self.fail_at_page == number:
                 raise RouterError(self.fail_message)
             self.sleep(self.page_delay)
             self._write_page(base, number, spec, questions)
-            cost = get_parser(spec.cheap).cost_per_page + get_parser(spec.expensive).cost_per_page + _MOCK_JEV_USD
-        on_progress({"type": "page_done", "page": number, "pages": total, "cost_usd": round(cost, 6)})
+            parser_usd = {name: get_parser(name).cost_per_page for name in (spec.cheap, spec.expensive)}
+            jev_usd = _MOCK_JEV_USD
+        on_progress({
+            "type": "page_done", "page": number, "pages": total, "cost_usd": round(sum(parser_usd.values()) + jev_usd, 6),
+            "parser_usd": {name: round(value, 6) for name, value in parser_usd.items()}, "jev_usd": round(jev_usd, 6),
+        })
         if should_stop():
             on_progress({"type": "stopped", "stop_reason": "사용자가 중단했습니다"})
             raise SearchStopped

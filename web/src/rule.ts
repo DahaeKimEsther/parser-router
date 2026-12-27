@@ -209,7 +209,8 @@ export interface IterationLog {
   title: string
   /** 지금 진행 중인 반복(작업이 돌고 있고 마지막 반복)이면 true. 처음에 이것만 펼친다. */
   current: boolean
-  lines: { key: string; text: string }[]
+  /** strong은 text 안에서 굵게 보일 부분(파서를 부른 쪽의 총액 '$…'). */
+  lines: { key: string; text: string; strong?: string }[]
 }
 
 /**
@@ -251,9 +252,32 @@ export function groupEvents(events: JobEvent[], active: boolean): IterationLog[]
       g.done ? (g.done.savings == null ? '규칙 못 찾음' : savingsText(g.done.savings)) :
       g.stopped ? '멈춤' : current ? '진행 중' : '끝나지 않음'
     const title = [g.iteration == null ? null : `${g.iteration}번째`, work, status].filter(Boolean).join(' · ')
-    const lines = [...g.lines].map(([key, es]) => ({ key, text: lineText(es, g.iteration ?? 1, current) }))
+    const lines = [...g.lines].map(([key, es]) => {
+      const total = pageTotal(es.at(-1)!)
+      return { key, text: lineText(es, g.iteration ?? 1, current), ...(total && { strong: total }) }
+    })
     return { key: `i-${g.first.n}`, title, current, lines }
   })
+}
+
+/**
+ * 쪽 하나에 이번에 쓴 비용. parser_usd가 있으면 파서별과 Jev로 나눠 보이고, 쓴 것이 없으면 저장된 결과를 쓴 것이다.
+ * parser_usd가 없는 예전 이벤트는 합계(cost_usd)만 있다. 1번째 반복의 합계는 파서+Jev라 'Jev'를 붙이지 않는다.
+ */
+function pageCost(e: JobEvent, iteration: number): string {
+  if (e.parser_usd) {
+    const parts = Object.entries(e.parser_usd).map(([name, usd]) => `${name} ${money(usd)}`)
+    if (e.jev_usd) parts.push(`Jev ${money(e.jev_usd)}`)
+    const total = pageTotal(e)
+    if (total) return `${total} (${parts.join(' · ')})`
+    return parts.length ? parts.join(' · ') : '저장된 결과 사용'
+  }
+  return !e.cost_usd ? '저장된 결과 사용' : iteration === 1 ? money(e.cost_usd) : `Jev ${money(e.cost_usd)}`
+}
+
+/** 파서를 부른 쪽(page_done에 parser_usd가 하나라도 있음)의 총액 글('$…'). 총액은 cost_usd다. 그 밖에는 null. */
+function pageTotal(e: JobEvent): string | null {
+  return e.type === 'page_done' && e.parser_usd && Object.keys(e.parser_usd).length ? money(e.cost_usd ?? null) : null
 }
 
 /** 한 줄로 합친 이벤트들의 글. 1번째 반복의 쪽 비용은 파서+Jev 합이라 'Jev'를 붙이지 않는다. */
@@ -264,7 +288,7 @@ function lineText(es: JobEvent[], iteration: number, current: boolean): string {
     case 'page_start':
       return `${unfinished}${last.page}/${last.pages}쪽 ${current ? (iteration === 1 ? '처리 중' : '확인 중') : '끝나지 않음'}`
     case 'page_done':
-      return `✓ ${last.page}/${last.pages}쪽 ${!last.cost_usd ? '저장된 결과 사용' : iteration === 1 ? money(last.cost_usd) : `Jev ${money(last.cost_usd)}`}`
+      return `✓ ${last.page}/${last.pages}쪽 ${pageCost(last, iteration)}`
     case 'questions_generating':
       return `${unfinished}놓친 쪽을 잡을 새 질문 ${current ? '만드는 중' : '만들기 끝나지 않음'}`
     case 'questions_added':
