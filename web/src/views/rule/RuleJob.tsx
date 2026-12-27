@@ -229,10 +229,8 @@ function Resume({ api, job, onResumed }: { api: Api; job: JobState; onResumed: (
       <p>저장된 쪽은 건너뛰고 나머지만 합니다.</p>
       {amount != null && (
         <p>
-          지금 추정 비용은 <strong>{money(amount)}</strong>입니다.{' '}
-          <span className="note">
-            처음부터 할 때의 첫 반복 금액입니다. 저장된 쪽은 다시 내지 않지만, 반복이 늘면 더 들 수 있습니다(최대 {job.max_iterations}번).
-          </span>
+          총 비용은 <strong>{money(amount)}</strong>이고, 지금까지 {money(job.progress.spent_usd)}를 소요하였습니다. 지금까지 처리한 쪽에 대해 비용을 다시
+          내지 않지만, 규칙을 찾을 때 중단하여 규칙을 찾는 횟수가 늘면 비용이 더 들 수 있습니다(규칙찾기 최대 {job.max_iterations}번).
         </p>
       )}
       {error && <p className="error" role="alert">{error}</p>}
