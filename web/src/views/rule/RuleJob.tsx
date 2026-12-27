@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { type Api, deleteJobAndUnusedUpload, isSettled, type JobState, pollJob, type PollFailure, resumeJob, type RuleResult } from '../../api'
+import { type Api, deleteJobAndUnusedUpload, isSettled, type JobEvent, type JobState, pollJob, type PollFailure, resumeJob, type RuleResult } from '../../api'
 import { DOCS_HREF, rulePagesHref } from '../../route'
-import { eventText, JOB_DELETE_WARNING, money, questionLabel, rate, ruleText, savingsText, STATUS_LABEL } from '../../rule'
+import { groupEvents, JOB_DELETE_WARNING, money, questionLabel, rate, ruleText, savingsText, STATUS_LABEL } from '../../rule'
 import { DeleteButton } from './DeleteButton'
 import { StepHeader } from './StepHeader'
 import { messageOf, useLoad } from './useLoad'
@@ -136,17 +136,7 @@ export function RuleJob({ api, jobId }: { api: Api; jobId: string }) {
         </>
       )}
 
-      <section className="rule-step">
-        <h2>있었던 일 (최근 것부터)</h2>
-        {job.events.length === 0 && <p className="muted">아직 없습니다.</p>}
-        <ol className="rule-events" reversed>
-          {job.events.toReversed().map((e) => (
-            <li key={e.n} value={e.n}>
-              {eventText(e)}
-            </li>
-          ))}
-        </ol>
-      </section>
+      <EventLog events={job.events} active={!isSettled(status)} />
 
       {isSettled(status) && (
         <section className="rule-step">
@@ -159,6 +149,43 @@ export function RuleJob({ api, jobId }: { api: Api; jobId: string }) {
         </section>
       )}
     </>
+  )
+}
+
+/** 있었던 일. 오래된 것이 위이고, 반복마다 접는다. 처음에는 지금 반복만 펼치고, 사용자가 열고 닫은 것은 새 이벤트가 와도 그대로 둔다. */
+function EventLog({ events, active }: { events: JobEvent[]; active: boolean }) {
+  const [toggled, setToggled] = useState<Record<string, boolean>>({})
+  const groups = groupEvents(events, active)
+  return (
+    <section className="rule-step">
+      <h2>있었던 일</h2>
+      {groups.length === 0 && <p className="muted">아직 없습니다.</p>}
+      {groups.length > 0 && (
+        <div className="rule-events">
+          {groups.map((g) => {
+            const open = toggled[g.key] ?? g.current
+            return (
+              <details key={g.key} open={open}>
+                {/* 열림은 이 상태로만 정한다. toggle 이벤트는 코드가 open을 바꿔도 나서, 사용자가 누른 것만 summary 클릭으로 받는다. */}
+                <summary
+                  onClick={(e) => {
+                    e.preventDefault()
+                    setToggled((t) => ({ ...t, [g.key]: !open }))
+                  }}
+                >
+                  {g.title}
+                </summary>
+                <ul>
+                  {g.lines.map((line) => (
+                    <li key={line.key}>{line.text}</li>
+                  ))}
+                </ul>
+              </details>
+            )
+          })}
+        </div>
+      )}
+    </section>
   )
 }
 

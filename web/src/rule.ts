@@ -203,6 +203,79 @@ export function eventText(e: JobEvent): string {
   }
 }
 
+/** '있었던 일'의 반복 하나. key는 그 반복을 연 이벤트 번호라 새 이벤트가 와도 바뀌지 않는다. */
+export interface IterationLog {
+  key: string
+  title: string
+  /** 지금 진행 중인 반복(작업이 돌고 있고 마지막 반복)이면 true. 처음에 이것만 펼친다. */
+  current: boolean
+  lines: { key: string; text: string }[]
+}
+
+/**
+ * 이벤트를 오래된 것부터 반복별로 묶는다. iteration_start마다 새 반복을 연다.
+ * 이어하기는 1번째 반복부터 다시 하므로 같은 번호가 또 나올 수 있다. 그래서 번호가 아니라 순서로 묶는다.
+ * 쪽은 page_start와 page_done을 합쳐 한 줄로, 질문 만들기도 시작과 끝을 합쳐 한 줄로 보인다.
+ * active는 작업이 아직 도는지(끝나지 않은 쪽을 '진행 중'으로 볼지)다.
+ */
+export function groupEvents(events: JobEvent[], active: boolean): IterationLog[] {
+  type Group = { first: JobEvent; iteration: number | null; questions?: number; done?: JobEvent; stopped: boolean; resumed: boolean; lines: Map<string, JobEvent[]> }
+  const groups: Group[] = []
+  const open = (first: JobEvent, iteration: number | null) => {
+    // 앞에 반복이 있었는데 1번째가 또 열리면 이어하기다
+    const group: Group = { first, iteration, questions: first.questions, stopped: false, resumed: iteration === 1 && groups.length > 0, lines: new Map() }
+    groups.push(group)
+    return group
+  }
+  for (const e of events) {
+    const group = e.type === 'iteration_start' ? open(e, e.iteration ?? null) : (groups.at(-1) ?? open(e, null))
+    if (e.type === 'iteration_start') continue
+    if (e.type === 'iteration_done') {
+      group.done = e
+      continue
+    }
+    if (e.type === 'stopped') group.stopped = true
+    const lineKey = e.type === 'page_start' || e.type === 'page_done' ? `page-${e.page}` : e.type.startsWith('questions_') ? 'questions' : `n-${e.n}`
+    group.lines.set(lineKey, [...(group.lines.get(lineKey) ?? []), e])
+  }
+
+  return groups.map((g, i) => {
+    const current = active && i === groups.length - 1
+    const prev = groups[i - 1]
+    const newQuestions = prev?.iteration === (g.iteration ?? 0) - 1 && g.questions != null && prev.questions != null ? g.questions - prev.questions : null
+    const work =
+      g.iteration == null ? '준비' :
+      g.iteration === 1 ? (g.resumed ? '이어하기: 저장 안 된 쪽만 파싱+Jev' : '파싱+Jev') :
+      newQuestions == null ? '새 질문만 Jev에 확인' : `새 질문 ${newQuestions}개만 Jev에 확인`
+    const status =
+      g.done ? (g.done.savings == null ? '규칙 못 찾음' : savingsText(g.done.savings)) :
+      g.stopped ? '멈춤' : current ? '진행 중' : '끝나지 않음'
+    const title = [g.iteration == null ? null : `${g.iteration}번째`, work, status].filter(Boolean).join(' · ')
+    const lines = [...g.lines].map(([key, es]) => ({ key, text: lineText(es, g.iteration ?? 1, current) }))
+    return { key: `i-${g.first.n}`, title, current, lines }
+  })
+}
+
+/** 한 줄로 합친 이벤트들의 글. 1번째 반복의 쪽 비용은 파서+Jev 합이라 'Jev'를 붙이지 않는다. */
+function lineText(es: JobEvent[], iteration: number, current: boolean): string {
+  const last = es.at(-1)!
+  const unfinished = current ? '… ' : '✗ '
+  switch (last.type) {
+    case 'page_start':
+      return `${unfinished}${last.page}/${last.pages}쪽 ${current ? (iteration === 1 ? '처리 중' : '확인 중') : '끝나지 않음'}`
+    case 'page_done':
+      return `✓ ${last.page}/${last.pages}쪽 ${!last.cost_usd ? '저장된 결과 사용' : iteration === 1 ? money(last.cost_usd) : `Jev ${money(last.cost_usd)}`}`
+    case 'questions_generating':
+      return `${unfinished}놓친 쪽을 잡을 새 질문 ${current ? '만드는 중' : '만들기 끝나지 않음'}`
+    case 'questions_added':
+      return `✓ 새 질문 ${last.count}개를 더함${last.cost_usd ? ` (질문 만들기 ${money(last.cost_usd)})` : ''}`
+    case 'stopped':
+      return `■ 멈춤: ${last.stop_reason}`
+    default:
+      return eventText(last)
+  }
+}
+
 // ---- 쪽 거르기 ----
 
 export const PAGE_FILTERS = [

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import type { Estimate, JobStatus, ParserList, SamplePageItem } from './api'
+import type { Estimate, JobEvent, JobStatus, ParserList, SamplePageItem } from './api'
 import {
-  currentEstimate, docActions, docTitle, type Draft, EMPTY_DRAFT, estimateKey, estimateProblems, estimateRequest, eventText, filterSamplePages,
+  currentEstimate, docActions, docTitle, type Draft, EMPTY_DRAFT, estimateKey, estimateProblems, estimateRequest, eventText, filterSamplePages, groupEvents,
   money, PAGE_FILTERS, parseTolerance, questionLabel, ruleText, savingsText, setFilePages, shortTime, startProblems, togglePage,
 } from './rule'
 
@@ -128,6 +128,82 @@ describe('쉬운 말', () => {
     expect(eventText({ n: 2, type: 'page_done', page: 1, pages: 3, cost_usd: 0 })).toContain('추가 비용 없음')
     expect(eventText({ n: 3, type: 'iteration_done', iteration: 1, savings: null })).toContain('아직 규칙을 못 찾음')
     expect(eventText({ n: 4, type: 'new_kind' })).toBe('new_kind')
+  })
+})
+
+describe('있었던 일 묶기', () => {
+  type Ev = Omit<JobEvent, 'n'>
+  const numbered = (es: Ev[]): JobEvent[] => es.map((e, i) => ({ n: i + 1, ...e }))
+  const start = (iteration: number, questions: number): Ev => ({ type: 'iteration_start', iteration, max_iterations: 3, questions })
+  const pageStart = (page: number): Ev => ({ type: 'page_start', page, pages: 5 })
+  const pageDone = (page: number, cost_usd: number): Ev => ({ type: 'page_done', page, pages: 5, cost_usd })
+  const done = (iteration: number, savings: number | null): Ev => ({ type: 'iteration_done', iteration, savings })
+  const view = (events: JobEvent[], active: boolean) => groupEvents(events, active).map((g) => ({ title: g.title, current: g.current, lines: g.lines.map((l) => l.text) }))
+
+  // 확정한 모양 그대로: 오래된 것이 위, 쪽당 한 줄, 새 질문 수는 questions 차이
+  const run = numbered([
+    start(1, 10), pageStart(1), pageDone(1, 0.0113), done(1, 0.093),
+    { type: 'questions_generating', iteration: 1 }, { type: 'questions_added', iteration: 1, count: 2, cost_usd: 0.012 },
+    start(2, 12), pageStart(1), pageDone(1, 0.0001), done(2, 0.088),
+    { type: 'questions_generating', iteration: 2 }, { type: 'questions_added', iteration: 2, count: 2 },
+    start(3, 14), pageStart(1), pageDone(1, 0.00004), pageStart(2), pageDone(2, 0.0001), pageStart(4),
+  ])
+
+  it('반복별로 묶고, 지금 반복만 current다', () => {
+    expect(view(run, true)).toEqual([
+      { title: '1번째 · 파싱+Jev · 9.3% 절약', current: false, lines: ['✓ 1/5쪽 $0.0113', '✓ 새 질문 2개를 더함 (질문 만들기 $0.0120)'] },
+      { title: '2번째 · 새 질문 2개만 Jev에 확인 · 8.8% 절약', current: false, lines: ['✓ 1/5쪽 Jev $0.0001', '✓ 새 질문 2개를 더함'] },
+      { title: '3번째 · 새 질문 2개만 Jev에 확인 · 진행 중', current: true, lines: ['✓ 1/5쪽 Jev $0.0000', '✓ 2/5쪽 Jev $0.0001', '… 4/5쪽 확인 중'] },
+    ])
+  })
+
+  it('반복의 key는 새 이벤트가 와도 그대로다(사용자가 연 상태를 지킨다)', () => {
+    const before = groupEvents(run.slice(0, 8), true).map((g) => g.key)
+    const after = groupEvents(run, true).map((g) => g.key)
+    expect(after.slice(0, before.length)).toEqual(before)
+  })
+
+  it('질문을 만드는 중이면 그 반복 안에 보인다', () => {
+    const lines = groupEvents(run.slice(0, 5), true)[0].lines.map((l) => l.text)
+    expect(lines).toEqual(['✓ 1/5쪽 $0.0113', '… 놓친 쪽을 잡을 새 질문 만드는 중'])
+  })
+
+  it('작업이 끝났으면 끝나지 않은 쪽을 진행 중이라 하지 않는다', () => {
+    const groups = view(numbered([start(1, 10), pageStart(1), pageDone(1, 0.01), pageStart(2)]), false)
+    expect(groups).toEqual([{ title: '1번째 · 파싱+Jev · 끝나지 않음', current: false, lines: ['✓ 1/5쪽 $0.0100', '✗ 2/5쪽 끝나지 않음'] }])
+  })
+
+  it('이어하기 뒤 1번째 반복은 저장된 쪽을 저장된 결과로 보이고 Jev라 하지 않는다', () => {
+    const events = numbered([
+      start(1, 10), pageStart(1), pageDone(1, 0.01), pageStart(2), pageDone(2, 0.01), { type: 'stopped', stop_reason: '사용자가 중단했습니다' },
+      start(1, 10), pageStart(1), pageDone(1, 0), pageStart(2), pageDone(2, 0), pageStart(3), pageDone(3, 0.02), done(1, 0.05),
+    ])
+    expect(view(events, false)).toEqual([
+      { title: '1번째 · 파싱+Jev · 멈춤', current: false, lines: ['✓ 1/5쪽 $0.0100', '✓ 2/5쪽 $0.0100', '■ 멈춤: 사용자가 중단했습니다'] },
+      {
+        title: '1번째 · 이어하기: 저장 안 된 쪽만 파싱+Jev · 5% 절약',
+        current: false,
+        lines: ['✓ 1/5쪽 저장된 결과 사용', '✓ 2/5쪽 저장된 결과 사용', '✓ 3/5쪽 $0.0200'],
+      },
+    ])
+  })
+
+  it('이어하기 뒤 2번째 반복은 이어한 1번째와 질문 수를 비교한다', () => {
+    const events = numbered([start(1, 10), { type: 'stopped', stop_reason: '멈춤' }, start(1, 10), done(1, null), start(2, 13), pageStart(1), pageDone(1, 0)])
+    const titles = groupEvents(events, true).map((g) => g.title)
+    expect(titles).toEqual(['1번째 · 파싱+Jev · 멈춤', '1번째 · 이어하기: 저장 안 된 쪽만 파싱+Jev · 규칙 못 찾음', '2번째 · 새 질문 3개만 Jev에 확인 · 진행 중'])
+    expect(groupEvents(events, true)[2].lines[0].text).toBe('✓ 1/5쪽 저장된 결과 사용')
+  })
+
+  it('반복 사이에 멈추면 그 반복 안에 멈춤 줄이 있고, 제목은 절약률을 보인다', () => {
+    const groups = view(numbered([start(1, 10), pageStart(1), pageDone(1, 0.01), done(1, 0.1), { type: 'stopped', stop_reason: '사용자가 중단했습니다' }]), false)
+    expect(groups[0].title).toBe('1번째 · 파싱+Jev · 10% 절약')
+    expect(groups[0].lines.at(-1)).toBe('■ 멈춤: 사용자가 중단했습니다')
+  })
+
+  it('이벤트가 없으면 빈 목록, 반복 전에 온 이벤트는 준비로 묶는다', () => {
+    expect(groupEvents([], true)).toEqual([])
+    expect(view(numbered([{ type: 'new_kind' }]), false)).toEqual([{ title: '준비 · 끝나지 않음', current: false, lines: ['new_kind'] }])
   })
 })
 
