@@ -1,5 +1,6 @@
 """계정 한도(누적 사용액). real 엔진일 때만 비용을 차감하고 한도를 검사한다. 파서·Jev 호출은 모두 가짜다."""
 
+import dataclasses
 import logging
 
 import pytest
@@ -197,3 +198,19 @@ def test_한도를_확인하지_못하면_멈춘다(client, monkeypatch, caplog)
     body = wait_status(client, job_id, "stopped")
     assert body["error"] == LIMIT_REASON and body["progress"]["page"] == 1
     assert "한도 확인 실패" in caplog.text
+
+
+def test_중복_이어하기의_두_번째_요청은_예약액을_덮어쓰지_않는다(tmp_path):
+    app = create_app(Settings(CODE, tmp_path, SERVER_KEYS), RealEngine(), ManualSubmitter())
+    with TestClient(app, headers={"X-Access-Code": CODE}) as client:
+        store = services(client).store
+        job_id = start_job(client)
+        assert store.transition(job_id, ("queued",), "stopped")
+        assert client.post(f"/api/jobs/{job_id}/resume", json={"accepted_estimate_usd": 1.0}).status_code == 202
+        store.reserve(job_id, 0.5)  # 첫 요청이 잡은 값을 알아볼 수 있게 바꿔 둔다
+        real_view = store.view
+        # 두 요청이 모두 상태 검사를 지난 뒤 전환에서 갈리는 경우: 두 번째는 멈춘 작업으로 본다
+        store.view = lambda *args, **kwargs: dataclasses.replace(real_view(*args, **kwargs), status="stopped")
+        error_of(client.post(f"/api/jobs/{job_id}/resume", json={"accepted_estimate_usd": 1.0}), 409, "conflict")
+        store.view = real_view
+        assert store.reserved_usd(real_view(job_id).user_id) == pytest.approx(0.5)  # 첫 요청이 잡은 값 그대로

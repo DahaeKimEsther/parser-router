@@ -321,8 +321,9 @@ def create_app(settings: Settings, engine: SearchEngine | None = None, submitter
                 raise conflict("올린 파일이 지워져 이어할 수 없습니다.") from None
             _check_budget(services, user.id, one_page)
             try:
-                services.store.reserve(job_id, one_page)
                 resumed = services.store.transition(job_id, (states.STOPPED, states.FAILED), states.QUEUED)
+                if resumed:  # 전환에 진 중복 요청(409)이 도는 작업의 예약액을 덮어쓰지 않게 한다
+                    services.store.reserve(job_id, one_page)
             except JobNotFound:  # 그 사이 작업이 지워졌다
                 raise not_found("작업") from None
         if not resumed:
