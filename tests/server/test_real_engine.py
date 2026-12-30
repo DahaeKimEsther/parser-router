@@ -98,7 +98,7 @@ def test_이벤트를_그대로_전달하고_결과는_result_json_모양(tmp_pa
     assert set(result) == {
         "found", "rules", "reason", "pages", "sent", "mean_difference", "cost_cheap_only", "cost_expensive_only", "cost_with_rule",
         "savings", "iterations", "questions_added", "added_questions", "stop_reason", "jev_usd", "question_gen_usd", "tolerance",
-        "cheap", "expensive", "note",
+        "cheap", "expensive", "note", "closest",
     }
     assert result["pages"] == 3 and result["cheap"] == "r-1-mini" and result["expensive"] == "r-1"
     assert not (tmp_path / "store" / "result.json").exists()  # 작업 폴더에 result.json을 두지 않는다

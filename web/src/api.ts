@@ -130,6 +130,14 @@ export interface RuleResult {
   cheap: string
   expensive: string
   note: string
+  /** 규칙을 못 찾았을 때 평균 차이가 가장 작았던 후보. 옛 결과에는 없다 */
+  closest?: {
+    rules: RuleResult['rules']
+    sent: number
+    mean_difference: number
+    cost_with_rule: number
+    savings: number
+  } | null
 }
 
 export interface SamplePageItem {

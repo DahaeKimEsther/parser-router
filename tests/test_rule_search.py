@@ -194,3 +194,20 @@ def test_old_store_without_boxes_still_loads(tmp_path):
     record_path.write_text(json.dumps(record), encoding="utf-8")
     loaded = load_samples(store, CHEAP, EXPENSIVE, questions)
     assert (len(loaded.pages), loaded.skipped) == (1, 0)
+
+
+def test_못_찾으면_가장_가까웠던_규칙을_함께_돌려준다():
+    samples = [
+        SampleData("a", "x", "w w w w", {"q": 0.9}, 0.0001),
+        SampleData("b", "x", "w w w w", {"q": 0.1}, 0.0001),
+    ]
+    result = find_rule(samples, 0.1, "r-1-mini", "r-1")
+    assert not result.found and result.rules == []
+    near = result.closest
+    assert not near.found and [r.question for r in near.rules] == ["q"]
+    assert near.sent == 1 and near.mean_difference == 0.5 and near.cost_with_rule == 0.002 + 0.0002 + 0.01
+
+
+def test_찾으면_가장_가까웠던_규칙은_없다():
+    samples = [SampleData(name, "w", "w", {"q": 0.1}, 0.0001) for name in ("a", "b")]
+    assert find_rule(samples, 0.1, "r-1-mini", "r-1").closest is None

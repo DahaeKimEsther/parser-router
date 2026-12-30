@@ -10,7 +10,7 @@ import json
 import re
 from collections import Counter
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from parse_bench.evaluation.metrics.parse.table_next import table_next_metrics
@@ -167,6 +167,7 @@ class RuleSearchResult:
     cost_with_rule: float | None  # 싼 파서 전부 + 쪽마다 Jev 한 번 + 보낸 쪽의 비싼 파서. 규칙이 없으면 Jev는 쓰지 않는다
     savings: float | None  # 1 − 규칙 적용 비용 / 비싼 파서만 비용
     note: str = SAMPLE_NOTE
+    closest: "RuleSearchResult | None" = None  # 허용 오차 안의 규칙이 없을 때, 평균 차이가 가장 작았던 후보
 
 
 def find_rule(
@@ -203,18 +204,27 @@ def find_rule(
         for combo in itertools.combinations(ids, size)
         for threshold in THRESHOLDS
     ]
-    best, closest = None, None
+    best, closest, near = None, None, None
     for combo, threshold in candidates:
         sent = {i for i, page in enumerate(samples) if any(page.probabilities[q] >= threshold for q in combo)}
         mean = sum(d for i, d in enumerate(differences) if i not in sent) / n
         closest = mean if closest is None else min(closest, mean)
+        if sent:  # 보여 줄 후보는 한 쪽이라도 보내는 규칙만. 차이가 같으면 적게 보내는 것
+            near_key = (mean, len(sent), len(combo), combo, threshold)
+            if near is None or near_key < near:
+                near = near_key
         if mean > tolerance + 1e-12:
             continue
         key = (len(sent), len(combo), combo, threshold)
         if best is None or key < best[0]:
             best = (key, combo, threshold, len(sent), mean)
     if best is None:
-        return result(reason=f"허용 오차 {tolerance} 안에 드는 규칙이 없습니다. 후보 중 가장 작은 평균 차이는 {closest:.4f}입니다.")
+        missed = result(reason=f"허용 오차 {tolerance} 안에 드는 규칙이 없습니다. 후보 중 가장 작은 평균 차이는 {closest:.4f}입니다.")
+        if near is None:
+            return missed
+        mean, sent, _, combo, threshold = near
+        cost = cheap_only + jev_apply + sent * expensive_price
+        return replace(missed, closest=result([Rule(q, threshold, expensive) for q in combo], sent=sent, mean=mean, cost=cost))
 
     _, combo, threshold, sent, mean = best
     cost = cheap_only + (jev_apply if combo else 0.0) + sent * expensive_price

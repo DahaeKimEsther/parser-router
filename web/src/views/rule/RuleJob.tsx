@@ -258,6 +258,7 @@ function Result({ api, jobId }: { api: Api; jobId: string }) {
         </p>
       )}
       {r.found ? <Rules r={r} /> : <p>이유: {r.reason}</p>}
+      {!r.found && r.closest && <Closest r={r} near={r.closest} />}
       <p className="note">
         {r.note} 더한 질문: {r.questions_added}개. 질문을 많이 더할수록 이 샘플에만 맞는 규칙일 수 있습니다.
       </p>
@@ -314,6 +315,24 @@ function Result({ api, jobId }: { api: Api; jobId: string }) {
         <a className="rule-btn primary" href={rulePagesHref(jobId)}>페이지 별로 두 파서가 어떻게 다른지 보기</a>
       </p>
     </section>
+  )
+}
+
+function Closest({ r, near }: { r: RuleResult; near: NonNullable<RuleResult['closest']> }) {
+  return (
+    <div className="rule-found">
+      <h3>가장 가까웠던 규칙 (허용 오차 미달)</h3>
+      <ul>
+        {near.rules.map((rule) => (
+          <li key={rule.question}>{ruleText(rule, r.added_questions)}</li>
+        ))}
+      </ul>
+      <p>
+        {near.sent} / {r.pages}쪽을 {r.expensive}으로 보내면 평균 차이는 {rate(near.mean_difference)}입니다(허용 오차 {rate(r.tolerance)}). 비용은{' '}
+        {money(near.cost_with_rule)}로, {r.expensive}만 쓸 때보다 {savingsText(near.savings)}입니다.
+      </p>
+      <p className="note">기준을 넘지 못한 후보라 그대로 쓰기 전에 페이지 비교로 확인하세요.</p>
+    </div>
   )
 }
 

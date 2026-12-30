@@ -235,6 +235,7 @@ def save_result(result: SearchResult, store_dir: Path) -> Path:
         "cheap": result.cheap,
         "expensive": result.expensive,
         "note": result.note,
+        "closest": _closest_data(rule),
     }
     store_dir.mkdir(parents=True, exist_ok=True)
     path = store_dir / "result.json"
@@ -242,8 +243,21 @@ def save_result(result: SearchResult, store_dir: Path) -> Path:
     return path
 
 
-def _quality(rule: RuleSearchResult) -> tuple[bool, float]:
-    return rule.found, rule.savings if rule.savings is not None else float("-inf")
+def _quality(rule: RuleSearchResult) -> tuple[bool, float, float]:
+    # 못 찾은 반복끼리는 가장 가까웠던 후보의 평균 차이가 작은 쪽을 남긴다
+    near = -rule.closest.mean_difference if rule.closest else float("-inf")
+    return rule.found, rule.savings if rule.savings is not None else float("-inf"), near
+
+
+def _closest_data(rule: RuleSearchResult | None) -> dict | None:
+    if not rule or not rule.closest:
+        return None
+    near = rule.closest
+    return {
+        "rules": [{"question": r.question, "threshold": r.threshold, "parser": r.parser} for r in near.rules],
+        "sent": near.sent, "mean_difference": near.mean_difference,
+        "cost_with_rule": near.cost_with_rule, "savings": near.savings,
+    }
 
 
 def search_rule(
