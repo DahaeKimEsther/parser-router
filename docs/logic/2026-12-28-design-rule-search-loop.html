@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="ko" class="theme-dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>parser-router 규칙 탐색 반복 로직</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <!-- ADD LANGUAGE FONTS IF NEEDED: e.g. Noto Sans KR for Korean, Noto Sans JP for Japanese -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- ADD CDN LIBRARIES HERE (Chart.js, Mermaid, etc.) -->
+  <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { interpolate-size: allow-keywords; } /* Enable smooth height:auto transitions (Chrome 129+) */
+
+    /* ===== THEMES (class-based ONLY — no @media prefers-color-scheme) ===== */
+    html.theme-dark {
+      --bg: #0A0A0A; --surface: #141414; --surface-hover: #1C1C1C;
+      --border: rgba(255,255,255,0.04);
+      --text: #EDEDED; --text-secondary: #888;
+      --accent: #3b82f6; --accent-secondary: #8b5cf6;
+      --positive: #10b981; --negative: #f43f5e; --warning: #f59e0b;
+    }
+    html.theme-light {
+      --bg: #FAFAF9; --surface: #FFFFFF; --surface-hover: #F5F5F4;
+      --border: rgba(0,0,0,0.06);
+      --text: #0f172a; --text-secondary: #64748b;
+      --accent: #2563eb; --accent-secondary: #7c3aed;
+      --positive: #059669; --negative: #e11d48; --warning: #d97706;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg); color: var(--text);
+      line-height: 1.6; -webkit-font-smoothing: antialiased;
+      letter-spacing: -0.01em; font-feature-settings: 'cv11', 'ss01';
+      transition: background 0.3s, color 0.3s;
+      scrollbar-gutter: stable;
+    }
+    h1,h2,h3,h4,h5,h6 { 
+      color: var(--text); 
+      letter-spacing: -0.03em; 
+      line-height: 1.08;
+      text-wrap: balance;
+    }
+    h1 { font-weight: 700; }
+    h2 { font-weight: 600; }
+    body, p, li, td, th, span, label { font-weight: 400; }
+    p,li,td,th,span,label { color: var(--text); }
+    .text-secondary { color: var(--text-secondary); }
+
+    /* ===== CARD ===== */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 24px;
+      transition: box-shadow 0.2s ease;
+    }
+    .card:hover {
+      box-shadow: 0 0 0 1px var(--border), 0 8px 16px rgba(0,0,0,0.08);
+    }
+
+    /* ===== ANIMATIONS (CSS-first — always reliable) ===== */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes slideInLeft {
+      from { opacity: 0; transform: translateX(-40px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes slideInRight {
+      from { opacity: 0; transform: translateX(40px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .animate { animation: fadeInUp 0.6s ease-out both; }
+    .animate.delay-1 { animation-delay: 0.1s; }
+    .animate.delay-2 { animation-delay: 0.2s; }
+    .animate.delay-3 { animation-delay: 0.3s; }
+    .animate.delay-4 { animation-delay: 0.4s; }
+    .animate.delay-5 { animation-delay: 0.5s; }
+    .animate.delay-6 { animation-delay: 0.6s; }
+
+    /* Scroll-triggered: JS adds .reveal, then .visible on scroll */
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+
+    /* ===== PRINT ===== */
+    @media print {
+      body { background: white !important; color: black !important; }
+      .viz-menu, .reveal { display: revert; opacity: 1 !important; transform: none !important; }
+      .card { break-inside: avoid; border: 1px solid #ddd; box-shadow: none; }
+      * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    }
+    @page { margin: 1in; @bottom-center { content: "Page " counter(page); font-size: 9pt; color: #666; } }
+
+    /* ===== MENU ===== */
+    .viz-menu { position: fixed; top: 16px; right: 16px; z-index: 9999; }
+    .viz-menu-toggle {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--text); cursor: pointer; display: flex;
+      align-items: center; justify-content: center;
+      backdrop-filter: blur(12px); transition: all 0.2s;
+    }
+    .viz-menu-toggle:hover { background: var(--surface-hover); }
+    .viz-menu-dropdown {
+      position: absolute; top: 52px; right: 0; min-width: 200px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 8px;
+      opacity: 0; visibility: hidden; transform: translateY(-8px);
+      transition: all 0.2s; backdrop-filter: blur(16px);
+    }
+    .viz-menu-dropdown.open { opacity: 1; visibility: visible; transform: translateY(0); }
+    .viz-menu-dropdown button {
+      width: 100%; padding: 10px 14px; border: none; border-radius: 8px;
+      background: transparent; color: var(--text); font-size: 14px;
+      font-family: inherit; cursor: pointer; text-align: left;
+      display: flex; align-items: center; gap: 10px; transition: background 0.15s;
+    }
+    .viz-menu-dropdown button:hover { background: var(--surface-hover); }
+
+    /* ===== SKIP TO CONTENT (accessibility) ===== */
+    .skip-to-content {
+      position: absolute; top: -40px; left: 6px; background: var(--accent);
+      color: white; padding: 8px 12px; text-decoration: none;
+      border-radius: 4px; opacity: 0; pointer-events: none;
+      transition: all 0.2s; z-index: 10000;
+    }
+    .skip-to-content:focus { top: 6px; opacity: 1; pointer-events: auto; }
+
+    /* ===== DETAILS ACCORDION (Chrome 120+ exclusive, 131+ animated) ===== */
+    details { overflow: hidden; }
+    details summary { cursor: pointer; list-style: none; }
+    details summary::-webkit-details-marker { display: none; }
+    ::details-content {
+      transition: block-size 0.3s ease, opacity 0.3s ease;
+      block-size: 0; opacity: 0; overflow: hidden;
+    }
+    details[open]::details-content { block-size: auto; opacity: 1; }
+
+    /* ===== POPOVER (Chrome 114+, zero-JS tooltips/panels) ===== */
+    [popover] {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 16px; max-width: 320px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.2); color: var(--text);
+    }
+    [popover]::backdrop { background: rgba(0,0,0,0.3); }
+
+    /* ===== ADD YOUR STYLES BELOW ===== */
+    :root { --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    html.theme-dark { --line: rgba(255,255,255,0.22); --accent-soft: rgba(59,130,246,0.16); }
+    html.theme-light { --line: #cbd5e1; --accent-soft: #dbeafe; }
+    body { font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; line-height: 1.7; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 56px 24px 96px; }
+    section { margin-bottom: 64px; }
+    h1 { font-size: 3rem; margin-bottom: 16px; }
+    h2 { font-size: 2rem; margin-bottom: 8px; }
+    h3 { font-size: 1.5rem; font-weight: 500; }
+    h2 + .lead { margin-bottom: 24px; }
+    .lead { color: var(--text-secondary); max-width: 760px; }
+    .eyebrow { font-size: 0.9rem; color: var(--accent); font-weight: 600; margin-bottom: 12px; }
+    code { font-family: var(--font-mono); font-size: 0.86em; background: var(--accent-soft); padding: 1px 6px; border-radius: 4px; color: var(--text); }
+    .nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 8px; }
+    .nav a { font-size: 0.9rem; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); color: var(--text); text-decoration: none; }
+    .nav a:hover { background: var(--surface-hover); }
+    .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+    .card h4 { font-size: 1rem; font-weight: 600; margin-bottom: 6px; }
+    .card p, .card li { font-size: 0.95rem; }
+    .stat { font-size: 2.4rem; font-weight: 700; letter-spacing: -0.03em; }
+    .stat small { font-size: 0.9rem; font-weight: 400; color: var(--text-secondary); margin-left: 4px; }
+    .pill { display: inline-block; font-size: 0.8rem; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--line); margin-right: 6px; }
+    .pill.ok { background: rgba(16,185,129,.15); border-color: var(--positive); }
+    .pill.ready { background: var(--accent-soft); border-color: var(--accent); }
+    .pill.warn { background: rgba(245,158,11,.15); border-color: var(--warning); }
+    .dfig { margin: 8px 0 20px; padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+    .dfig svg { display: block; margin: 0 auto; color: var(--text); }
+    .dfig figcaption { margin-top: 12px; font-size: 0.9rem; color: var(--text-secondary); line-height: 1.7; }
+    .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; }
+    .newsw { background: var(--accent-soft); border: 1.5px solid var(--accent); }
+    .fixsw { border: 1.8px solid #d97706; }
+    .fig-title { font-weight: 600; margin: 28px 0 6px; font-size: 1.05rem; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 20px; }
+    .filters button { font: inherit; font-size: 0.9rem; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--text); cursor: pointer; }
+    .filters button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .steps { display: grid; gap: 8px; }
+    .step.card { padding: 12px 16px; }
+    .step header { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-bottom: 4px; }
+    .step h4 { font-size: 0.95rem; font-weight: 600; margin: 0; }
+    .step p { font-size: 0.85rem; color: var(--text-secondary); }
+    .step .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; align-items: center; }
+    .step .pill { font-size: 0.72rem; padding: 1px 8px; margin: 0; }
+    .where { font-size: 0.72rem; color: var(--accent); text-decoration: none; border-bottom: 1px dotted var(--accent); }
+    .num { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--text); color: var(--bg); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.8rem; }
+    .num.done { background: var(--positive); color: #fff; }
+    .step[data-state="done"] { border-color: var(--positive); }
+    .step[hidden] { display: none; }
+    .step details { margin-top: 10px; }
+    .step details summary { font-size: 0.9rem; color: var(--accent); font-weight: 500; }
+    .step details summary { font-size: 0.78rem; }
+    .step details ul { margin: 6px 0 0 18px; }
+    .step details li { margin-bottom: 4px; font-size: 0.82rem; }
+    .lead.sm { font-size: 0.9rem; }
+    .map { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin: 4px 0 24px; }
+    .map a { display: block; text-decoration: none; color: var(--text); border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 12px 16px; }
+    .map a:hover { background: var(--surface-hover); }
+    .map b { color: var(--accent); }
+    .map span { display: block; font-size: 0.85rem; color: var(--text-secondary); margin-top: 2px; }
+    .order { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 20px; }
+    .order a { text-decoration: none; color: var(--text); border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 3px 10px; font-weight: 600; font-size: 0.85rem; }
+    .order a.done { border-color: var(--positive); }
+    .order .arr { color: var(--text-secondary); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { font-weight: 600; color: var(--text-secondary); }
+    .table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+    .two { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+    .two ul { margin-left: 20px; }
+    .two li { margin-bottom: 8px; font-size: 0.95rem; }
+    .risk { border-left: 4px solid var(--negative); }
+    footer { color: var(--text-secondary); font-size: 0.85rem; }
+    @media (max-width: 768px) { .wrap { padding: 32px 16px 64px; } h1 { font-size: 2.5rem; } }
+    @media (max-width: 375px) { body { overflow-x: hidden; } .stat { font-size: 2rem; } }
+    @media print { .nav, .filters { display: none; } .step[hidden] { display: block; } .step details { display: block; } }
+
+  
+    .flow{display:flex;flex-direction:column;align-items:stretch;gap:0;max-width:640px;margin:24px auto 0}
+    .node{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 18px;text-align:center}
+    .node.ask{border-color:var(--accent);background:var(--accent-soft)}
+    .node small{display:block;color:var(--text-secondary)}
+    .down{text-align:center;color:var(--text-secondary);padding:6px 0}
+    table.t{width:100%;border-collapse:collapse;margin-top:12px}
+    .t th,.t td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+    .scroll{overflow-x:auto}
+    .verdict{font-weight:600;margin-top:12px}
+    section > h4{margin:40px 0 8px}
+    .scroll + .verdict{margin-top:32px}
+    section{margin-bottom:48px}
+    header{margin-bottom:48px}
+    section ul{padding-left:1.2em}
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;z-index:10000;padding:8px 16px;background:var(--accent);color:white;text-decoration:none;border-radius:4px;" onfocus="this.style.cssText='position:fixed;left:16px;top:16px;z-index:10000;padding:8px 16px;background:var(--accent);color:white;text-decoration:none;border-radius:4px;'" onblur="this.style.cssText='position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;'">Skip to content</a>
+  <!-- MENU -->
+  <div class="viz-menu">
+    <button class="viz-menu-toggle" onclick="toggleMenu()" aria-label="Menu">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <line x1="3" y1="5" x2="17" y2="5"/><line x1="3" y1="10" x2="17" y2="10"/><line x1="3" y1="15" x2="17" y2="15"/>
+      </svg>
+    </button>
+    <div class="viz-menu-dropdown" id="vizMenuDropdown">
+      <button onclick="cycleTheme()"><span id="themeIcon">🌙</span><span id="themeLabel">Dark</span></button>
+      <button onclick="downloadImage()"><span>📥</span><span>Download PNG</span></button>
+      <button onclick="window.print()"><span>🖨️</span><span>Print / PDF</span></button>
+    </div>
+  </div>
+
+  <!-- SKIP TO CONTENT (accessibility) -->
+  <a href="#main-content" class="skip-to-content">Skip to content</a>
+
+  <main id="main-content">
+<div class="wrap">
+<header class="animate">
+  <p class="eyebrow">parser-router · 2026-12-28 코드 기준 · <a href="2026-12-18-design-rule-search-service.html#figD">설계 문서 도식 D</a>의 2)·3)을 펼친 문서</p>
+  <h1>규칙 탐색 반복 로직</h1>
+  <p class="lead">4쪽짜리 예시 하나로 <b>오차 구하기 → 규칙 고르기 → 새 질문 만들기</b>를 따라갑니다.</p>
+</header>
+
+<section>
+  <h2>예시: 문서 4쪽</h2>
+  <p class="lead">이 문서는 아래 4쪽(가상)을 처음부터 끝까지 따라갑니다. 저렴한 파서는 r-1-mini, 비싼 파서는 r-1, 허용 오차는 0.05입니다.</p>
+  <div class="scroll"><table class="t">
+    <tr><th>쪽</th><th>어떤 쪽인가</th></tr>
+    <tr><td>A</td><td>평범한 표가 있는 쪽</td></tr>
+    <tr><td>B</td><td>손글씨가 많은 쪽</td></tr>
+    <tr><td>C</td><td>칸이 합쳐진 표가 있는 쪽</td></tr>
+    <tr><td>D</td><td>글만 있는 쪽</td></tr>
+  </table></div>
+</section>
+
+<section>
+  <h2>전체 흐름</h2>
+  <div class="flow">
+    <div class="node">1) 샘플 파싱하기<small>4쪽을 두 파서로 읽고, Jev에게 질문하기</small></div><div class="down">↓</div>
+    <div class="node">2-1) 쪽마다 오차 구하기<small>낱말·표·bbox 오차 중 큰 값이 대표 오차</small></div><div class="down">↓</div>
+    <div class="node ask">2-2) 규칙 고르기<small>평균이 0.05 이하인 규칙 중 가장 적게 보내는 것</small></div><div class="down">↓</div>
+    <div class="node ask">2-3) 저렴한 파서에 남은 쪽 중 0.05를 넘는 쪽이 있는가?<small>없으면 끝</small></div><div class="down">↓ 있음</div>
+    <div class="node">3) 새 질문 만들기<small>1)로 돌아감</small></div>
+  </div>
+</section>
+
+<section>
+  <h2>1) 샘플 파싱하기</h2>
+  <p class="lead">두 파서의 결과를 저장합니다. Jev는 <b>저렴한 파서의 글과 그림 설명만</b> 읽고, 질문마다 "예"일 확률을 돌려줍니다. 예시에서는 질문 2개만 봅니다(실제 기본 질문은 9개).</p>
+  <div class="scroll"><table class="t">
+    <tr><th>쪽</th><th>"표가 있나"</th><th>"손글씨가 많나"</th></tr>
+    <tr><td>A</td><td>0.9</td><td>0.1</td></tr>
+    <tr><td>B</td><td>0.2</td><td>0.8</td></tr>
+    <tr><td>C</td><td>0.8</td><td>0.1</td></tr>
+    <tr><td>D</td><td>0.1</td><td>0.1</td></tr>
+  </table></div>
+</section>
+
+<section>
+  <h2>2-1) 쪽마다 지표의 오차 구하기</h2>
+  <p class="lead">비싼 파서 결과를 기준으로 저렴한 파서 결과가 얼마나 다른지 잽니다. 세 점수는 모두 0~1의 "얼마나 같은가"입니다. 1에서 빼면 "얼마나 다른가"가 됩니다. B쪽을 예로 들면 이렇습니다.</p>
+  <div class="scroll"><table class="t">
+    <tr><th>지표</th><th>B쪽에서 생긴 일</th><th>오차</th></tr>
+    <tr><td>낱말 (1 − 낱말 F1)</td><td>두 파서가 낱말을 10개씩 뽑았고 6개가 같음</td><td>0.40</td></tr>
+    <tr><td>표 (1 − table_next)</td><td>비싼 파서 결과에 표가 없어 재지 않음</td><td>-</td></tr>
+    <tr><td>bbox (1 − IoU)</td><td>읽은 영역의 위치가 대부분 겹침</td><td>0.10</td></tr>
+  </table></div>
+  <p class="verdict">B의 대표 오차 = 큰 값 0.40</p>
+  <p class="lead">같은 방법으로 네 쪽을 구하면 다음과 같습니다.</p>
+  <div class="scroll"><table class="t">
+    <tr><th>쪽</th><th>A</th><th>B</th><th>C</th><th>D</th></tr>
+    <tr><td>대표 오차</td><td>0.02</td><td>0.40</td><td>0.10</td><td>0.03</td></tr>
+  </table></div>
+  <article class="card risk"><h4>정답과의 오차가 아닙니다</h4><p>비싼 파서를 기준으로 한 차이라서, 비싼 파서가 틀린 곳은 잡지 못합니다. bbox 오차는 양쪽에 영역 정보가 있을 때만 잽니다.</p></article>
+</section>
+
+<section>
+  <h2>2-2) 저렴한 파서에서 비싼 파서로 보낼 쪽의 Jev 규칙 고르기</h2>
+  <p class="lead">"'손글씨가 많을 확률 &gt;= 0.5'이면 이 페이지를 비싼 파서로 보낸다." 같은 것이 규칙입니다. 비싼 파서로 보낸 쪽의 오차는 <b>0</b>으로 바꾸고 <b>전체 4쪽</b>으로 나눕니다.</p>
+  <div class="scroll"><table class="t">
+    <tr><th>규칙</th><th>비싼 파서로 보낸 쪽</th><th>오차의 평균 계산식 (A, B, C, D)</th><th>오차의 평균</th><th>판정</th></tr>
+    <tr><td>어떤 쪽도 비싼 파서로 안 보냄</td><td>없음</td><td>(0.02 + 0.40 + 0.10 + 0.03) ÷ 4</td><td>0.1375</td><td>불합격</td></tr>
+    <tr><td>표가 있을 확률 0.5이상</td><td>A, C</td><td>(0 + 0.40 + 0 + 0.03) ÷ 4</td><td>0.1075</td><td>불합격</td></tr>
+    <tr><td><b>손글씨가 있는 확률 0.5이상</b></td><td>B</td><td>(0.02 + 0 + 0.10 + 0.03) ÷ 4</td><td>0.0375</td><td><b>합격, 선택</b></td></tr>
+    <tr><td>표 또는 손글씨가 있을 확률 각각 0.5 이상</td><td>A, B, C</td><td>(0 + 0 + 0 + 0.03) ÷ 4</td><td>0.0075</td><td>합격, 더 많이 보내 탈락</td></tr>
+  </table></div>
+  <p class="verdict">합격한(오차의 평균이 0.05 이하인) 규칙이 여러 개면, 비싼 파서로 가장 적은 쪽을 보내는 규칙을 고름</p>
+  <div class="scroll"><table class="t">
+    <tr><th>규칙</th><th>평균</th><th>비싼 파서로 보낸 쪽</th><th>비용</th><th>선택</th></tr>
+    <tr><td><b>손글씨가 있는 확률 0.5이상</b></td><td>0.0375</td><td>1쪽</td><td>$0.014</td><td><b>선택</b></td></tr>
+    <tr><td>표 또는 손글씨가 있을 확률 각각 0.5 이상</td><td>0.0075</td><td>3쪽</td><td>$0.034</td><td>탈락</td></tr>
+  </table></div>
+  <p class="lead">"표 또는 손글씨가 있을 확률 각각 0.5 이상"이라는 규칙이 오차의 평균이 더 적습니다. (비싼 파서와 저렴한 파서의 결과가 더 비슷합니다.) 하지만 비용이 2배 넘게 듭니다.</p>
+  <p class="lead">오차의 평균이 0.05 이하면 이미 "충분히 비슷하다"고 정했으니, 더 비슷하게 만드는 데 돈을 더 쓰지 않습니다.</p>
+  <h4>비용 비교 (Jev 비용 제외)</h4>
+  <p class="lead">쪽당 저렴한 파서 $0.001, 비싼 파서 $0.01로 계산합니다.</p>
+  <div class="scroll"><table class="t">
+    <tr><th>방식</th><th>계산</th><th>비용</th><th>절감</th></tr>
+    <tr><td>모든 쪽에 비싼 파서를 적용한 경우</td><td>4쪽 × $0.01</td><td>$0.040</td><td>-</td></tr>
+    <tr><td><b>"손글씨" 규칙에 해당하는 쪽만 비싼 파서를 사용한 경우</b></td><td>4쪽 × $0.001 + 1쪽 × $0.01</td><td>$0.014</td><td><b>65%</b></td></tr>
+  </table></div>
+  <h4>규칙의 후보는 몇 개인가</h4>
+  <p class="lead">예시처럼 Jev에 입력되는 질문이 2개(표가 있는 지, 손글씨로 작성되었는 지)라고 해 봅니다.<br>
+  질문을 조합하는 모든 경우는 3가지입니다(표, 손글씨, 표 또는 손글씨).<br>
+  각 경우에 기준값 3가지(0.3, 0.5, 0.7)를 곱합니다.<br>
+  그러면 규칙 9개가 만들어집니다. 빈 규칙까지 10개입니다.<br>
+  현재 기본 설정대로, 질문 9개면 (9 + 36 + 84) × 3 + 1 = 388개입니다.(질문은 3개까지만 묶습니다.)<br>
+  저장해 둔 숫자로 계산만 하므로 다시 호출하지 않습니다.</p>
+  <p class="lead">후보 예시 4개를 풀어 쓰면 이렇습니다.</p>
+  <ul>
+    <li><b>손글씨가 있을 확률 0.5 이상</b>이면 비싼 파서로 보낸다.</li>
+    <li><b>표가 있을 확률 0.3 이상</b>이면 비싼 파서로 보낸다.</li>
+    <li><b>표가 있을 확률 0.7 이상이거나, 손글씨가 있을 확률 0.7 이상</b>이면 비싼 파서로 보낸다.</li>
+    <li><b>어떤 쪽도</b> 비싼 파서로 보내지 않는다(빈 규칙).</li>
+  </ul>
+</section>
+
+<section>
+  <h2>2-3) 남은 쪽 확인하기</h2>
+  <p class="lead">"손글씨" 규칙을 골랐으니 A, C, D는 저렴한 파서에 남습니다. 이번에는 평균이 아니라 <b>한 쪽씩</b> 봅니다.</p>
+  <div class="scroll"><table class="t">
+    <tr><th>남은 쪽</th><th>대표 오차</th><th>0.05를 넘나</th></tr>
+    <tr><td>A</td><td>0.02</td><td>아니요</td></tr>
+    <tr><td>C</td><td>0.10</td><td><b>예</b></td></tr>                                           
+    <tr><td>D</td><td>0.03</td><td>아니요</td></tr>
+  </table></div>
+  <p class="verdict">C가 남아 있으므로 새 질문을 만듦 (합격한 규칙은 그대로 보관)</p>
+</section>
+
+<section>
+  <h2>3) 새 질문 만들기</h2>
+  <p class="lead">지금 질문만으로 가려내지 못한 쪽이 있으면, Claude Haiku에게 새 질문을 만들게 합니다.<br>
+  Haiku에게 보내는 쪽은 저렴한 파서에 남았고 오차가 0.05를 넘는 쪽입니다.<br>
+  그런 쪽이 8쪽을 넘으면 오차가 큰 순서로 8쪽만 보냅니다.<br>
+  쪽마다 두 파서의 글(각 3,000자까지)을 지금 질문과 함께 보내고, 이미지는 보내지 않습니다.<br>
+  Haiku는 새 질문을 최대 3개 만듭니다.</p>
+  <h4>① 질문이 왜 나왔나</h4>
+  <p class="lead">앞에서 고른 규칙은 "손글씨가 있을 확률이 0.5 이상인 쪽만 비싼 파서로 보낸다"입니다.<br>
+  이 규칙으로는 손글씨가 적은 C쪽이 저렴한 파서에 남습니다.<br>
+  그런데 C쪽은 두 파서 결과의 오차가 0.10으로, 허용 오차 0.05를 넘습니다.<br>
+  그래서 Claude Haiku에게 C쪽의 두 파서 글을 보여 주고, 이런 쪽을 가려낼 질문을 만들게 합니다.<br>
+  여기서는 Haiku가 "칸이 합쳐진 표가 있나"라는 질문을 만들었다고 가정합니다.</p>
+  <h4>② 새 질문을 Jev에게 묻습니다</h4>
+  <p class="lead">"표가 있나", "손글씨가 많나"의 답은 앞에서 받아 저장해 두었습니다.<br>
+  그래서 새로 만든 질문 "칸이 합쳐진 표가 있나" 하나만 4쪽에 묻습니다. PDF를 다시 파싱하지는 않습니다.</p>
+  <h4>③ Jev의 답을 확인합니다</h4>
+  <p class="lead">Jev는 모든 쪽에 대해 "칸이 합쳐진 표가 있을 확률"을 돌려줍니다.<br>
+  아래 표의 "합쳐진 칸"이 이번에 새로 받은 값입니다.<br>
+  0.5 이상인 쪽은 C 하나입니다.</p>
+  <div class="scroll"><table class="t">
+    <tr><th>쪽</th><th>표</th><th>손글씨</th><th>합쳐진 칸 (새로 받음)</th><th>0.5 이상인가</th></tr>
+    <tr><td>A</td><td>0.9</td><td>0.1</td><td>0.2</td><td>아니요</td></tr>
+    <tr><td>B</td><td>0.2</td><td>0.8</td><td>0.1</td><td>아니요</td></tr>
+    <tr><td>C</td><td>0.8</td><td>0.1</td><td><b>0.7</b></td><td><b>예</b></td></tr>
+    <tr><td>D</td><td>0.1</td><td>0.1</td><td>0.0</td><td>아니요</td></tr>
+  </table></div>
+  <h4>④ 규칙을 다시 고릅니다</h4>
+  <p class="lead">질문이 3개가 됐으므로 후보 규칙도 늘어납니다.<br>
+  새 질문으로 만든 후보와 지금의 규칙을 비교하면 다음과 같습니다(기준값 0.5만 표시).<br>
+  세 규칙 중 둘은 오차의 평균이 0.05 이하여서 합격이고, "합쳐진 칸"만 쓴 규칙은 0.1125로 불합격입니다.</p>
+  <div class="scroll"><table class="t">
+    <tr><th>규칙 (0.5 이상)</th><th>보낸 쪽</th><th>오차의 평균</th><th>비용 (Jev 제외)</th><th>결과</th></tr>
+    <tr><td>합쳐진 칸</td><td>C</td><td>0.1125</td><td>$0.014</td><td>불합격 (B를 놓쳐 평균이 높아짐)</td></tr>
+    <tr><td><b>손글씨</b></td><td>B</td><td>0.0375</td><td>$0.014</td><td><b>선택</b></td></tr>
+    <tr><td>손글씨 또는 합쳐진 칸</td><td>B, C</td><td>0.0125</td><td>$0.024</td><td>합격, 더 비싸서 탈락</td></tr>
+  </table></div>
+  <p class="verdict">결과는 그대로 "손글씨" 규칙입니다.</p>
+  <p class="lead">새 질문은 C쪽을 정확히 찾아냈습니다.<br>
+  하지만 C쪽까지 보내면 비용이 $0.014에서 $0.024로 늘어납니다.<br>
+  "손글씨" 규칙만으로도 이미 합격이므로, 더 많이 보내는 규칙은 고르지 않습니다.</p>
+</section>
+
+<section>
+  <h2>언제 멈추나</h2>
+  <div class="scroll"><table class="t">
+    <tr><th>멈추는 경우</th><th>예</th></tr>
+    <tr><td>남은 쪽 중 0.05를 넘는 쪽이 없음</td><td>C의 오차가 0.04였다면 2-3에서 끝</td></tr>
+    <tr><td>반복 3번에 도달</td><td>세 번째에도 C가 남아 있어도 끝</td></tr>
+    <tr><td>새 질문이 없거나 만들기 오류</td><td>Haiku가 새 질문을 주지 못함</td></tr>
+    <tr><td>샘플이 2쪽 미만</td><td>1쪽짜리 문서</td></tr>
+    <tr><td>사용자가 중단, 비용 확인 거절</td><td>진행 중 중단 버튼</td></tr>
+    <tr><td>전체 비용 한도 초과</td><td>접속 코드 하나당 누적 $5. 다음 한 쪽을 처리하면 넘을 것 같을 때 멈춤</td></tr>
+  </table></div>
+  <p class="lead">여러 번 돌면 합격한 결과를 먼저, 그다음 절감률이 큰 결과를 남깁니다. 규칙을 써도 비싼 파서만 쓰는 것보다 싸지 않으면 "못 찾음"입니다.</p>
+</section>
+
+<section>
+  <h2>저장된 작업에서 본 것</h2>
+  <p class="lead">낱말 오차만 쓰던 때의 결과입니다. 표·bbox를 넣은 지금 기준으로는 다시 계산하지 않았습니다.</p>
+  <div class="scroll"><table class="t">
+    <tr><th>작업</th><th>절감률 1 → 2 → 3번째</th><th>더 돌아서 나아졌나</th></tr>
+    <tr><td>5쪽</td><td>9.3% → 8.8% → 8.3%</td><td>아니요</td></tr>
+    <tr><td>22쪽</td><td>75.8% → 75.5% → 75.2%</td><td>아니요</td></tr>
+    <tr><td>43쪽</td><td>규칙 없음 → 42.0% → 41.4%</td><td>예 (2번째에 규칙을 찾음)</td></tr>
+  </table></div>
+</section>
+
+<section>
+  <h2>아직 안 된 것, 모르는 것</h2>
+  <ul>
+    <li>찾은 규칙을 새 문서에 적용하는 기능은 아직 없습니다. 지금은 샘플 쪽이 어디로 갈지 보여 줍니다.</li>
+    <li>표·bbox 오차가 실제 품질 차이를 잘 따라가는지</li>
+    <li>대표 오차에 0.05가 맞는 선인지</li>
+    <li>Haiku와 Jev는 글만 보므로, 배치 때문에만 오차가 큰 쪽을 가려낼 수 있는지</li>
+  </ul>
+</section>
+</div>
+</main>
+
+  <!--
+  <details name="faq" open>
+    <summary>Section 1</summary>
+    <div class="section-body"><p>Content</p></div>
+  </details>
+  <details name="faq">
+    <summary>Section 2</summary>
+    <div class="section-body"><p>Content</p></div>
+  </details>
+  -->
+
+  <!--
+  <button popovertarget="info-panel">Details</button>
+  <div id="info-panel" popover>
+    <h3>More Information</h3>
+    <p>Content shown on click, no JS needed.</p>
+  </div>
+  -->
+
+  <script>
+    // === Menu ===
+    function toggleMenu() { 
+      var dropdown = document.getElementById('vizMenuDropdown') || document.getElementById('vizMenu');
+      if (dropdown) dropdown.classList.toggle('open'); 
+    }
+    document.addEventListener('click', e => { 
+      if (!e.target.closest('.viz-menu')) {
+        var dropdown = document.getElementById('vizMenuDropdown') || document.getElementById('vizMenu');
+        if (dropdown) dropdown.classList.remove('open');
+      }
+    });
+    document.addEventListener('keydown', e => { 
+      if (e.key === 'Escape') {
+        var dropdown = document.getElementById('vizMenuDropdown') || document.getElementById('vizMenu');
+        if (dropdown) dropdown.classList.remove('open');
+      }
+    });
+
+    // === Theme (class-based, OS detection on first visit) ===
+    var savedTheme = localStorage.getItem('viz-theme');
+    var currentTheme = savedTheme || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    function applyTheme(t) {
+      document.documentElement.className = 'theme-' + t;
+      document.getElementById('themeIcon').textContent = t === 'dark' ? '🌙' : '☀️';
+      document.getElementById('themeLabel').textContent = t === 'dark' ? 'Dark' : 'Light';
+      localStorage.setItem('viz-theme', t);
+      currentTheme = t;
+      if (typeof onThemeChange === 'function') onThemeChange();
+    }
+    function cycleTheme() { applyTheme(currentTheme === 'dark' ? 'light' : 'dark'); }
+    applyTheme(currentTheme);
+
+    // === Scroll Reveal (adds .reveal then .visible — content visible without JS) ===
+    document.querySelectorAll('[data-reveal]').forEach(el => el.classList.add('reveal'));
+    var revealObserver = new IntersectionObserver(function(entries) {
+      entries.forEach(function(e) { if (e.isIntersecting) { e.target.classList.add('visible'); revealObserver.unobserve(e.target); } });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+    // === Number Counter (use data-count="77" data-suffix="%" on elements) ===
+    function animateCounters() {
+      document.querySelectorAll('[data-count]').forEach(function(el) {
+        if (el.dataset.counted) return;
+        el.dataset.counted = '1';
+        var target = parseFloat(el.dataset.count), prefix = el.dataset.prefix || '', suffix = el.dataset.suffix || '';
+        var start = performance.now(), duration = 1200;
+        (function tick(now) {
+          var p = Math.min((now - start) / duration, 1), eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = prefix + Math.round(target * eased).toLocaleString() + suffix;
+          if (p < 1) requestAnimationFrame(tick);
+        })(start);
+      });
+    }
+    var counterEl = document.querySelector('[data-count]');
+    if (counterEl) {
+      var cObs = new IntersectionObserver(function(entries) {
+        entries.forEach(function(e) { if (e.isIntersecting) { animateCounters(); cObs.disconnect(); } });
+      }, { threshold: 0.3 });
+      cObs.observe(counterEl);
+    }
+
+    // === Download PNG ===
+    async function downloadImage() {
+      var menu = document.querySelector('.viz-menu');
+      menu.style.display = 'none';
+      try {
+        var url = await htmlToImage.toPng(document.body, { quality: 1, pixelRatio: 2, filter: function(n) { return !n.classList || !n.classList.contains('viz-menu'); } });
+        var a = document.createElement('a'); a.href = url;
+        a.download = document.title.replace(/\s+/g, '-').toLowerCase() + '.png'; a.click();
+      } catch(e) { console.error('Download failed:', e); }
+      menu.style.display = '';
+    }
+
+    // === Chart.js Pattern (use when file has Chart.js) ===
+    // var chartsBuilt = false;
+    // function buildCharts() {
+    //   if (chartsBuilt || typeof Chart === 'undefined') return;
+    //   var isDark = document.documentElement.classList.contains('theme-dark');
+    //   var textColor = isDark ? '#EDEDED' : '#0f172a';
+    //   var borderColor = isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)';
+    //   // Create charts with theme-aware colors
+    //   chartsBuilt = true;
+    // }
+    // function onThemeChange() { chartsBuilt = false; buildCharts(); }
+    // window.addEventListener('load', buildCharts);
+
+  </script>
+</body>
+</html>
