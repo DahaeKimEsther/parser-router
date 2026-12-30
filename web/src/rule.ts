@@ -72,7 +72,7 @@ export function estimateProblems(draft: Draft, list: ParserList): string[] {
   const cost = (name: string) => list.parsers.find((p) => p.name === name)?.cost_per_page
   const [cheap, expensive] = [cost(draft.cheap), cost(draft.expensive)]
   if (cheap == null || expensive == null) out.push('파서 2개를 골라 주세요.')
-  else if (cheap >= expensive) out.push('싼 파서의 가격이 비싼 파서보다 낮아야 합니다.')
+  else if (cheap >= expensive) out.push('저렴한 파서의 가격이 비싼 파서보다 낮아야 합니다.')
   return out
 }
 
@@ -203,7 +203,7 @@ export function eventText(e: JobEvent): string {
   }
 }
 
-/** '있었던 일'의 반복 하나. key는 그 반복을 연 이벤트 번호라 새 이벤트가 와도 바뀌지 않는다. */
+/** '진행과정'의 반복 하나. key는 그 반복을 연 이벤트 번호라 새 이벤트가 와도 바뀌지 않는다. */
 export interface IterationLog {
   key: string
   title: string
@@ -305,7 +305,7 @@ function lineText(es: JobEvent[], iteration: number, current: boolean): string {
 export const PAGE_FILTERS = [
   { id: 'all', label: '전체', match: () => true },
   { id: 'sent', label: '비싼 파서로 보낸 쪽', match: (p: SamplePageItem) => p.sent },
-  { id: 'kept', label: '싼 파서로 끝낸 쪽', match: (p: SamplePageItem) => !p.sent },
+  { id: 'kept', label: '저렴한 파서로 끝낸 쪽', match: (p: SamplePageItem) => !p.sent },
   { id: 'missed', label: '차이가 큰데 안 보낸 쪽', match: (p: SamplePageItem) => p.missed },
 ] as const
 

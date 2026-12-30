@@ -89,7 +89,7 @@ export function RuleStart({ api, list, draft, setDraft }: { api: Api; list: Pars
       <StepHeader step={1} />
       <h1>새 문서</h1>
       <p className="lead">
-        샘플 쪽을 싼 파서와 비싼 파서로 모두 읽어 보고, 어떤 쪽만 비싼 파서로 보내면 되는지 알려 줍니다.
+        샘플 쪽을 저렴한 파서와 비싼 파서로 모두 읽어 보고, 어떤 쪽만 비싼 파서로 보내면 되는지 알려 줍니다.
       </p>
       <p className="rule-notice">
         <strong>올린 문서는 외부 서비스로 보내집니다.</strong> 고른 쪽의 PDF는 고른 두 파서로, 파서가 만든 글은 Jev로, 규칙이 놓친 쪽의 글은
@@ -166,7 +166,7 @@ export function RuleStart({ api, list, draft, setDraft }: { api: Api; list: Pars
         <div className="rule-fields">
           {(
             [
-              ['cheap', '싼 파서'],
+              ['cheap', '저렴한 파서'],
               ['expensive', '비싼 파서'],
             ] as const
           ).map(([side, label]) => (
@@ -197,7 +197,7 @@ export function RuleStart({ api, list, draft, setDraft }: { api: Api; list: Pars
             </select>
           </label>
           <p className="note">
-            허용 오차는 싼 파서 결과가 비싼 파서와 쪽 평균으로 이만큼 달라도 괜찮다는 뜻입니다. 쪽의 낱말, 표, 읽은 영역이 얼마나 다른지로 잽니다. 규칙이
+            허용 오차는 저렴한 파서 결과가 비싼 파서와 쪽 평균으로 이만큼 달라도 괜찮다는 뜻입니다. 쪽의 낱말, 표, 읽은 영역이 얼마나 다른지로 잽니다. 규칙이
             놓친 쪽이 있으면 질문을 더해 다시 찾고, 그 횟수가 반복 횟수를 넘지 않습니다.
           </p>
         </div>

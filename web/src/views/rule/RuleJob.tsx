@@ -152,13 +152,13 @@ export function RuleJob({ api, jobId }: { api: Api; jobId: string }) {
   )
 }
 
-/** 있었던 일. 오래된 것이 위이고, 반복마다 접는다. 처음에는 지금 반복만 펼치고, 사용자가 열고 닫은 것은 새 이벤트가 와도 그대로 둔다. */
+/** 진행과정. 오래된 것이 위이고, 반복마다 접는다. 처음에는 지금 반복만 펼치고, 사용자가 열고 닫은 것은 새 이벤트가 와도 그대로 둔다. */
 function EventLog({ events, active }: { events: JobEvent[]; active: boolean }) {
   const [toggled, setToggled] = useState<Record<string, boolean>>({})
   const groups = groupEvents(events, active)
   return (
     <section className="rule-step">
-      <h2>있었던 일</h2>
+      <h2>진행과정</h2>
       {groups.length === 0 && <p className="muted">아직 없습니다.</p>}
       {groups.length > 0 && (
         <div className="rule-events">
@@ -268,7 +268,7 @@ function Result({ api, jobId }: { api: Api; jobId: string }) {
             <td className="num">{money(r.cost_expensive_only)}</td>
           </tr>
           <tr>
-            <td>싼 파서({r.cheap})만</td>
+            <td>저렴한 파서({r.cheap})만</td>
             <td className="num">{money(r.cost_cheap_only)}</td>
           </tr>
           <tr>
@@ -312,7 +312,7 @@ function Result({ api, jobId }: { api: Api; jobId: string }) {
 }
 
 function Rules({ r }: { r: RuleResult }) {
-  if (!r.rules.length) return <p>모든 쪽을 싼 파서({r.cheap})로 끝내도 허용 오차 안입니다.</p>
+  if (!r.rules.length) return <p>모든 쪽을 저렴한 파서({r.cheap})로 끝내도 허용 오차 안입니다.</p>
   return (
     <>
       <p>먼저 모든 쪽을 {r.cheap}로 읽고, 아래에 하나라도 맞는 쪽만 다시 보냅니다.</p>

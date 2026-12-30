@@ -103,7 +103,7 @@ def _check_pages(body: EstimateIn, files: list[StoredFile]) -> tuple[PageRef, ..
         except RouterError as error:
             raise bad_request(str(error)) from None
     if body.cheap == body.expensive:
-        raise bad_request("싼 파서와 비싼 파서가 같습니다.")
+        raise bad_request("저렴한 파서와 비싼 파서가 같습니다.")
     if len(body.pages) > MAX_SAMPLE_PAGES:
         raise too_large(f"샘플은 최대 {MAX_SAMPLE_PAGES}쪽까지 고를 수 있습니다.")
     if len(body.pages) < MIN_SAMPLE_PAGES:

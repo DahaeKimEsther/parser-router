@@ -9,7 +9,7 @@ const LINKS: Record<Exclude<DocAction, 'delete'>, { label: string; href: (jobId:
   progress: { label: '진행 보기', href: ruleJobHref },
   resume: { label: '이어하기', href: ruleJobHref },
   result: { label: '결과 보기', href: ruleJobHref },
-  pages: { label: '쪽별 비교', href: (jobId) => rulePagesHref(jobId) },
+  pages: { label: '페이지 별 비교', href: (jobId) => rulePagesHref(jobId) },
 }
 
 /** 첫 화면. 목록은 서버(GET /api/jobs)에서 받고 브라우저에는 저장하지 않는다. */
@@ -78,7 +78,7 @@ export function MyDocs({ api }: { api: Api }) {
               <div className="grow">
                 <strong>{docTitle(j)}</strong> · {j.pages}쪽
                 <div className="note">
-                  {j.cheap} ↔ {j.expensive} · {shortTime(j.created_at)} · <span className={`status-${j.status}`}>{STATUS_LABEL[j.status]}</span>
+                  {j.cheap} ↔️ {j.expensive} · {shortTime(j.created_at)} · <span className={`status-${j.status}`}>{STATUS_LABEL[j.status]}</span>
                 </div>
               </div>
               {docActions(j).map((action, i) =>

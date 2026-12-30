@@ -8,7 +8,7 @@ import { useLoad } from './useLoad'
 
 // 색과 선 모양은 평가 결과 화면의 두 모델과 같은 것을 쓴다(index.css). 파서 이름과는 관계없다.
 const SIDES = [
-  { side: 'cheap', label: '싼 파서', box: 'box-mini', mark: 'w-mini' },
+  { side: 'cheap', label: '저렴한 파서', box: 'box-mini', mark: 'w-mini' },
   { side: 'expensive', label: '비싼 파서', box: 'box-r1', mark: 'w-r1' },
 ] as const
 type Side = (typeof SIDES)[number]['side']
@@ -53,7 +53,7 @@ export function RulePageDetail({ api, jobId, pageId }: { api: Api; jobId: string
           <div>
             <dt>규칙의 선택</dt>
             <dd>
-              {item.sent ? `비싼 파서(${page.expensive.parser})로 보냄` : `싼 파서(${page.cheap.parser})로 끝냄`}
+              {item.sent ? `비싼 파서(${page.expensive.parser})로 보냄` : `저렴한 파서(${page.cheap.parser})로 끝냄`}
               {item.missed && <span className="flag">차이가 허용 오차보다 큼</span>}
             </dd>
           </div>

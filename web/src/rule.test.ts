@@ -87,7 +87,7 @@ describe('내 문서', () => {
     expect(actions('finished')).toEqual(['result', 'pages', 'delete'])
   })
 
-  it('올린 PDF를 지운 작업에는 쪽별 비교와 이어하기가 없다', () => {
+  it('올린 PDF를 지운 작업에는 페이지 별 비교와 이어하기가 없다', () => {
     expect(docActions({ status: 'finished', files: [] })).toEqual(['result', 'delete'])
     expect(docActions({ status: 'stopped', files: [] })).toEqual(['progress', 'delete'])
   })
@@ -131,7 +131,7 @@ describe('쉬운 말', () => {
   })
 })
 
-describe('있었던 일 묶기', () => {
+describe('진행과정 묶기', () => {
   type Ev = Omit<JobEvent, 'n'>
   const numbered = (es: Ev[]): JobEvent[] => es.map((e, i) => ({ n: i + 1, ...e }))
   const start = (iteration: number, questions: number): Ev => ({ type: 'iteration_start', iteration, max_iterations: 3, questions })

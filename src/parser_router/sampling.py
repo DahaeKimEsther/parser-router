@@ -115,7 +115,7 @@ def collect_samples(
     `parse(파서 이름, page_pdf, key, on_job=, job_id=)`와 `ask(글, 그림 설명, 질문, key)`는 테스트용으로 바꿔 끼운다.
     """
     if cheap == expensive:
-        raise RouterError(f"싼 파서와 비싼 파서가 같습니다: {cheap}")
+        raise RouterError(f"저렴한 파서와 비싼 파서가 같습니다: {cheap}")
     key_names = {get_parser(name).key_name for name in (cheap, expensive)}
     missing = sorted(name for name in key_names if not keys.get(name))
     if not jev_key:
