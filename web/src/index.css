@@ -1188,6 +1188,42 @@ mark.w-llama {
   color: var(--warn);
 }
 
+/* 좁은 화면에서는 '지우기'가 줄을 따로 차지하지 않게, 상자 오른쪽 위의 동그란 ✕로 보인다. */
+@media (max-width: 640px) {
+  .rule-doc {
+    position: relative;
+    padding-right: 48px;
+  }
+
+  .rule-doc .grow {
+    min-width: 180px; /* ✕ 자리를 내고도 두 버튼이 한 줄에 남게 한다 */
+  }
+
+  .rule-doc button.danger {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border-width: 1.5px;
+    border-color: var(--muted);
+    color: var(--muted);
+    border-radius: 50%;
+    font-size: 0; /* 글은 감추고 ✕만 보인다 */
+  }
+
+  .rule-doc button.danger::after {
+    content: '✕';
+    font-size: 9px;
+    line-height: 1;
+  }
+
+  .rule-doc button.danger:disabled::after {
+    content: '…';
+  }
+}
+
 .status-finished {
   color: var(--mini);
 }

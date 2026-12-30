@@ -19,7 +19,7 @@ export function DeleteButton({ label, icon, confirmText, disabled, onDelete }: {
   return (
     <>
       {/* icon을 주면 글 대신 아이콘만 보이고, label은 이름과 도움말로 쓴다. */}
-      <button type="button" className={icon ? 'rule-x' : 'danger'} aria-label={icon ? label : undefined} title={icon ? label : undefined} disabled={busy || disabled} onClick={() => void run()}>
+      <button type="button" className={icon ? 'rule-x' : 'danger'} aria-label={label} title={icon ? label : undefined} disabled={busy || disabled} onClick={() => void run()}>
         {busy ? (icon ? '…' : '지우는 중…') : (icon ?? label)}
       </button>
       {error && <p className="error" role="alert">다 지우지 못했습니다. {error}</p>}
