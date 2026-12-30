@@ -4,8 +4,8 @@ import html
 
 from pathlib import Path
 
-# 사용: uv run python scripts/make_api_spec.py  → docs/2026-12-19-backend-api-spec.html 을 다시 만든다
-OUT = str(Path(__file__).resolve().parent.parent / "docs" / "2026-12-19-backend-api-spec.html")
+# 사용: uv run python scripts/make_api_spec.py  → docs/web/2026-12-19-backend-api-spec.html 을 다시 만든다
+OUT = str(Path(__file__).resolve().parent.parent / "docs" / "web" / "2026-12-19-backend-api-spec.html")
 
 
 def esc(text: str) -> str:
