@@ -7,6 +7,7 @@
 uvicorn은 프로세스 하나로만 띄운다(--workers 금지). 작업 상태는 DB(SQLite)에 있지만, 작업 스레드와 동시 작업 상한, 한도 검사·업로드 삭제를 맞추는 잠금이 이 프로세스 안에 있어 프로세스가 둘이면 어긋난다.
 """
 
+import threading
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -28,6 +29,11 @@ from parser_router.server.store import JobStore
 from parser_router.server.uploads import UploadStore
 
 LIMIT_REASON = "남은 한도가 부족해 멈췄습니다"
+
+# 계정별로 도는 작업들이 잡아 둔 쪽 수(사용자 번호 → 작업 번호 → 처리 중인 쪽 + 방금 통과해 곧 시작할 쪽).
+# 한도 검사와 자리 잡기가 작업 스레드끼리 겹치지 않게 같은 잠금 안에서 한다.
+_slots_lock = threading.Lock()
+_slots: dict[int, dict[str, int]] = {}
 
 
 class ThreadSubmitter:
@@ -82,27 +88,43 @@ def _run(job_id: str, store: JobStore, engine: SearchEngine, uploads: UploadStor
     one_page = (estimate.parsers_usd + estimate.jev_usd_approx) / estimate.pages
     over_limit = []
     in_flight = set()  # 처리 중인 쪽 번호
+    pending = [False]  # 검사를 통과해 곧 page_start가 될 쪽을 자리 잡아 두었는지
+
+    def publish() -> None:  # _slots_lock 안에서 부른다
+        _slots.setdefault(view.user_id, {})[job_id] = len(in_flight) + pending[0]
 
     def on_progress(event: dict) -> None:
         if event.get("type") == "stopped" and over_limit:
             event = {**event, "stop_reason": LIMIT_REASON}
-        if event.get("type") == "page_start":
-            in_flight.add(event.get("page"))
-        elif event.get("type") == "page_done":
-            in_flight.discard(event.get("page"))
-        store.add_event(job_id, event)
-        if paid:
-            store.charge(job_id, event.get("cost_usd", 0.0) if event.get("type") == "questions_added" else 0.0)
+        if event.get("type") == "page_start":  # 자리는 먼저 잡는다
+            with _slots_lock:
+                in_flight.add(event.get("page"))
+                pending[0] = False
+                publish()
+        try:
+            store.add_event(job_id, event)
+            if paid:
+                store.charge(job_id, event.get("cost_usd", 0.0) if event.get("type") == "questions_added" else 0.0)
+        finally:
+            if event.get("type") == "page_done":  # 자리는 차감이 끝난 뒤에 푼다(그 사이 다른 작업의 검사가 통과하지 않게)
+                with _slots_lock:
+                    in_flight.discard(event.get("page"))
+                    publish()
 
     def should_stop() -> bool:
         if store.should_stop(job_id):
             return True
         if paid and not over_limit:
             try:
-                user = db.user(view.user_id)
-                # 처리 중인 쪽이 모두 새로 과금된다고 보고, 한 쪽을 더 맡길 여유가 있는지 본다
-                if user.spent_usd + one_page * (len(in_flight) + 1) > user.limit_usd + 1e-9:
-                    over_limit.append(True)
+                with _slots_lock:
+                    user = db.user(view.user_id)
+                    # 같은 계정의 모든 작업에서 처리 중인 쪽이 새로 과금된다고 보고, 한 쪽을 더 맡길 여유가 있는지 본다
+                    others = sum(count for other, count in _slots.get(view.user_id, {}).items() if other != job_id)
+                    if user.spent_usd + one_page * (others + len(in_flight) + 1) > user.limit_usd + 1e-9:
+                        over_limit.append(True)
+                    else:
+                        pending[0] = True  # 통과한 자리를 바로 잡아, 다른 작업의 검사가 이 쪽을 세게 한다
+                        publish()
             except Exception as error:  # noqa: BLE001 - 엔진은 should_stop의 예외를 삼키고 계속하므로, 확인하지 못하면 멈춘다
                 logger.error("한도 확인 실패, 멈춥니다: %s", type(error).__name__)
                 over_limit.append(True)
@@ -112,8 +134,15 @@ def _run(job_id: str, store: JobStore, engine: SearchEngine, uploads: UploadStor
         try:
             result = engine.search(request, secrets, on_progress, should_stop)
         finally:
-            if paid:
-                store.charge(job_id)  # 실패하거나 멈춰도 받은 결과의 비용은 차감한다
+            try:
+                if paid:
+                    store.charge(job_id)  # 실패하거나 멈춰도 받은 결과의 비용은 차감한다
+            finally:
+                with _slots_lock:  # 차감이 끝난 뒤(차감이 실패해도) 이 작업 몫을 뺀다
+                    mine = _slots.get(view.user_id, {})
+                    mine.pop(job_id, None)
+                    if not mine:
+                        _slots.pop(view.user_id, None)
     except SearchStopped:
         store.transition(job_id, (states.RUNNING, states.STOPPING), states.STOPPED, LIMIT_REASON if over_limit else None)
         logger.info("중단됨")

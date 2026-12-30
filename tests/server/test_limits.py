@@ -2,6 +2,7 @@
 
 import dataclasses
 import logging
+import threading
 
 import pytest
 from fastapi.testclient import TestClient
@@ -17,9 +18,11 @@ from server_helpers import (
 from test_api import error_of
 from test_real_engine import Fakes
 
+from parser_router.sampling import Estimate
+from parser_router.server import runner
 from parser_router.server.app import create_app
 from parser_router.server.config import Settings
-from parser_router.server.engine import RealEngine
+from parser_router.server.engine import RealEngine, SearchStopped
 from parser_router.server.mock_runner import MockRunner
 from parser_router.server.runner import LIMIT_REASON, ThreadSubmitter
 from parser_router.server.store import job_cost
@@ -200,6 +203,42 @@ def test_한도를_확인하지_못하면_멈춘다(client, monkeypatch, caplog)
     assert "한도 확인 실패" in caplog.text
 
 
+class HoldingEngine:
+    """작업마다 쪽 하나를 처리 중(page_start)으로 두고, 둘이 모두 처리 중일 때 should_stop을 한 번씩 묻는다."""
+
+    kind = "real"
+
+    def __init__(self):
+        self.barrier = threading.Barrier(2, timeout=5)
+        self.answers = []
+
+    def estimate(self, samples, cheap, expensive):
+        return Estimate(1, 0.01, 0.02, 0.0)  # 한 쪽 $0.03
+
+    def search(self, request, secrets, on_progress, should_stop):
+        on_progress({"type": "page_start", "page": 1, "pages": 1})
+        self.barrier.wait()  # 두 작업 모두 한 쪽씩 처리 중이다
+        stop = should_stop()
+        self.answers.append(stop)
+        self.barrier.wait()
+        on_progress({"type": "page_done", "page": 1, "pages": 1, "cost_usd": 0.0})
+        if stop:
+            raise SearchStopped
+        return {"found": False}
+
+
+def test_한도_검사는_같은_계정의_다른_작업이_처리_중인_쪽도_센다(tmp_path):
+    engine = HoldingEngine()
+    app = create_app(Settings(CODE, tmp_path, SERVER_KEYS), engine, ThreadSubmitter())
+    with TestClient(app, headers={"X-Access-Code": CODE}) as client:
+        set_limit(client, 0.07)  # 시작 검사(2 × $0.03)는 들어가고, 쪽 3개($0.09)는 안 들어간다
+        first, second = start_job(client), start_job(client)
+        for job_id in (first, second):
+            assert wait_status(client, job_id, "stopped")["error"] == LIMIT_REASON
+    assert engine.answers == [True, True]  # 자기 쪽만 세면 2개($0.06)라 둘 다 통과한다
+    assert runner._slots == {}  # 끝난 작업의 자리는 남지 않는다
+
+
 def test_중복_이어하기의_두_번째_요청은_예약액을_덮어쓰지_않는다(tmp_path):
     app = create_app(Settings(CODE, tmp_path, SERVER_KEYS), RealEngine(), ManualSubmitter())
     with TestClient(app, headers={"X-Access-Code": CODE}) as client:
@@ -214,3 +253,49 @@ def test_중복_이어하기의_두_번째_요청은_예약액을_덮어쓰지_�
         error_of(client.post(f"/api/jobs/{job_id}/resume", json={"accepted_estimate_usd": 1.0}), 409, "conflict")
         store.view = real_view
         assert store.reserved_usd(real_view(job_id).user_id) == pytest.approx(0.5)  # 첫 요청이 잡은 값 그대로
+
+
+class OnePageEngine:
+    kind = "real"
+
+    def estimate(self, samples, cheap, expensive):
+        return Estimate(1, 0.01, 0.02, 0.0)
+
+    def search(self, request, secrets, on_progress, should_stop):
+        on_progress({"type": "page_start", "page": 1, "pages": 1})
+        on_progress({"type": "page_done", "page": 1, "pages": 1, "cost_usd": 0.0})
+        return {"found": False}
+
+
+def run_one_page_job(tmp_path, charge_error=None):
+    """차감(store.charge)을 부를 때마다 (표에 이 작업이 있는지, 잡은 쪽 수)를 적어 돌려준다."""
+    app = create_app(Settings(CODE, tmp_path, SERVER_KEYS), OnePageEngine(), ThreadSubmitter())
+    held = []
+    with TestClient(app, headers={"X-Access-Code": CODE}) as client:
+        store = services(client).store
+        real_charge = store.charge
+
+        def charge(job_id, *args):
+            mine = runner._slots.get(1, {})
+            held.append((job_id in mine, mine.get(job_id, 0)))
+            if charge_error and len(held) == 3:  # page_start, page_done 뒤에 이어 작업 끝의 차감
+                raise charge_error
+            real_charge(job_id, *args)
+
+        store.charge = charge
+        job_id = start_job(client)
+        wait_status(client, job_id, "finished", "failed")
+    return held
+
+
+def test_쪽_자리는_차감이_끝난_뒤에_푼다(tmp_path):
+    held = run_one_page_job(tmp_path)
+    # page_start 때 1쪽, page_done의 차감 때도 아직 1쪽, 작업 끝의 차감 때는 쪽은 풀렸지만 작업 몫은 아직 표에 있다
+    assert held == [(True, 1), (True, 1), (True, 0)]
+    assert runner._slots == {}
+
+
+def test_작업_끝의_차감이_실패해도_자리는_반드시_뺀다(tmp_path):
+    held = run_one_page_job(tmp_path, charge_error=RuntimeError("database is locked"))
+    assert held == [(True, 1), (True, 1), (True, 0)]
+    assert runner._slots == {}
