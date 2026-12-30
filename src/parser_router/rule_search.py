@@ -13,6 +13,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+from parse_bench.evaluation.metrics.parse.table_next import table_next_metrics
+
 from parser_router.parsers import get_parser
 from parser_router.questions import Question
 from parser_router.rules import Rule
@@ -51,9 +53,51 @@ def word_f1(reference: str, candidate: str) -> float:
     return 2 * precision * recall / (precision + recall)
 
 
-def page_difference(reference: str, candidate: str, score: Callable[[str, str], float] = word_f1) -> float:
+def table_score(reference: str, candidate: str) -> float | None:
+    """ParseBench `table_next`(0~1, 표의 구조와 칸 글자). `reference`에 표가 없으면 None."""
+    return next((m.value for m in table_next_metrics(reference, candidate) if m.metric_name == "table_next"), None)
+
+
+def page_score(reference: str, candidate: str) -> float:
+    """쪽 점수. 낱말 F1과 표 점수 중 낮은 값(차이가 큰 쪽)을 쓴다. 기준에 표가 없으면 낱말 F1만 쓴다.
+
+    두 파서끼리의 `table_next` 차이가 정답 점수 차이를 따라가는지는 아직 재지 않았다.
+    """
+    words, table = word_f1(reference, candidate), table_score(reference, candidate)
+    return words if table is None else min(words, table)
+
+
+def page_difference(reference: str, candidate: str, score: Callable[[str, str], float] = page_score) -> float:
     """쪽 차이 = 1 − 점수(0~1). `reference`는 비싼 파서의 출력이다."""
     return 1 - score(reference, candidate)
+
+
+def _union_area(rects: Sequence[tuple[float, float, float, float]]) -> float:
+    """겹친 곳을 한 번만 센 사각형들(왼, 위, 오른, 아래)의 넓이."""
+    area = 0.0
+    for left, right in itertools.pairwise(sorted({x for rect in rects for x in (rect[0], rect[2])})):
+        height, covered = 0.0, float("-inf")
+        for top, bottom in sorted((rect[1], rect[3]) for rect in rects if rect[0] <= left and rect[2] >= right):
+            height += max(0.0, bottom - max(top, covered))
+            covered = max(covered, bottom)
+        area += (right - left) * height
+    return area
+
+
+def box_difference(reference: Sequence[dict], candidate: Sequence[dict]) -> float:
+    """두 파서의 영역 상자가 덮은 곳의 차이 = 1 − IoU(0~1). 상자는 저장본의 `boxes`(x, y, w, h)다.
+
+    위치만 본다. 상자의 종류(label), 글, 순서, 나눈 개수는 보지 않는다. 둘 다 상자가 없으면 0.0.
+    """
+    first, second = (
+        [(b["x"], b["y"], b["x"] + b["w"], b["y"] + b["h"]) for b in boxes if b["w"] > 0 and b["h"] > 0]
+        for boxes in (reference, candidate)
+    )
+    union = _union_area(first + second)
+    if union == 0:
+        return 0.0
+    intersection = _union_area(first) + _union_area(second) - union
+    return max(0.0, 1 - intersection / union)
 
 
 @dataclass(frozen=True)
@@ -64,6 +108,19 @@ class SampleData:
     probabilities: dict[str, float]  # 질문 id -> 예일 확률
     jev_cost: float  # 이 쪽에 지금까지 쓴 Jev 비용 합계(규칙을 찾으며 여러 번 부른 것 포함)
     jev_call_cost: float | None = None  # 요청 한 번의 비용. 이 값을 남기기 전 저장본은 None
+    cheap_boxes: Sequence[dict] = ()
+    expensive_boxes: Sequence[dict] = ()
+
+
+def sample_difference(sample: SampleData, score: Callable[[str, str], float] = page_score) -> float:
+    """판정에 쓰는 쪽 차이. 글·표 차이와 상자 차이 중 큰 값이다.
+
+    한쪽이라도 상자가 없으면(상자를 남기기 전 저장본, 상자를 만들 수 없는 응답) 상자 차이는 뺀다.
+    """
+    difference = page_difference(sample.expensive_text, sample.cheap_text, score)
+    if not sample.expensive_boxes or not sample.cheap_boxes:
+        return difference
+    return max(difference, box_difference(sample.expensive_boxes, sample.cheap_boxes))
 
 
 @dataclass(frozen=True)
@@ -92,6 +149,7 @@ def load_samples(store_dir: Path, cheap: str, expensive: str, questions: Sequenc
             {q.id: answers[q.id]["probability"] for q in questions},
             record["jev"]["cost_usd"],
             record["jev"].get("call_usd"),
+            *(record.get("parses", {}).get(name, {}).get("boxes", []) for name in (cheap, expensive)),
         ))
     return LoadedSamples(pages, skipped)
 
@@ -117,7 +175,7 @@ def find_rule(
     cheap: str,
     expensive: str,
     min_pages: int = 2,
-    score: Callable[[str, str], float] = word_f1,
+    score: Callable[[str, str], float] = page_score,
 ) -> RuleSearchResult:
     """허용 오차(쪽 평균 차이) 안에서 비싼 파서로 보내는 쪽이 가장 적은 규칙을 찾는다.
 
@@ -135,7 +193,7 @@ def find_rule(
     if n < min_pages:
         return result(reason=f"쪽 수가 부족합니다: {n}쪽(최소 {min_pages}쪽). 규칙을 내놓지 않습니다.")
 
-    differences = [page_difference(page.expensive_text, page.cheap_text, score) for page in samples]
+    differences = [sample_difference(page, score) for page in samples]
     # 규칙을 새 문서에 적용할 때의 Jev 비용. 규칙을 찾으며 여러 번 부른 비용은 빼고 쪽마다 한 번만 센다.
     jev_apply = sum(page.jev_cost if page.jev_call_cost is None else page.jev_call_cost for page in samples)
     ids = sorted(samples[0].probabilities)

@@ -8,9 +8,12 @@ from parser_router.questions import Question
 from parser_router.reducto import ParsedPage
 from parser_router.rule_search import (
     SampleData,
+    box_difference,
     find_rule,
     load_samples,
     page_difference,
+    sample_difference,
+    table_score,
     word_f1,
 )
 from parser_router.rules import Rule, pick_parser
@@ -38,6 +41,35 @@ def test_word_f1_values():
 def test_page_difference_uses_given_score_function():
     assert page_difference("a", "b") == 1.0
     assert page_difference("a", "b", score=lambda reference, candidate: 0.25) == 0.75
+
+
+def test_table_difference_counts_when_words_are_same():
+    table = "| 항목 | 상반기 | 하반기 |\n|---|---|---|\n| 매출 | 10 | 20 |"
+    swapped = "| 항목 | 상반기 | 하반기 |\n|---|---|---|\n| 매출 | 20 | 10 |"
+    assert word_f1(table, swapped) == 1.0
+    assert table_score("글만", "글만") is None
+    assert page_difference(table, table) == pytest.approx(0)
+    assert page_difference(table, swapped) > 0.05
+
+
+def test_sample_difference_uses_boxes_only_when_both_have_them():
+    left = [{"label": "Text", "x": 0, "y": 0, "w": 0.5, "h": 1}]
+    right = [{"label": "Text", "x": 0.5, "y": 0, "w": 0.5, "h": 1}]
+    assert sample_difference(SampleData("p", SAME, SAME, {}, 0, cheap_boxes=right, expensive_boxes=left)) == 1.0
+    assert sample_difference(SampleData("p", SAME, SAME, {}, 0, expensive_boxes=left)) == 0.0
+
+
+def test_box_difference():
+    def box(x, y, w, h):
+        return {"label": "Text", "x": x, "y": y, "w": w, "h": h}
+
+    half = box(0, 0, 0.5, 1)
+    assert box_difference([], []) == 0.0
+    assert box_difference([half], []) == 1.0
+    assert box_difference([half], [half, half]) == pytest.approx(0)  # 겹친 상자는 한 번만 센다
+    assert box_difference([half], [box(0, 0, 0.5, 0.5), box(0, 0.5, 0.5, 0.5)]) == pytest.approx(0)  # 나눈 개수는 무관
+    assert box_difference([half], [box(0.25, 0, 0.5, 1)]) == pytest.approx(1 - 0.25 / 0.75)
+    assert box_difference([half], [box(0.5, 0, 0.5, 1)]) == pytest.approx(1)
 
 
 def known_answer_samples():

@@ -176,7 +176,7 @@ data/output/eval/
 | `rules` | 규칙 목록 `{question, threshold, parser}`. 질문 하나에 규칙 하나이고, 걸린 것이 하나라도 있으면 그 파서로 보낸다. 비어 있으면 아무 쪽도 안 보낸다. 못 찾았으면 비어 있다 |
 | `reason` | 못 찾은 이유(숫자 포함). 찾았으면 빈 글 |
 | `pages`, `sent` | 샘플 쪽 수, 비싼 파서로 보낸 쪽 수 |
-| `mean_difference` | 규칙을 적용한 뒤 쪽 평균 차이(0~1, 낱말 F1 기준. 보낸 쪽은 0) |
+| `mean_difference` | 규칙을 적용한 뒤 쪽 평균 차이(0~1, 낱말 F1, `table_next`, 상자 겹침 기준. 보낸 쪽은 0) |
 | `cost_cheap_only`, `cost_expensive_only`, `cost_with_rule` | 샘플 전체를 싼 파서만, 비싼 파서만, 규칙대로 처리한 비용(USD). 규칙 적용은 싼 파서 전부 + 쪽마다 Jev 요청 한 번 + 보낸 쪽의 비싼 파서(규칙이 비면 Jev 없음). 규칙을 찾으며 반복해 부른 Jev와 질문 만들기 비용은 넣지 않는다 |
 | `savings` | 비싼 파서만 대비 절감률(`1 − cost_with_rule / cost_expensive_only`) |
 | `iterations`, `questions_added` | 반복 횟수, 이번 실행에서 더한 질문 수 |
@@ -186,7 +186,7 @@ data/output/eval/
 | `tolerance`, `cheap`, `expensive` | 입력한 허용 오차와 두 파서 |
 | `note` | "샘플에서 잰 값이라 다른 문서에서는 다를 수 있습니다." 화면은 이 문구를 결과와 함께 보여야 한다 |
 
-- 쪽 차이는 낱말 F1 기준이다. 낱말이 같아도 표 구조가 다를 수 있어, 차이 0은 싼 파서로 충분하다는 뜻이 아니다(`experiments/2026-12-19-word-f1-validation/`).
+- 쪽 차이는 낱말 차이(1 − 낱말 F1), 표 차이(1 − `table_next`), 상자 차이(1 − 덮은 면적의 IoU) 중 큰 값이다. 비싼 파서 결과에 표가 없으면 표 차이를, 한쪽이라도 상자가 없으면 상자 차이를 뺀다. 읽는 순서 등이 다를 수 있어, 차이 0은 싼 파서로 충분하다는 뜻이 아니다(`experiments/2026-12-19-word-f1-validation/`).
 - 확인을 거절해 한 번도 못 찾아봤으면 `found`는 false, `rules`는 빈 목록, `pages`는 0이다.
 
 ## 파서가 낸 영역 상자 (`boxes`)

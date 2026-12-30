@@ -44,7 +44,7 @@ from parser_router.rule_search import (
     RuleSearchResult,
     find_rule,
     load_samples,
-    page_difference,
+    sample_difference,
 )
 from parser_router.rules import pick_parser
 from parser_router.sampling import Estimate, SamplePage
@@ -75,7 +75,7 @@ class MissedPage:
     id: str
     cheap_text: str
     expensive_text: str
-    difference: float  # 1 − 낱말 F1(기준: 비싼 파서)
+    difference: float  # rule_search.sample_difference(기준: 비싼 파서)
 
 
 @dataclass(frozen=True)
@@ -314,7 +314,7 @@ def search_rule(
         missed = [
             MissedPage(page.id, page.cheap_text, page.expensive_text, difference)
             for page in loaded.pages
-            if (difference := page_difference(page.expensive_text, page.cheap_text)) > tolerance
+            if (difference := sample_difference(page)) > tolerance
             and pick_parser(page.probabilities, rule.rules, cheap) != expensive
         ]
         if not missed:

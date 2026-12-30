@@ -197,7 +197,7 @@ export function RuleStart({ api, list, draft, setDraft }: { api: Api; list: Pars
             </select>
           </label>
           <p className="note">
-            허용 오차는 싼 파서 결과가 비싼 파서와 쪽 평균으로 이만큼 달라도 괜찮다는 뜻입니다. 쪽에 있는 낱말이 얼마나 다른지로 잽니다. 규칙이
+            허용 오차는 싼 파서 결과가 비싼 파서와 쪽 평균으로 이만큼 달라도 괜찮다는 뜻입니다. 쪽의 낱말, 표, 읽은 영역이 얼마나 다른지로 잽니다. 규칙이
             놓친 쪽이 있으면 질문을 더해 다시 찾고, 그 횟수가 반복 횟수를 넘지 않습니다.
           </p>
         </div>

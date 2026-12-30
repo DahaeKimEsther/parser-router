@@ -218,7 +218,7 @@ e4 = endpoint(
     + table(
         ["필드", "뜻"],
         [
-            ["<code>tolerance</code>", "허용 오차(쪽 평균 차이, 0~1, 낱말 F1 기준). 0 이상 1 이하"],
+            ["<code>tolerance</code>", "허용 오차(쪽 평균 차이, 0~1, 낱말 F1, table_next, 상자 겹침 기준). 0 이상 1 이하"],
             ["<code>max_iterations</code>", "1~3(엔진이 3 초과를 오류로 막음) " + badge("confirmed") + ". 생략하면 3"],
             ["<code>max_jev_usd</code>", "Jev 비용 한도. 생략하면 한도 없음(<strong>기본값은 미정</strong>)"],
             ["<code>accepted_estimate_usd</code>", "사용자가 화면에서 확인한 추정 비용. 서버가 다시 추정해 이보다 크면 <code>422</code>"],
@@ -334,7 +334,7 @@ e9 = endpoint(
     + table(
         ["필드", "뜻"],
         [
-            ["<code>difference</code>", "비싼 파서 출력을 기준으로 한 쪽 차이(0~1, 낱말 F1 기준). <strong>낱말이 같아도 표 구조가 다를 수 있어 0은 “싼 파서로 충분”이 아닙니다.</strong>"],
+            ["<code>difference</code>", "비싼 파서 출력을 기준으로 한 쪽 차이(0~1, 낱말 F1, table_next, 상자 겹침 기준). <strong>읽는 순서 등이 다를 수 있어 0은 “싼 파서로 충분”이 아닙니다.</strong>"],
             ["<code>sent</code>", "찾은 규칙이 이 쪽을 비싼 파서로 보냈는가. 규칙이 없으면 모두 <code>false</code>"],
             ["<code>missed</code>", "차이가 허용 오차보다 큰데 보내지 않은 쪽(확인해 볼 만한 쪽)"],
             ["<code>has_boxes</code>", "두 파서의 영역 상자가 저장되어 있는가(이 기능 전에 저장한 쪽은 <code>false</code>)"],

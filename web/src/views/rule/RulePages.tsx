@@ -4,7 +4,7 @@ import { filterSamplePages, PAGE_FILTERS, type PageFilter, rate } from '../../ru
 import { useLoad } from './useLoad'
 
 export const DIFFERENCE_NOTE =
-  '차이는 비싼 파서 결과를 기준으로 낱말이 얼마나 다른지입니다. 차이가 0%여도 표 모양은 다를 수 있어, 싼 파서로 충분하다는 뜻은 아닙니다.'
+  '차이는 비싼 파서 결과를 기준으로 낱말, 표, 읽은 영역이 얼마나 다른지입니다. 차이가 0%여도 읽는 순서 등은 다를 수 있어, 싼 파서로 충분하다는 뜻은 아닙니다.'
 
 export function RulePages({ api, jobId, filter }: { api: Api; jobId: string; filter: PageFilter }) {
   const { data: pages, error } = useLoad(jobId, (signal) => api.pages(jobId, signal))

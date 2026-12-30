@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 
 from parser_router.questions import QUESTIONS, Question
-from parser_router.rule_search import SampleData, load_samples, page_difference
+from parser_router.rule_search import SampleData, load_samples, sample_difference
 from parser_router.rules import Rule, pick_parser
 from parser_router.server.store import JobView
 from parser_router.server.uploads import StoredFile
@@ -33,7 +33,7 @@ def _summary(view: JobView, sample: SampleData, files: list[StoredFile], rules: 
     if not match or int(match[1]) >= len(files):
         return None
     spec = view.spec
-    difference = page_difference(sample.expensive_text, sample.cheap_text)
+    difference = sample_difference(sample)
     sent = bool(rules) and pick_parser(sample.probabilities, rules, spec.cheap) == spec.expensive
     return {
         "page_id": sample.id,
