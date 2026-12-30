@@ -11,6 +11,7 @@ import uuid
 from collections.abc import Callable
 from typing import Any
 
+from parser_router import retry
 from parser_router.errors import RouterError
 from parser_router.reducto import Box
 
@@ -94,7 +95,7 @@ def boxes_of(response: dict) -> tuple[Box, ...]:
 def parse_page(
     page_pdf: bytes,
     api_key: str,
-    opener: Callable = urllib.request.urlopen,
+    opener: Callable = retry.urlopen,
     sleep: Callable = time.sleep,
     on_job: Callable[[str], None] = lambda job_id: None,
     job_id: str | None = None,

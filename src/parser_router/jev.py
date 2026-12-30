@@ -9,6 +9,7 @@ import urllib.request
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from parser_router import retry
 from parser_router.errors import RouterError
 from parser_router.pricing import jev_cost
 from parser_router.questions import HAS_CHART, Question
@@ -40,7 +41,7 @@ def ask(
     figures: Sequence[str],
     questions: Sequence[Question],
     api_key: str,
-    opener: Callable = urllib.request.urlopen,
+    opener: Callable = retry.urlopen,
 ) -> Answers:
     """질문 여러 개를 한 요청으로 보내 질문마다 예일 확률을 받는다. 글만 보내고 이미지는 보내지 않는다."""
     if not api_key:
@@ -73,7 +74,7 @@ def ask(
     return Answers(probabilities, cost)
 
 
-def judge_chart(markdown: str, figures: Sequence[str], api_key: str, opener: Callable = urllib.request.urlopen) -> ChartJudgement:
+def judge_chart(markdown: str, figures: Sequence[str], api_key: str, opener: Callable = retry.urlopen) -> ChartJudgement:
     answers = ask(markdown, figures, (HAS_CHART,), api_key, opener)
     probability = answers.probabilities[HAS_CHART.id]
     return ChartJudgement(probability >= CHART_THRESHOLD, probability, answers.cost_usd)

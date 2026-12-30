@@ -11,6 +11,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
+from parser_router import retry
 from parser_router.errors import RouterError
 
 BASE_URL = "https://platform.reducto.ai"
@@ -115,7 +116,7 @@ def _parsed(response: Any, opener: Callable) -> ParsedPage:
     return ParsedPage(markdown, figures, _boxes(chunks))
 
 
-def parse_page(page_pdf: bytes, model: str, api_key: str, opener: Callable = urllib.request.urlopen) -> ParsedPage:
+def parse_page(page_pdf: bytes, model: str, api_key: str, opener: Callable = retry.urlopen) -> ParsedPage:
     """잘라낸 한 페이지 PDF를 업로드해 `model`로 파싱한다."""
     file_id = _upload(page_pdf, api_key, opener)
     payload = {"input": file_id, "settings": {"model": model}}
