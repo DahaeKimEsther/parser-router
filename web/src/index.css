@@ -1151,6 +1151,17 @@ mark.w-llama {
   margin: 0;
 }
 
+.rule-doc-progress {
+  display: flex;
+  flex-basis: 100%;
+  align-items: center;
+  gap: 10px;
+}
+
+.rule-doc-progress progress {
+  flex: 1;
+}
+
 .rule-empty {
   max-width: 960px;
   padding: 32px 12px;

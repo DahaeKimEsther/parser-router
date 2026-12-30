@@ -271,6 +271,7 @@ def create_app(settings: Settings, engine: SearchEngine | None = None, submitter
             listed.append({
                 "job_id": view.job_id, "upload_id": view.upload_id, "status": view.status, "files": used, "pages": len(view.spec.pages),
                 "cheap": view.spec.cheap, "expensive": view.spec.expensive, "created_at": view.created_at,
+                "progress": {"page": view.progress.get("page", 0), "iteration": view.progress.get("iteration", 0)},
             })
         return {"jobs": listed}
 

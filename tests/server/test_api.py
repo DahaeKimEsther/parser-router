@@ -453,6 +453,14 @@ def test_같은_업로드의_작업_둘은_저장_폴더가_다르고_서로_섞
     assert [p["page"] for p in client.get(f"/api/jobs/{second}/pages").json()["pages"]] == [3, 4]
 
 
+def test_작업_목록에_끝난_쪽_수와_반복_번호가_온다(client):
+    job_id = start_job(client)
+    body = wait_status(client, job_id, "finished")
+    (listed,) = client.get("/api/jobs").json()["jobs"]
+    assert listed["progress"] == {"page": body["progress"]["page"], "iteration": body["progress"]["iteration"]}
+    assert listed["progress"]["page"] == listed["pages"]
+
+
 # --- 9. 쪽 목록·상세·이미지 ---
 
 

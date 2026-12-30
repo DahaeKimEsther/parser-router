@@ -98,6 +98,14 @@ export function MyDocs({ api }: { api: Api }) {
                   </a>
                 ),
               )}
+              {!isSettled(j.status) && j.progress && (
+                <div className="rule-doc-progress">
+                  <progress max={j.pages} value={j.progress.page} aria-label={`${docTitle(j)} 진행률`} />
+                  <span className="note">
+                    {j.progress.page} / {j.pages}쪽{j.progress.iteration > 1 && ` · ${j.progress.iteration}번째 확인`}
+                  </span>
+                </div>
+              )}
             </li>
           ))}
         </ul>

@@ -88,6 +88,8 @@ export interface JobSummary {
   expensive: string
   /** 서버 시각(ISO 8601, 예: 2026-12-26T14:10:05+09:00) */
   created_at: string
+  /** 이번 반복에서 끝난 쪽 수와 반복 번호. 옛 서버는 보내지 않는다 */
+  progress?: { page: number; iteration: number }
 }
 
 export interface JobState {
