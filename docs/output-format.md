@@ -177,12 +177,12 @@ data/output/eval/
 | `reason` | 못 찾은 이유(숫자 포함). 찾았으면 빈 글 |
 | `pages`, `sent` | 샘플 쪽 수, 비싼 파서로 보낸 쪽 수 |
 | `mean_difference` | 규칙을 적용한 뒤 쪽 평균 차이(0~1, 낱말 F1 기준. 보낸 쪽은 0) |
-| `cost_cheap_only`, `cost_expensive_only`, `cost_with_rule` | 샘플 전체를 싼 파서만, 비싼 파서만, 규칙대로 처리한 비용(USD). 규칙 적용은 싼 파서 전부 + Jev + 보낸 쪽의 비싼 파서(규칙이 비면 Jev 없음) |
+| `cost_cheap_only`, `cost_expensive_only`, `cost_with_rule` | 샘플 전체를 싼 파서만, 비싼 파서만, 규칙대로 처리한 비용(USD). 규칙 적용은 싼 파서 전부 + 쪽마다 Jev 요청 한 번 + 보낸 쪽의 비싼 파서(규칙이 비면 Jev 없음). 규칙을 찾으며 반복해 부른 Jev와 질문 만들기 비용은 넣지 않는다 |
 | `savings` | 비싼 파서만 대비 절감률(`1 − cost_with_rule / cost_expensive_only`) |
 | `iterations`, `questions_added` | 반복 횟수, 이번 실행에서 더한 질문 수 |
 | `added_questions` | 이 결과가 쓰는 질문 전문 `{id, instructions, true, false}`(기본 질문 제외). 규칙이 이 질문을 쓰므로 함께 보관한다 |
 | `stop_reason` | 멈춘 이유(찾음, 최대 반복, Jev 비용 한도, 새 질문 없음, 질문 만들기 오류, 비용 확인 거절, 쪽 수 부족) |
-| `jev_usd`, `question_gen_usd` | Jev 비용 합계, 질문 만들기(Claude Haiku 5.5) 비용 합계 |
+| `jev_usd`, `question_gen_usd` | 규칙을 찾는 데 쓴 Jev 비용 합계, 질문 만들기(Claude Haiku 5.5) 비용 합계 |
 | `tolerance`, `cheap`, `expensive` | 입력한 허용 오차와 두 파서 |
 | `note` | "샘플에서 잰 값이라 다른 문서에서는 다를 수 있습니다." 화면은 이 문구를 결과와 함께 보여야 한다 |
 

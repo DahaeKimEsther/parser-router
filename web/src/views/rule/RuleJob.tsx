@@ -277,6 +277,7 @@ function Result({ api, jobId }: { api: Api; jobId: string }) {
           </tr>
         </tbody>
       </table>
+      <p className="note">‘찾은 규칙대로’는 규칙을 새로 적용할 때의 비용입니다. 규칙을 찾는 데 든 비용은 넣지 않았습니다.</p>
       <dl className="facts">
         <div>
           <dt>비싼 파서로 보낸 쪽</dt>
@@ -297,7 +298,7 @@ function Result({ api, jobId }: { api: Api; jobId: string }) {
           <dd>{r.stop_reason}</dd>
         </div>
         <div>
-          <dt>Jev 비용 / 질문 만들기 비용</dt>
+          <dt>규칙 찾는 데 든 Jev / 질문 만들기 비용</dt>
           <dd>
             {money(r.jev_usd)} / {money(r.question_gen_usd)}
           </dd>

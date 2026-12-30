@@ -94,6 +94,13 @@ def test_no_gain_when_rule_costs_more_than_expensive_parser_alone():
     assert result.sent == 3 and result.cost_with_rule == pytest.approx(3 * 0.001 + 3 * 0.02 + 3 * 0.01)
 
 
+def test_savings_count_one_jev_call_per_page_not_search_calls():
+    # 반복하며 Jev를 여러 번 불러 합계가 0.0009가 됐어도, 규칙을 새로 적용하는 쪽은 한 번(0.0001)만 낸다.
+    samples = [SampleData(f"p{i}", OTHER if i < 2 else SAME, SAME, {"A": 0.9 if i < 2 else 0.1}, 0.0009, 0.0001) for i in range(4)]
+    result = find_rule(samples, 0, CHEAP, EXPENSIVE)
+    assert result.sent == 2 and result.cost_with_rule == pytest.approx(4 * 0.001 + 4 * 0.0001 + 2 * 0.01)
+
+
 def test_same_input_gives_same_result():
     assert find_rule(known_answer_samples(), 0, CHEAP, EXPENSIVE) == find_rule(known_answer_samples(), 0, CHEAP, EXPENSIVE)
 
@@ -121,6 +128,14 @@ def test_load_samples_reads_saved_store_and_skips_changed_questions(tmp_path):
     first = loaded.pages[0]
     assert (first.cheap_text, first.expensive_text) == ("r-1-mini text", "r-1 text")
     assert first.probabilities == {"q1": 0.6, "q2": 0.6} and first.jev_cost == pytest.approx(0.0002)
+
+    # 질문을 더해 다시 물으면 합계만 늘고, 한 번 부른 비용은 처음 값으로 남는다.
+    more = (*questions, Question("q3", "i", "t", "f"))
+    with patch("parser_router.sampling.extract_page", lambda pdf, number: b"x"):
+        collect_samples([SamplePage(p, 1) for p in pdfs], CHEAP, EXPENSIVE, more, {"REDUCTO_API_KEY": "k"}, "j", store,
+                        lambda e: True, parse=parse, ask=ask)
+    again = load_samples(store, CHEAP, EXPENSIVE, more).pages[0]
+    assert (again.jev_cost, again.jev_call_cost) == (pytest.approx(0.0004), pytest.approx(0.0002))
 
     # 질문이 바뀐 쪽은 건너뛰고 건너뛴 수를 알린다. 한 쪽의 글이 없어도 건너뛴다.
     changed = (Question("q1", "다른 질문", "t", "f"), questions[1])

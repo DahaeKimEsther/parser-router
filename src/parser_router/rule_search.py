@@ -62,7 +62,8 @@ class SampleData:
     cheap_text: str
     expensive_text: str
     probabilities: dict[str, float]  # 질문 id -> 예일 확률
-    jev_cost: float
+    jev_cost: float  # 이 쪽에 지금까지 쓴 Jev 비용 합계(규칙을 찾으며 여러 번 부른 것 포함)
+    jev_call_cost: float | None = None  # 요청 한 번의 비용. 이 값을 남기기 전 저장본은 None
 
 
 @dataclass(frozen=True)
@@ -90,6 +91,7 @@ def load_samples(store_dir: Path, cheap: str, expensive: str, questions: Sequenc
             texts[1].read_text(encoding="utf-8"),
             {q.id: answers[q.id]["probability"] for q in questions},
             record["jev"]["cost_usd"],
+            record["jev"].get("call_usd"),
         ))
     return LoadedSamples(pages, skipped)
 
@@ -104,7 +106,7 @@ class RuleSearchResult:
     mean_difference: float | None  # 규칙을 적용한 뒤 쪽 평균 차이(보낸 쪽은 0)
     cost_cheap_only: float
     cost_expensive_only: float
-    cost_with_rule: float | None  # 싼 파서 전부 + Jev + 보낸 쪽의 비싼 파서. 규칙이 없으면 Jev는 쓰지 않는다
+    cost_with_rule: float | None  # 싼 파서 전부 + 쪽마다 Jev 한 번 + 보낸 쪽의 비싼 파서. 규칙이 없으면 Jev는 쓰지 않는다
     savings: float | None  # 1 − 규칙 적용 비용 / 비싼 파서만 비용
     note: str = SAMPLE_NOTE
 
@@ -134,7 +136,8 @@ def find_rule(
         return result(reason=f"쪽 수가 부족합니다: {n}쪽(최소 {min_pages}쪽). 규칙을 내놓지 않습니다.")
 
     differences = [page_difference(page.expensive_text, page.cheap_text, score) for page in samples]
-    jev_total = sum(page.jev_cost for page in samples)
+    # 규칙을 새 문서에 적용할 때의 Jev 비용. 규칙을 찾으며 여러 번 부른 비용은 빼고 쪽마다 한 번만 센다.
+    jev_apply = sum(page.jev_cost if page.jev_call_cost is None else page.jev_call_cost for page in samples)
     ids = sorted(samples[0].probabilities)
     candidates = [((), 0.0)] + [
         (combo, threshold)
@@ -156,7 +159,7 @@ def find_rule(
         return result(reason=f"허용 오차 {tolerance} 안에 드는 규칙이 없습니다. 후보 중 가장 작은 평균 차이는 {closest:.4f}입니다.")
 
     _, combo, threshold, sent, mean = best
-    cost = cheap_only + (jev_total if combo else 0.0) + sent * expensive_price
+    cost = cheap_only + (jev_apply if combo else 0.0) + sent * expensive_price
     if cost >= expensive_only:
         return result(
             reason=f"이득이 없습니다. 규칙을 쓴 비용 ${cost:.4f}이 비싼 파서만 쓴 비용 ${expensive_only:.4f} 이상입니다.",

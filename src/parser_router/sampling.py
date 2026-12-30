@@ -4,7 +4,7 @@
 
 저장 폴더의 쪽마다 파일 셋:
 - `<pdf 이름>-<sha256 앞 8자>-p<쪽>.<싼 파서>.md`, `….<비싼 파서>.md`: 파서가 돌려준 글
-- `<pdf 이름>-<sha256 앞 8자>-p<쪽>.json`: 파서별 시간·비용, 그림 설명, Jev 답(질문별 확률과 질문 digest)·비용·시간
+- `<pdf 이름>-<sha256 앞 8자>-p<쪽>.json`: 파서별 시간·비용, 그림 설명, Jev 답(질문별 확률과 질문 digest)·비용(합계 `cost_usd`, 처음 한 번 부른 `call_usd`)·시간
 - `….<파서>.job.json`: 작업을 만들고 기다리는 파서(LlamaParse)의 아직 결과를 못 받은 작업 ID
 """
 
@@ -193,6 +193,7 @@ def _collect_page(sample, base, cheap, expensive, questions, keys, jev_key, pars
         answers = ask(markdown, record.get("figures", []), todo, jev_key)
         jev_record["seconds"] = round(jev_record["seconds"] + time.perf_counter() - started, 4)
         jev_record["cost_usd"] += answers.cost_usd
+        jev_record.setdefault("call_usd", answers.cost_usd)  # 규칙을 새로 적용할 때 드는 값(요청 한 번)
         for question in todo:
             jev_record["answers"][question.id] = {"probability": answers.probabilities[question.id], "digest": question.digest()}
         jev_usd = answers.cost_usd
