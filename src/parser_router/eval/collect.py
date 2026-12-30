@@ -307,7 +307,7 @@ def collect_charts(
             markdown = chart_parser(
                 extract_page(source, 1),
                 llama_key,
-                on_job=lambda new_id: save_job(cache_dir, CHART_MODEL, source, new_id),
+                on_job=lambda new_id, source=source: save_job(cache_dir, CHART_MODEL, source, new_id),
                 job_id=job_id,
                 on_result=responses.append,
             )

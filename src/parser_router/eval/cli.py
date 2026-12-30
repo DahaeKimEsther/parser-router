@@ -9,7 +9,12 @@ import sys
 from pathlib import Path
 
 from parser_router.errors import RouterError
-from parser_router.eval.collect import collect_charts, from_api, from_parse_bench, from_public
+from parser_router.eval.collect import (
+    collect_charts,
+    from_api,
+    from_parse_bench,
+    from_public,
+)
 from parser_router.eval.datasets import DOCLAYNET, PARSEBENCH, get_dataset
 from parser_router.eval.render import render_pages
 from parser_router.eval.report import run_dir, write_report
