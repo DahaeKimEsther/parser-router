@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { Estimate, JobEvent, JobStatus, ParserList, SamplePageItem } from './api'
 import {
   currentEstimate, docActions, docTitle, type Draft, EMPTY_DRAFT, estimateKey, estimateProblems, estimateRequest, eventText, filterSamplePages, groupEvents,
-  money, PAGE_FILTERS, parseTolerance, questionLabel, ruleText, savingsText, setFilePages, shortTime, startProblems, togglePage,
+  money, PAGE_FILTERS, parseTolerance, questionLabel, ruleText, savingsText, setFilePages, shortTime, startProblems, formatPageRange, parsePageRange,
 } from './rule'
 
 // 이름은 일부러 실제 파서와 다르게 둔다(화면이 이름을 고정해 두지 않는지 같이 본다).
@@ -24,16 +24,23 @@ const draft: Draft = {
 const cost = { total_usd_approx: 0.5 } as Estimate
 
 describe('쪽 고르기', () => {
-  it('누르면 고르고 다시 누르면 뺀다', () => {
-    const one = togglePage([], { file: 'a.pdf', page: 1 })
-    expect(one).toEqual([{ file: 'a.pdf', page: 1 }])
-    expect(togglePage(one, { file: 'a.pdf', page: 1 })).toEqual([])
+  it('인쇄 창처럼 적은 범위를 쪽 번호로 바꾼다', () => {
+    expect(parsePageRange('1-3, 5,2 , 7~8,', 10)).toEqual([1, 2, 3, 5, 7, 8])
+    expect(parsePageRange('', 10)).toEqual([])
   })
 
-  it('파일 전체를 고르거나 빼도 다른 파일은 그대로다', () => {
-    const all = setFilePages(draft.picked, { name: 'b.pdf', pages: 3 }, true)
-    expect(all).toHaveLength(4)
-    expect(setFilePages(all, { name: 'b.pdf', pages: 3 }, false)).toEqual([{ file: 'a.pdf', page: 1 }])
+  it('형식이 틀리거나 없는 쪽은 받지 않는다', () => {
+    for (const bad of ['0', '11', '3-1', '1-', '-3', 'a', '1 2', '1.5']) expect(parsePageRange(bad, 10)).toBeNull()
+  })
+
+  it('이어진 쪽은 묶어 적는다', () => {
+    expect(formatPageRange([5, 1, 2, 3])).toBe('1-3, 5')
+    expect(formatPageRange([])).toBe('')
+  })
+
+  it('파일 하나의 쪽을 바꿔도 다른 파일은 그대로다', () => {
+    expect(setFilePages(draft.picked, 'b.pdf', [1, 3])).toEqual([{ file: 'a.pdf', page: 1 }, { file: 'b.pdf', page: 1 }, { file: 'b.pdf', page: 3 }])
+    expect(setFilePages(draft.picked, 'b.pdf', [])).toEqual([{ file: 'a.pdf', page: 1 }])
   })
 })
 

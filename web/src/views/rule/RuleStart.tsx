@@ -6,18 +6,19 @@ import {
   estimateKey,
   estimateProblems,
   estimateRequest,
-  isPicked,
   MAX_ITERATIONS,
   MIN_PAGES,
   money,
   NO_UPLOAD,
+  parsePageRange,
   parseTolerance,
   setFilePages,
   startProblems,
-  togglePage,
   UPLOAD_WARNING,
 } from '../../rule'
 import { DeleteButton } from './DeleteButton'
+import { DropZone } from './DropZone'
+import { PageRangeInput } from './PageRangeInput'
 import type { DraftProps } from './RuleApp'
 import { StepHeader } from './StepHeader'
 import { messageOf, useLoad } from './useLoad'
@@ -37,7 +38,10 @@ export function RuleStart({ api, list, draft, setDraft }: { api: Api; list: Pars
     setError(null)
     try {
       // 입력의 올린 문서는 아직 어느 작업도 쓰지 않는다(시작하면 입력에서 비운다). 그래서 다시 고르면 이전 것을 지운다.
-      patch({ upload: await replaceUpload(api, files, draft.upload?.upload_id ?? null), picked: [], estimated: null })
+      const next = await replaceUpload(api, files, draft.upload?.upload_id ?? null)
+      // 처음에는 모든 쪽을 고른 상태로 둔다.
+      const picked = next.files.reduce((all, f) => setFilePages(all, f.name, parsePageRange(`1-${f.pages}`, f.pages) ?? []), [] as typeof draft.picked)
+      patch({ upload: next, picked, estimated: null })
     } catch (e) {
       setError({ at: 'upload', message: messageOf(e) })
     }
@@ -96,73 +100,64 @@ export function RuleStart({ api, list, draft, setDraft }: { api: Api; list: Pars
         Claude로 갑니다. 보내면 안 되는 문서는 올리지 마세요.
       </p>
 
-      <section className="rule-step">
-        <h2>1. 샘플 올리기</h2>
-        <input
-          type="file"
-          aria-label="샘플 PDF"
-          accept="application/pdf,.pdf"
-          multiple
+      <section className="rule-step rule-card">
+        <h2>
+          <span className="rule-num">1</span>
+          샘플 올리기
+        </h2>
+        <DropZone
+          busy={busy === 'upload'}
           disabled={busy != null}
-          onChange={(e) => {
-            void upload([...(e.target.files ?? [])])
-            e.target.value = '' // 같은 파일을 다시 골라도 동작하게 한다
-          }}
+          file={
+            draft.upload
+              ? { name: draft.upload.files.map((f) => f.name).join(', '), pages: draft.upload.files.reduce((n, f) => n + f.pages, 0) }
+              : undefined
+          }
+          remove={
+            draft.upload && (
+              <DeleteButton
+                key={draft.upload.upload_id}
+                label="올린 문서 지우기"
+                icon="✕"
+                confirmText={UPLOAD_WARNING}
+                disabled={busy != null}
+                onDelete={async () => {
+                  await api.deleteUpload(draft.upload!.upload_id)
+                  patch(NO_UPLOAD)
+                }}
+              />
+            )
+          }
+          onFiles={(files) => void upload(files)}
         />
-        {busy === 'upload' && <p className="muted">올리는 중…</p>}
         {error?.at === 'upload' && <p className="error" role="alert">{error.message}</p>}
-        {draft.upload && (
-          <>
-            <p className="note">
-              파일 {draft.upload.files.length}개를 올렸습니다. 다시 고르면 새 파일로 바뀌고 이전 파일은 지웁니다.
-            </p>
-            <DeleteButton
-              key={draft.upload.upload_id}
-              label="올린 문서 지우기"
-              confirmText={UPLOAD_WARNING}
-              disabled={busy != null}
-              onDelete={async () => {
-                await api.deleteUpload(draft.upload!.upload_id)
-                patch(NO_UPLOAD)
-              }}
-            />
-          </>
-        )}
       </section>
 
-      {draft.upload && (
-        <section className="rule-step">
-          <h2>
-            2. 쪽 고르기 (고른 쪽 {draft.picked.length}개, 최소 {MIN_PAGES}쪽)
-          </h2>
-          {draft.upload.files.map((f) => (
-            <fieldset key={f.name} className="rule-pages">
-              <legend>
-                {f.name} · {f.pages}쪽{' '}
-                <button type="button" className="chip" onClick={() => setDraft((d) => ({ ...d, picked: setFilePages(d.picked, f, true) }))}>
-                  모두 고르기
-                </button>{' '}
-                <button type="button" className="chip" onClick={() => setDraft((d) => ({ ...d, picked: setFilePages(d.picked, f, false) }))}>
-                  모두 빼기
-                </button>
-              </legend>
-              {Array.from({ length: f.pages }, (_, i) => ({ file: f.name, page: i + 1 })).map((ref) => (
-                <label key={ref.page}>
-                  <input
-                    type="checkbox"
-                    checked={isPicked(draft.picked, ref)}
-                    onChange={() => setDraft((d) => ({ ...d, picked: togglePage(d.picked, ref) }))}
-                  />
-                  {ref.page}
-                </label>
-              ))}
-            </fieldset>
-          ))}
-        </section>
-      )}
+      <section className="rule-step rule-card">
+        <h2>
+          <span className="rule-num">2</span>
+          쪽 고르기
+          <span className="note">
+            고른 쪽 {draft.picked.length}개, 최소 {MIN_PAGES}쪽
+          </span>
+        </h2>
+        {!draft.upload && <p className="muted">PDF를 올리면 쪽을 고를 수 있습니다.</p>}
+        {draft.upload?.files.map((f) => (
+          <PageRangeInput
+            key={`${draft.upload!.upload_id}:${f.name}`}
+            name={f.name}
+            total={f.pages}
+            picked={draft.picked.filter((p) => p.file === f.name).map((p) => p.page)}
+            onChange={(pages) => setDraft((d) => ({ ...d, picked: setFilePages(d.picked, f.name, pages) }))}
+          />
+        ))}
+      </section>
 
-      <section className="rule-step">
-        <h2>3. 조건</h2>
+      <section className="rule-step rule-card">
+        <h2>
+          <span className="rule-num">3</span>
+          조건
+        </h2>
         <div className="rule-fields">
           {(
             [
@@ -203,8 +198,11 @@ export function RuleStart({ api, list, draft, setDraft }: { api: Api; list: Pars
         </div>
       </section>
 
-      <section className="rule-step">
-        <h2>4. 비용 확인</h2>
+      <section className="rule-step rule-card">
+        <h2>
+          <span className="rule-num">4</span>
+          비용 확인
+        </h2>
         {me.error && <p className="error">남은 금액을 읽지 못했습니다. {me.error}</p>}
         {cost ? (
           <>

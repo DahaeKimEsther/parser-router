@@ -762,26 +762,6 @@ mark.w-llama {
   margin-top: 6px;
 }
 
-.rule-title {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-
-.rule-back {
-  flex: none;
-  padding: 2px 10px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  font-size: 18px;
-}
-
-.rule-back:hover {
-  border-color: var(--accent);
-  text-decoration: none;
-}
-
 .rule-notice {
   padding: 10px 14px;
   border: 1px solid var(--line);
@@ -861,19 +841,215 @@ mark.w-llama {
   -webkit-text-security: disc;
 }
 
-.rule-pages {
+.rule-drop {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  margin: 0 0 12px;
-  max-height: 240px;
-  overflow: auto;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  max-width: 960px;
+  margin-bottom: 12px;
+  padding: 32px 16px;
+  text-align: center;
+  border: 2px dashed var(--line);
+  border-radius: 8px;
+  background: var(--bg-soft);
+  cursor: pointer;
 }
 
-.rule-pages label {
-  min-width: 48px;
+.rule-drop:hover,
+.rule-drop:focus-within,
+.rule-drop.over {
+  border-color: var(--accent);
+}
+
+.rule-drop.disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+/* 화면에서만 감춘다. 키보드로는 그대로 고를 수 있다. */
+.rule-drop input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+/* 입력 화면의 순서(1~4)가 한눈에 보이게 단계마다 상자와 번호를 둔다. */
+.rule-card {
+  max-width: 960px;
+  padding: 16px 20px 20px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.rule-card h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+  font-size: 18px;
+  color: var(--fg);
+}
+
+.rule-card h2 .note {
+  font-weight: 400;
+}
+
+.rule-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-size: 15px;
+}
+
+/* 상자 안쪽 여백만큼 좁아져도 조건 4칸이 한 줄에 남게 한다. */
+.rule-card .rule-fields {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+
+.rule-card > :last-child {
+  margin-bottom: 0;
+}
+
+.rule-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.rule-back {
+  flex: none;
+  padding: 2px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 18px;
+}
+
+.rule-back:hover {
+  border-color: var(--accent);
+  text-decoration: none;
+}
+
+.rule-drop-wrap {
+  position: relative;
+  max-width: 960px;
+}
+
+/* 올라간 상태는 점선 회색 상자와 확실히 다르게 보인다. */
+.rule-drop.done {
+  border: 2px solid var(--mini);
+  background: color-mix(in srgb, var(--mini) 8%, var(--bg));
+  padding-inline: 48px;
+  overflow-wrap: anywhere;
+}
+
+.rule-drop.done:hover,
+.rule-drop.done:focus-within,
+.rule-drop.done.over {
+  border-color: var(--accent);
+}
+
+.rule-drop.done strong {
+  font-size: 16px;
+}
+
+.rule-done {
+  color: var(--mini);
+  font-weight: 600;
+}
+
+.rule-replace {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.rule-drop:not(.disabled) .rule-replace .rule-btn:hover {
+  border-color: var(--accent);
+}
+
+.rule-drop-remove {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  text-align: right;
+}
+
+.rule-step .rule-drop-remove button.rule-x {
+  padding: 4px 8px;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.rule-step .rule-drop-remove button.rule-x:hover:not(:disabled) {
+  color: var(--warn);
+}
+
+.rule-range {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  max-width: 960px;
+  margin: 0 0 16px;
+  padding: 0;
+  border: none;
+}
+
+.rule-range legend {
+  margin-bottom: 8px;
+  padding: 0;
+}
+
+.rule-range label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* 지금 고른 방식이 한눈에 보이게 한다. */
+.rule-range label.on {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  font-weight: 600;
+}
+
+.rule-range input[type='text'] {
+  flex: 1;
+  min-width: 200px;
+  font: inherit;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.rule-range input[aria-invalid='true'] {
+  border-color: var(--warn);
+}
+
+.rule-range .error {
+  flex-basis: 100%;
+  margin: 0;
 }
 
 .rule-table {

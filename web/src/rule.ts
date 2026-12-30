@@ -42,17 +42,37 @@ export const NO_UPLOAD = { upload: null, picked: [], estimated: null }
 
 // ---- 쪽 고르기 ----
 
-const samePage = (a: PageRef, b: PageRef) => a.file === b.file && a.page === b.page
-export const isPicked = (picked: PageRef[], ref: PageRef) => picked.some((p) => samePage(p, ref))
-
-export function togglePage(picked: PageRef[], ref: PageRef): PageRef[] {
-  return isPicked(picked, ref) ? picked.filter((p) => !samePage(p, ref)) : [...picked, ref]
+/**
+ * 인쇄 창의 쪽 범위 글('1-5, 8')을 쪽 번호로. 빈 글은 빈 목록이다.
+ * 형식이 틀렸거나 1~total을 벗어나면 null.
+ */
+export function parsePageRange(text: string, total: number): number[] | null {
+  const pages = new Set<number>()
+  for (const part of text.split(',').map((t) => t.trim()).filter(Boolean)) {
+    const match = /^(\d+)(?:\s*[-~]\s*(\d+))?$/.exec(part)
+    if (!match) return null
+    const first = Number(match[1])
+    const last = Number(match[2] ?? match[1])
+    if (first < 1 || last > total || first > last) return null
+    for (let page = first; page <= last; page++) pages.add(page)
+  }
+  return [...pages].sort((a, b) => a - b)
 }
 
-/** 파일 하나의 모든 쪽을 고르거나 뺀다. 다른 파일에서 고른 쪽은 그대로 둔다. */
-export function setFilePages(picked: PageRef[], file: { name: string; pages: number }, on: boolean): PageRef[] {
-  const others = picked.filter((p) => p.file !== file.name)
-  return on ? [...others, ...Array.from({ length: file.pages }, (_, i) => ({ file: file.name, page: i + 1 }))] : others
+/** 쪽 번호를 이어진 것끼리 묶어 적는다. [1,2,3,5] → '1-3, 5' */
+export function formatPageRange(pages: number[]): string {
+  const runs: [number, number][] = []
+  for (const page of [...pages].sort((a, b) => a - b)) {
+    const run = runs.at(-1)
+    if (run && page === run[1] + 1) run[1] = page
+    else runs.push([page, page])
+  }
+  return runs.map(([a, b]) => (a === b ? `${a}` : `${a}-${b}`)).join(', ')
+}
+
+/** 파일 하나에서 고른 쪽을 바꾼다. 다른 파일에서 고른 쪽은 그대로 둔다. */
+export function setFilePages(picked: PageRef[], file: string, pages: number[]): PageRef[] {
+  return [...picked.filter((p) => p.file !== file), ...pages.map((page) => ({ file, page }))]
 }
 
 // ---- 입력 검사와 요청 만들기 ----
