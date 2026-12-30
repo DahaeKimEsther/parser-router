@@ -68,6 +68,22 @@ main {
   color: var(--fg);
 }
 
+.topbar .logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  text-decoration: none;
+}
+
+.topbar .logo em {
+  font-style: normal;
+  margin-left: 0.28em;
+  color: var(--accent);
+}
+
 .topbar nav {
   display: flex;
   gap: 16px;
@@ -80,6 +96,10 @@ main {
 .topbar nav a.active {
   color: var(--fg);
   font-weight: 600;
+}
+
+.topbar .balance strong {
+  font-size: 15px;
 }
 
 .run-select {

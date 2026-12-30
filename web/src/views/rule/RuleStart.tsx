@@ -205,11 +205,6 @@ export function RuleStart({ api, list, draft, setDraft }: { api: Api; list: Pars
 
       <section className="rule-step">
         <h2>4. 비용 확인</h2>
-        {me.data && (
-          <p>
-            남은 금액 <strong>{money(me.data.remaining_usd)}</strong> <span className="note">(한도 {money(me.data.limit_usd)})</span>
-          </p>
-        )}
         {me.error && <p className="error">남은 금액을 읽지 못했습니다. {me.error}</p>}
         {cost ? (
           <>

@@ -1,7 +1,8 @@
-import { type Dispatch, type SetStateAction, useMemo, useState } from 'react'
+import { type Dispatch, type ReactNode, type SetStateAction, useMemo, useState } from 'react'
 import { type Api, createApi, type ParserList } from '../../api'
 import { DOCS_HREF, type RuleRoute } from '../../route'
 import type { Draft } from '../../rule'
+import { Balance } from './Balance'
 import { MockRunNotice } from './MockRunNotice'
 import { MyDocs } from './MyDocs'
 import { RuleJob } from './RuleJob'
@@ -34,15 +35,35 @@ export function RuleApp({ route, ...draftProps }: { route: RuleRoute } & DraftPr
     setCode(null)
   }
 
+  if (code) return <Entered key={code} code={code} onReject={reject} route={route} {...draftProps} />
   return (
     <>
-      <header className="topbar">
-        <a href={DOCS_HREF} className="brand">
-          parser-router
-        </a>
-      </header>
-      <main>{code ? <Entered key={code} code={code} onReject={reject} route={route} {...draftProps} /> : <CodeForm rejected={rejected} onEnter={enter} />}</main>
+      <TopBar />
+      <main>
+        <CodeForm rejected={rejected} onEnter={enter} />
+      </main>
     </>
+  )
+}
+
+function TopBar({ children }: { children?: ReactNode }) {
+  return (
+    <header className="topbar">
+      <a href={DOCS_HREF} className="brand logo">
+        {/* 한 줄로 들어온 페이지가 두 파서로 갈라지는 모양 */}
+        <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="var(--accent)" />
+          <path d="M7 16h6c5 0 5-7 11-7M13 16c5 0 5 7 11 7" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" />
+          <circle cx="7.5" cy="16" r="2.5" fill="#fff" />
+          <circle cx="24.5" cy="9" r="2.5" fill="#fff" />
+          <circle cx="24.5" cy="23" r="3" fill="var(--accent)" stroke="#fff" strokeWidth="2" />
+        </svg>
+        <span>
+          parser<em>router</em>
+        </span>
+      </a>
+      {children}
+    </header>
   )
 }
 
@@ -82,21 +103,28 @@ function Entered({ code, onReject, route, draft, setDraft }: { code: string; onR
   const [attempt, setAttempt] = useState(0)
   const { data: list, error } = useLoad(`parsers:${attempt}`, () => api.parsers())
 
-  if (error) {
-    return (
-      <>
-        <p className="error" role="alert">{error}</p>
-        <button type="button" onClick={() => setAttempt(attempt + 1)}>
-          다시 시도
-        </button>
-      </>
-    )
-  }
-  if (!list) return <p className="muted">서버에 연결하는 중…</p>
   return (
     <>
-      <MockRunNotice engine={list.engine} />
-      <RuleView api={api} list={list} route={route} draft={draft} setDraft={setDraft} />
+      <TopBar>
+        <Balance api={api} screen={JSON.stringify(route)} />
+      </TopBar>
+      <main>
+        {error ? (
+          <>
+            <p className="error" role="alert">{error}</p>
+            <button type="button" onClick={() => setAttempt(attempt + 1)}>
+              다시 시도
+            </button>
+          </>
+        ) : !list ? (
+          <p className="muted">서버에 연결하는 중…</p>
+        ) : (
+          <>
+            <MockRunNotice engine={list.engine} />
+            <RuleView api={api} list={list} route={route} draft={draft} setDraft={setDraft} />
+          </>
+        )}
+      </main>
     </>
   )
 }
