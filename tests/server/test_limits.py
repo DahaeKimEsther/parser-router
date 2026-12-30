@@ -86,6 +86,7 @@ def test_끝난_작업은_쓴_만큼_차감한다(client):
     assert 0.03 < me(client)["spent_usd"] < 0.04
 
 
+@pytest.mark.usefixtures("sequential")
 def test_도중에_한도가_모자라면_쪽_사이에서_멈추고_안내_글을_남긴다(client):
     fakes = client.app.state.fakes
     original = fakes.parse
@@ -115,6 +116,7 @@ def test_반복이_끝난_뒤_한도가_모자라면_질문_만들기_호출_전
     assert me(client)["spent_usd"] <= 0.04
 
 
+@pytest.mark.usefixtures("sequential")
 def test_한도로_멈춘_작업은_여유가_없으면_이어하기를_거절하고_늘리면_이어하고_두_번_차감하지_않는다(client):
     set_limit(client, 0.04)
     job_id = start_job(client)
@@ -131,12 +133,13 @@ def test_한도로_멈춘_작업은_여유가_없으면_이어하기를_거절�
     assert me(client)["spent_usd"] == pytest.approx(spent_in_folder(client, job_id), abs=1e-6)
 
 
+@pytest.mark.usefixtures("sequential")
 def test_실패해도_받은_결과의_비용은_차감한다(client):
     client.app.state.fakes.fail_on_call = 3  # 첫 쪽(파서 2번)은 끝나고 둘째 쪽 첫 호출에서 실패
     job_id = start_job(client)
     wait_status(client, job_id, "failed")
     assert me(client)["spent_usd"] == pytest.approx(spent_in_folder(client, job_id), abs=1e-6)
-    assert 0.011 <= me(client)["spent_usd"] < 0.02
+    assert 0.011 <= me(client)["spent_usd"] < 0.025  # 둘째 쪽은 함께 부른 다른 파서의 비용까지
 
 
 def test_사용자가_중단해도_쓴_만큼_차감한다(client):

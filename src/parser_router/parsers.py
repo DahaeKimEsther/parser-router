@@ -4,6 +4,7 @@
 `on_job(작업 ID)`와 `job_id`는 작업을 만들고 기다리는 파서(LlamaParse)만 쓰고, 나머지는 무시한다.
 """
 
+import threading
 from collections.abc import Callable
 from dataclasses import dataclass
 
@@ -35,6 +36,7 @@ class Parser:
     key_name: str
     cost_per_page: float
     parse: Callable[..., ParsedPage]
+    slots: threading.Semaphore | None = None  # 서버 전체의 동시 호출 수 제한. None이면 제한 없음
 
 
 PARSERS = {
@@ -43,7 +45,8 @@ PARSERS = {
         Parser("r-1-mini", "REDUCTO_API_KEY", 1 / 1000, _reducto("r-1-mini")),
         Parser("r-1", "REDUCTO_API_KEY", 10 / 1000, _reducto("r-1")),
         # 쪽당 25크레딧, 종량제 1,000크레딧에 $1.50 (LlamaParse 가격 문서, 2026-12-11)
-        Parser("llamaparse-agentic-plus", "LLAMA_CLOUD_API_KEY", 25 * 1.50 / 1000, _llamaparse),
+        Parser("llamaparse-agentic-plus", "LLAMA_CLOUD_API_KEY", 25 * 1.50 / 1000, _llamaparse,
+               threading.Semaphore(5)),  # 종량제의 동시 작업 한도(developers.llamaindex.ai, 2026-12-30)
     )
 }
 

@@ -19,7 +19,7 @@ from server_helpers import (
 
 import parser_router.server.app as app_module
 from parser_router.server.app import create_app
-from parser_router.server.config import Settings
+from parser_router.server.config import MAX_CONCURRENT_JOBS, Settings
 from parser_router.server.engine import RealEngine
 from parser_router.server.mock_runner import MockRunner
 from parser_router.server.runner import ThreadSubmitter
@@ -414,13 +414,13 @@ def test_이어하기도_키와_확인_금액을_다시_검사한다(client, eng
 # --- 동시 처리와 대기열 ---
 
 
-def test_동시_작업_2개를_넘으면_queued로_기다린다(client, engine, gate):
+def test_동시_작업_상한을_넘으면_queued로_기다린다(client, engine, gate):
     engine.sleep = gate.sleep
-    ids = [start_job(client) for _ in range(3)]
-    gate.entered.acquire(timeout=5)
-    gate.entered.acquire(timeout=5)
+    ids = [start_job(client) for _ in range(MAX_CONCURRENT_JOBS + 1)]
+    for _ in range(MAX_CONCURRENT_JOBS):
+        gate.entered.acquire(timeout=5)
     statuses = [client.get(f"/api/jobs/{job_id}").json()["status"] for job_id in ids]
-    assert sorted(statuses) == ["queued", "running", "running"]
+    assert sorted(statuses) == ["queued"] + ["running"] * MAX_CONCURRENT_JOBS
     gate.open()
     for job_id in ids:
         wait_status(client, job_id, "finished")
@@ -428,9 +428,9 @@ def test_동시_작업_2개를_넘으면_queued로_기다린다(client, engine, 
 
 def test_대기_중인_작업을_중단하면_엔진을_부르지_않고_멈춘다(client, engine, gate):
     engine.sleep = gate.sleep
-    ids = [start_job(client) for _ in range(3)]
-    gate.entered.acquire(timeout=5)
-    gate.entered.acquire(timeout=5)
+    ids = [start_job(client) for _ in range(MAX_CONCURRENT_JOBS + 1)]
+    for _ in range(MAX_CONCURRENT_JOBS):
+        gate.entered.acquire(timeout=5)
     queued = next(job_id for job_id in ids if client.get(f"/api/jobs/{job_id}").json()["status"] == "queued")
     assert client.post(f"/api/jobs/{queued}/stop").json() == {"status": "stopping"}
     gate.open()

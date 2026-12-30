@@ -70,7 +70,7 @@ def test_files_are_saved_per_page(tmp_path):
     assert result.cost_usd == pytest.approx(0.001 + 0.01 + 0.0001)
     # Jev는 싼 파서의 글과 그림 설명으로 묻는다.
     assert fakes.ask_calls == [(["has_table", "has_merged_cells"], "# r-1-mini", ("그림",), JEV_KEY)]
-    assert [call[:2] for call in fakes.parse_calls] == [("r-1-mini", "secret-reducto"), ("r-1", "secret-reducto")]
+    assert sorted(call[:2] for call in fakes.parse_calls) == [("r-1", "secret-reducto"), ("r-1-mini", "secret-reducto")]
 
 
 def test_rerun_calls_neither_parser_nor_jev(tmp_path):
@@ -97,15 +97,25 @@ def test_changed_or_new_question_asks_only_that_question(tmp_path):
     assert record["jev"]["cost_usd"] == pytest.approx(0.0002)
 
 
+@pytest.mark.usefixtures("sequential")
 def test_failure_keeps_earlier_pages_and_rerun_does_only_the_rest(tmp_path):
     store = tmp_path / "store"
+    failing = Fakes()
+
+    def parse(name, page_pdf, key, **kwargs):
+        parsed = failing.parse(name, page_pdf, key, **kwargs)
+        if name == "r-1-mini" and [call[0] for call in failing.parse_calls].count(name) == 2:  # 둘째 쪽의 싼 파서
+            raise RouterError("시간 초과")
+        return parsed
+
     with pytest.raises(RouterError, match="1쪽: 시간 초과"):
-        collect(pages_of(3), store, Fakes(fail_on=("r-1-mini", 3)))  # 세 번째 호출 = 둘째 쪽의 싼 파서
+        collect_samples(pages_of(3), "r-1-mini", "r-1", QUESTIONS, KEYS, JEV_KEY, store, lambda e: True, parse=parse, ask=failing.ask)
     assert len(list(store.glob("*.r-1-mini.md"))) == 1
     fakes = Fakes()
     results = collect(pages_of(3), store, fakes)
     assert len(results) == 3
-    assert [call[0] for call in fakes.parse_calls] == ["r-1-mini", "r-1", "r-1-mini", "r-1"]  # 둘째·셋째 쪽만
+    # 둘째 쪽의 비싼 파서는 함께 불러 저장됐으므로, 둘째 쪽의 싼 파서와 셋째 쪽만 부른다
+    assert sorted(call[0] for call in fakes.parse_calls) == ["r-1", "r-1-mini", "r-1-mini"]
     assert results[0].cost_usd == 0.0
 
 

@@ -53,7 +53,11 @@ def job_cost(store_dir: Path) -> float:
     total = 0.0
     for path in store_dir.glob("*.json"):
         if path.name.endswith(".job.json"):  # 만들었지만 결과를 못 받은 작업은 과금됐다고 본다
-            total += get_parser(path.name.removesuffix(".job.json").rsplit(".", 1)[-1]).cost_per_page
+            base, parser = path.name.removesuffix(".job.json").rsplit(".", 1)
+            record_path = store_dir / f"{base}.json"
+            if record_path.is_file() and parser in json.loads(record_path.read_text(encoding="utf-8")).get("parses", {}):
+                continue  # 결과를 적고 작업 파일을 지우기 직전이다. 기록 쪽에서 한 번만 센다
+            total += get_parser(parser).cost_per_page
             continue
         record = json.loads(path.read_text(encoding="utf-8"))
         total += sum(parse["cost_usd"] for parse in record.get("parses", {}).values())
@@ -172,10 +176,14 @@ class JobStore:
             progress = json.loads(db.execute("SELECT progress FROM jobs WHERE job_id = ?", (job_id,)).fetchone()[0])
             n = db.execute("SELECT COALESCE(MAX(n), 0) + 1 FROM events WHERE job_id = ?", (job_id,)).fetchone()[0]
             db.execute("INSERT INTO events VALUES(?, ?, ?)", (job_id, n, json.dumps({"n": n, **event}, ensure_ascii=False)))
-            for key in ("page", "pages", "iteration", "max_iterations"):
+            for key in ("pages", "iteration", "max_iterations"):
                 if key in event:
                     progress[key] = event[key]
+            # `page`는 이번 반복에서 끝난 쪽 수다. 쪽이 순서대로 끝나지 않아 이벤트의 쪽 번호를 쓰지 않는다
+            if event.get("type") == "iteration_start":
+                progress["page"] = 0
             if event.get("type") == "page_done":
+                progress["page"] = progress.get("page", 0) + 1
                 progress["spent_usd"] = round(progress.get("spent_usd", 0.0) + event.get("cost_usd", 0.0), 6)
             db.execute("UPDATE jobs SET progress = ? WHERE job_id = ?", (json.dumps(progress), job_id))
             return n

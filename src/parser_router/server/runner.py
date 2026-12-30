@@ -2,7 +2,7 @@
 
 - `ThreadSubmitter.submit(fn)`: 작업 시작을 맡는 곳이다. 동시에 `MAX_CONCURRENT_JOBS`개만 돌고 나머지는 queued로 기다린다.
   나중에 작업 큐로 바꿀 때 같은 `submit(fn)` 모양의 클래스로 갈아 끼운다.
-- `run_job`: 한 작업의 실행. 상태와 이벤트는 `JobStore`로만 바꾼다. 한 작업 안의 쪽은 엔진이 순차로 처리한다.
+- `run_job`: 한 작업의 실행. 상태와 이벤트는 `JobStore`로만 바꾼다. 한 작업 안의 쪽은 엔진이 공용 쪽 스레드(`sampling.PAGE_THREADS`)에서 동시에 처리한다.
 
 uvicorn은 프로세스 하나로만 띄운다(--workers 금지). 작업 상태는 DB(SQLite)에 있지만, 작업 스레드와 동시 작업 상한, 한도 검사·업로드 삭제를 맞추는 잠금이 이 프로세스 안에 있어 프로세스가 둘이면 어긋난다.
 """
@@ -81,10 +81,15 @@ def _run(job_id: str, store: JobStore, engine: SearchEngine, uploads: UploadStor
     estimate = engine.estimate(list(request.samples), view.spec.cheap, view.spec.expensive)
     one_page = (estimate.parsers_usd + estimate.jev_usd_approx) / estimate.pages
     over_limit = []
+    in_flight = set()  # 처리 중인 쪽 번호
 
     def on_progress(event: dict) -> None:
         if event.get("type") == "stopped" and over_limit:
             event = {**event, "stop_reason": LIMIT_REASON}
+        if event.get("type") == "page_start":
+            in_flight.add(event.get("page"))
+        elif event.get("type") == "page_done":
+            in_flight.discard(event.get("page"))
         store.add_event(job_id, event)
         if paid:
             store.charge(job_id, event.get("cost_usd", 0.0) if event.get("type") == "questions_added" else 0.0)
@@ -95,7 +100,8 @@ def _run(job_id: str, store: JobStore, engine: SearchEngine, uploads: UploadStor
         if paid and not over_limit:
             try:
                 user = db.user(view.user_id)
-                if user.spent_usd + one_page > user.limit_usd + 1e-9:
+                # 처리 중인 쪽이 모두 새로 과금된다고 보고, 한 쪽을 더 맡길 여유가 있는지 본다
+                if user.spent_usd + one_page * (len(in_flight) + 1) > user.limit_usd + 1e-9:
                     over_limit.append(True)
             except Exception as error:  # noqa: BLE001 - 엔진은 should_stop의 예외를 삼키고 계속하므로, 확인하지 못하면 멈춘다
                 logger.error("한도 확인 실패, 멈춥니다: %s", type(error).__name__)

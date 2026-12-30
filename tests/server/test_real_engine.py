@@ -121,6 +121,7 @@ def test_중단하면_SearchStopped이고_결과를_만들지_않는다(tmp_path
     assert not (request.store_dir / "result.json").exists()
 
 
+@pytest.mark.usefixtures("sequential")
 def test_이어하면_저장된_쪽은_다시_부르지_않는다(tmp_path):
     fakes = Fakes()
     request = make_request(tmp_path, max_iterations=1)

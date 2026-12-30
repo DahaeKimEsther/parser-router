@@ -37,6 +37,7 @@ def types(events):
 
 # ---- collect_samples ----
 
+@pytest.mark.usefixtures("sequential")
 def test_collect_emits_page_events_in_order_with_page_cost(tmp_path):
     events = []
     collect(tmp_path, 2, Fakes(), on_progress=events.append)
@@ -49,6 +50,7 @@ def test_collect_emits_page_events_in_order_with_page_cost(tmp_path):
     assert done["cost_usd"] == pytest.approx(sum(done["parser_usd"].values()) + done["jev_usd"])
 
 
+@pytest.mark.usefixtures("sequential")
 def test_skipped_stored_pages_still_report_progress_with_zero_cost(tmp_path):
     fakes = Fakes()
     collect(tmp_path, 2, fakes)
@@ -60,6 +62,7 @@ def test_skipped_stored_pages_still_report_progress_with_zero_cost(tmp_path):
     assert all(e["parser_usd"] == {} and e["jev_usd"] == 0 for e in dones)
 
 
+@pytest.mark.usefixtures("sequential")
 def test_should_stop_is_asked_only_between_pages_after_saving(tmp_path):
     fakes, asked = Fakes(), []
 
@@ -71,6 +74,7 @@ def test_should_stop_is_asked_only_between_pages_after_saving(tmp_path):
     assert asked == [2, 4]  # 쪽 1, 2 뒤에만. 마지막 쪽 뒤에는 묻지 않는다. 쪽 하나가 파싱 2번
 
 
+@pytest.mark.usefixtures("sequential")
 def test_stop_keeps_saved_pages_emits_stopped_and_resume_continues(tmp_path):
     fakes, events = Fakes(), []
     with pytest.raises(Stopped):
@@ -111,6 +115,7 @@ def test_search_rule_event_order_over_two_iterations(tmp_path):
     assert order.count("page_done") == 8 and "stopped" not in order
 
 
+@pytest.mark.usefixtures("sequential")
 def test_search_rule_stop_between_pages_returns_stopped_result_and_resumes(tmp_path):
     world = World(tmp_path, catching={"q_base"})
     result = world.run(should_stop=lambda: True)
