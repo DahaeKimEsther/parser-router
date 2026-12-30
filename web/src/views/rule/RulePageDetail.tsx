@@ -37,7 +37,12 @@ export function RulePageDetail({ api, jobId, pageId }: { api: Api; jobId: string
   return (
     <section>
       <div className="detail-head">
-        <h1>{item ? `${item.file} · ${item.page}쪽` : pageId}</h1>
+        <div className="rule-title">
+          <a className="rule-back" href={rulePagesHref(jobId)} aria-label="목록으로" title="목록으로">
+            ←
+          </a>
+          <h1>{item ? `${item.file} · ${item.page}쪽` : pageId}</h1>
+        </div>
         <nav className="pager">
           {prev ? <a href={rulePageHref(jobId, prev.page_id)}>← 이전</a> : <span className="muted">← 이전</span>}
           <a href={rulePagesHref(jobId)}>목록</a>

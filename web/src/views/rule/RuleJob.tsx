@@ -62,7 +62,7 @@ export function RuleJob({ api, jobId }: { api: Api; jobId: string }) {
   if (!job) {
     return (
       <>
-        <StepHeader step={2} />
+        <StepHeader />
         {pollError ?? <p className="muted">진행 상황을 읽는 중…</p>}
       </>
     )
@@ -81,7 +81,8 @@ export function RuleJob({ api, jobId }: { api: Api; jobId: string }) {
 
   return (
     <>
-      <StepHeader step={status === 'finished' ? 3 : 2} />
+      {/* 끝난 결과를 볼 때는 단계 표시가 필요 없다. */}
+      <StepHeader step={status === 'finished' ? undefined : 2} />
       <h1>{STATUS_LABEL[status]}</h1>
       {pollError}
       <section className="rule-step">
@@ -251,6 +252,11 @@ function Result({ api, jobId }: { api: Api; jobId: string }) {
       <p className="rule-headline">
         {r.found ? `비싼 파서만 쓸 때보다 ${savingsText(r.savings)}` : '허용 오차 안에 드는 규칙을 찾지 못했습니다.'}
       </p>
+      {r.found && r.rules.length > 0 && (
+        <p>
+          ‘{r.cheap}’를 기본적으로 사용하되 Jev로 아래 규칙을 충족하는 페이지에 ‘{r.expensive}’를 사용하시면 비용을 절감할 수 있습니다.
+        </p>
+      )}
       {r.found ? <Rules r={r} /> : <p>이유: {r.reason}</p>}
       <p className="note">
         {r.note} 더한 질문: {r.questions_added}개. 질문을 많이 더할수록 이 샘플에만 맞는 규칙일 수 있습니다.
@@ -305,32 +311,40 @@ function Result({ api, jobId }: { api: Api; jobId: string }) {
         </div>
       </dl>
       <p>
-        <a href={rulePagesHref(jobId)}>쪽마다 두 파서가 어떻게 다른지 보기</a>
+        <a className="rule-btn primary" href={rulePagesHref(jobId)}>페이지 별로 두 파서가 어떻게 다른지 보기</a>
       </p>
     </section>
   )
 }
 
 function Rules({ r }: { r: RuleResult }) {
-  if (!r.rules.length) return <p>모든 쪽을 저렴한 파서({r.cheap})로 끝내도 허용 오차 안입니다.</p>
   return (
-    <>
-      <p>먼저 모든 쪽을 {r.cheap}로 읽고, 아래에 하나라도 맞는 쪽만 다시 보냅니다.</p>
-      <ul>
-        {r.rules.map((rule) => (
-          <li key={rule.question}>{ruleText(rule, r.added_questions)}</li>
-        ))}
-      </ul>
+    <div className="rule-found">
+      <h3>발견한 규칙</h3>
+      {r.rules.length ? (
+        <>
+          <p>
+            ‘{r.cheap}’에서 아래 기준 충족 시 ‘{r.expensive}’으로 처리
+          </p>
+          <ul>
+            {r.rules.map((rule) => (
+              <li key={rule.question}>{ruleText(rule, r.added_questions)}</li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <p>모든 쪽을 저렴한 파서({r.cheap})로 끝내도 허용 오차 안입니다.</p>
+      )}
       {r.added_questions.length > 0 && (
-        <details>
-          <summary>새로 더한 질문 {r.added_questions.length}개 보기</summary>
+        <>
+          <h4>새로 더한 질문 {r.added_questions.length}개</h4>
           <ul>
             {r.added_questions.map((q) => (
               <li key={q.id}>{questionLabel(q.id, r.added_questions)}</li>
             ))}
           </ul>
-        </details>
+        </>
       )}
-    </>
+    </div>
   )
 }
