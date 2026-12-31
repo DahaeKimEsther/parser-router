@@ -192,11 +192,11 @@ def test_비용_추정_오류(client, changes, status, code):
     error_of(client.post("/api/estimate", json=body), status, code)
 
 
-def test_샘플이_50쪽을_넘으면_413(client):
-    response = client.post("/api/uploads", files=[("files", ("big.pdf", pdf_bytes(51), "application/pdf"))])
-    body = {"upload_id": response.json()["upload_id"], "pages": pages_of("big.pdf", range(1, 52)), "cheap": "r-1-mini", "expensive": "r-1"}
+def test_샘플이_400쪽을_넘으면_413(client):
+    response = client.post("/api/uploads", files=[("files", ("big.pdf", pdf_bytes(401), "application/pdf"))])
+    body = {"upload_id": response.json()["upload_id"], "pages": pages_of("big.pdf", range(1, 402)), "cheap": "r-1-mini", "expensive": "r-1"}
     error_of(client.post("/api/estimate", json=body), 413, "too_large")
-    body["pages"] = body["pages"][:50]
+    body["pages"] = body["pages"][:400]
     assert client.post("/api/estimate", json=body).status_code == 200
 
 

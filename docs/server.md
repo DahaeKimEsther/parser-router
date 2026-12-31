@@ -54,7 +54,7 @@ uv run python -m parser_router.server.codes limit <이름> <금액>       # 한�
 
 | 파일 | 역할 |
 |---|---|
-| `config.py` | 제한값(최대 50쪽, 파일당 50MB, 동시 작업 2개, 반복 최대 3번, 폴링 2~3초)과 환경 변수·서버 키 설정 |
+| `config.py` | 제한값(최대 400쪽, 파일당 50MB, 동시 작업 8개, 반복 최대 3번, 폴링 2~3초)과 환경 변수·서버 키 설정 |
 | `db.py` | SQLite(`app.db`). 계정(코드 해시, 한도, 쓴 금액), 업로드 주인, 작업, 이벤트 테이블과 연결(잠금 하나로 나눠 씀) |
 | `codes.py` | 접속 코드 관리 명령(`add`, `list`, `limit`) |
 | `engine.py` | 엔진 입구 `SearchEngine`(Protocol: `estimate`, `search(…, on_progress, should_stop)`, `kind`)과 `RealEngine` |

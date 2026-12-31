@@ -9,7 +9,7 @@ from parser_router.cli import _find_api_key
 from parser_router.parsers import PARSERS
 
 MIN_SAMPLE_PAGES = 2  # 2쪽 미만이면 규칙을 내놓지 않는다(엔진과 같은 값)
-MAX_SAMPLE_PAGES = 50  # 한 작업에서 고를 수 있는 샘플 쪽 수
+MAX_SAMPLE_PAGES = 400  # 한 작업에서 고를 수 있는 샘플 쪽 수
 MAX_UPLOAD_BYTES = 50 * 1024 * 1024  # 파일당
 MAX_CONCURRENT_JOBS = 8  # 동시에 도는 작업 수. 넘치면 queued로 기다린다
 MAX_ITERATIONS = 3  # 반복 횟수 1~3(엔진의 MAX_ITERATIONS와 같은 값)
