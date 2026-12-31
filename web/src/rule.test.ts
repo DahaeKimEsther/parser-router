@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { Estimate, JobEvent, JobStatus, ParserList, SamplePageItem } from './api'
 import {
   currentEstimate, docActions, docTitle, type Draft, EMPTY_DRAFT, estimateKey, estimateProblems, estimateRequest, eventText, filterSamplePages, groupEvents,
+  copyText, jobTag,
   money, PAGE_FILTERS, parseTolerance, questionLabel, ruleText, savingsText, setFilePages, shortTime, startProblems, formatPageRange, parsePageRange,
 } from './rule'
 
@@ -135,6 +136,22 @@ describe('쉬운 말', () => {
     expect(eventText({ n: 2, type: 'page_done', page: 1, pages: 3, cost_usd: 0 })).toContain('추가 비용 없음')
     expect(eventText({ n: 3, type: 'iteration_done', iteration: 1, savings: null })).toContain('아직 규칙을 못 찾음')
     expect(eventText({ n: 4, type: 'new_kind' })).toBe('new_kind')
+  })
+})
+
+describe('작업 번호', () => {
+  it('j_ 뒤 앞 8자를 뽑는다(서버 로그의 job= 값과 같다)', () => {
+    expect(jobTag('j_ab12cd34ef567890')).toBe('ab12cd34')
+    expect(jobTag('j_ab12')).toBe('ab12')
+    expect(jobTag('ab12cd34ef')).toBe('ab12cd34')
+  })
+
+  it('복사되면 true, 클립보드가 없거나(http 주소) 거절되면 오류 없이 false', async () => {
+    const written: string[] = []
+    expect(await copyText('ab12cd34', { writeText: async (t) => void written.push(t) })).toBe(true)
+    expect(written).toEqual(['ab12cd34'])
+    expect(await copyText('ab12cd34', undefined)).toBe(false)
+    expect(await copyText('ab12cd34', { writeText: () => Promise.reject(new Error('denied')) })).toBe(false)
   })
 })
 

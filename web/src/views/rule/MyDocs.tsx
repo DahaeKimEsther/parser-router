@@ -3,6 +3,7 @@ import { type Api, deleteJobAndUnusedUpload, isSettled, type JobSummary, type Me
 import { NEW_DOC_HREF, ruleJobHref, rulePagesHref } from '../../route'
 import { type DocAction, docActions, docTitle, JOB_DELETE_WARNING, money, shortTime, STATUS_LABEL } from '../../rule'
 import { DeleteButton } from './DeleteButton'
+import { JobTag } from './JobTag'
 import { messageOf } from './useLoad'
 
 const LINKS: Record<Exclude<DocAction, 'delete'>, { label: string; href: (jobId: string) => string }> = {
@@ -78,7 +79,7 @@ export function MyDocs({ api }: { api: Api }) {
               <div className="grow">
                 <strong>{docTitle(j)}</strong> · {j.pages}쪽
                 <div className="note">
-                  {j.cheap} ↔️ {j.expensive} · {shortTime(j.created_at)} · <span className={`status-${j.status}`}>{STATUS_LABEL[j.status]}</span>
+                  {j.cheap} ↔️ {j.expensive} · {shortTime(j.created_at)} · <span className={`status-${j.status}`}>{STATUS_LABEL[j.status]}</span> · <JobTag jobId={j.job_id} />
                 </div>
               </div>
               {docActions(j).map((action, i) =>

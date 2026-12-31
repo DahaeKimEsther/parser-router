@@ -3,6 +3,7 @@ import { type Api, deleteJobAndUnusedUpload, isSettled, type JobEvent, type JobS
 import { DOCS_HREF, rulePagesHref } from '../../route'
 import { groupEvents, JOB_DELETE_WARNING, money, questionLabel, rate, ruleText, savingsText, STATUS_LABEL } from '../../rule'
 import { DeleteButton } from './DeleteButton'
+import { JobTag } from './JobTag'
 import { StepHeader } from './StepHeader'
 import { messageOf, useLoad } from './useLoad'
 
@@ -83,7 +84,10 @@ export function RuleJob({ api, jobId }: { api: Api; jobId: string }) {
     <>
       {/* 끝난 결과를 볼 때는 단계 표시가 필요 없다. */}
       <StepHeader step={status === 'finished' ? undefined : 2} />
-      <h1>{STATUS_LABEL[status]}</h1>
+      <div className="rule-head">
+        <h1>{STATUS_LABEL[status]}</h1>
+        <JobTag jobId={jobId} />
+      </div>
       {pollError}
       <section className="rule-step">
         <dl className="facts">
@@ -117,6 +121,11 @@ export function RuleJob({ api, jobId }: { api: Api; jobId: string }) {
           </>
         )}
         {job.error && <p className="error" role="alert">{job.error}</p>}
+        {status === 'failed' && (
+          <p className="note">
+            문의 번호 <JobTag jobId={jobId} />
+          </p>
+        )}
         {actionError && <p className="error" role="alert">{actionError}</p>}
       </section>
 

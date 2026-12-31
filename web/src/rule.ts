@@ -223,6 +223,22 @@ export function eventText(e: JobEvent): string {
   }
 }
 
+/** 화면에 보이는 작업 번호: `j_` 뒤 앞 8자. 서버 로그의 job= 값(server/logs.py의 job_tag)과 같아 로그에서 찾을 때 쓴다. */
+export function jobTag(jobId: string): string {
+  return jobId.replace(/^j_/, '').slice(0, 8)
+}
+
+/** 글을 복사하고 됐는지 돌려준다. 클립보드가 없거나(http 주소) 거절되면 오류 없이 false다. */
+export async function copyText(text: string, clipboard: Pick<Clipboard, 'writeText'> | undefined): Promise<boolean> {
+  if (!clipboard) return false
+  try {
+    await clipboard.writeText(text)
+    return true
+  } catch {
+    return false
+  }
+}
+
 /** '진행과정'의 반복 하나. key는 그 반복을 연 이벤트 번호라 새 이벤트가 와도 바뀌지 않는다. */
 export interface IterationLog {
   key: string
