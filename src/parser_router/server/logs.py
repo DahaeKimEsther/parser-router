@@ -69,6 +69,25 @@ class JobFilter(logging.Filter):
         return True
 
 
+_POLL_PATH = re.compile(r"/api/(?:me|jobs|jobs/[^/]+)")
+
+
+class PollFilter(logging.Filter):
+    """uvicorn.access 줄 가운데 화면이 자동으로 반복해 묻는 조회가 성공한 것(GET /api/me, /api/jobs, /api/jobs/<번호>, 400 미만)을 뺀다.
+
+    DEBUG이면 모두 남긴다. 인자의 모양이 예상과 다르면 판단하지 않고 남긴다.
+    """
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        try:
+            if logging.getLogger("uvicorn.access").getEffectiveLevel() <= logging.DEBUG:
+                return True
+            _, method, path, _, status = record.args  # uvicorn: (클라이언트, 메서드, 경로?쿼리, HTTP 버전, 상태)
+            return not (method == "GET" and status < 400 and _POLL_PATH.fullmatch(path.split("?", 1)[0]))
+        except Exception:  # noqa: BLE001 - 모양을 모르면 그냥 찍는다
+            return True
+
+
 class MaskFilter(logging.Filter):
     """메시지에 번호 전체나 키 모양 글이 있으면 가린다."""
 
@@ -106,6 +125,8 @@ def setup_logging(level: int | None = None) -> None:
         target = logging.getLogger(name)
         target.handlers.clear()
         target.propagate = True
+    access = logging.getLogger("uvicorn.access")
+    access.filters[:] = [item for item in access.filters if not isinstance(item, PollFilter)] + [PollFilter()]
 
 
 # uvicorn.run(log_config=...)에 넘긴다. 수준은 setup_logging과 같은 `LOG_LEVEL`을 따른다(uvicorn이 뒤에 설정을 다시 적용한다). 자체 설정이 로거를 덮어쓰지 않게 우리 핸들러만 가리키게 한다.
@@ -116,6 +137,7 @@ def uvicorn_log_config() -> dict:
         "filters": {
             "job": {"()": "parser_router.server.logs.JobFilter"},
             "mask": {"()": "parser_router.server.logs.MaskFilter"},
+            "poll": {"()": "parser_router.server.logs.PollFilter"},
         },
         "formatters": {"kst": {"()": "parser_router.server.logs.KstFormatter", "fmt": FORMAT}},
         "handlers": {
@@ -125,6 +147,6 @@ def uvicorn_log_config() -> dict:
         "loggers": {
             "uvicorn": {"handlers": [], "propagate": True},
             "uvicorn.error": {"handlers": [], "propagate": True},
-            "uvicorn.access": {"handlers": [], "propagate": True},
+            "uvicorn.access": {"handlers": [], "propagate": True, "filters": ["poll"]},
         },
     }

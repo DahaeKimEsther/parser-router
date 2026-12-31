@@ -386,3 +386,55 @@ def test_여러_쪽이_실패하면_각각_남기고_원인_글과_파일_이름
         assert re.search(r"쪽 실패: f0 \d쪽, RouterError \(\w+\.py : \w+\(\) : \d+\)$", line), line
     out = captured.getvalue()
     assert "비밀" not in out and "시간 초과" not in out and KEYS["REDUCTO_API_KEY"] not in out
+
+
+# ---- 반복 조회 접속 로그 줄이기 ----
+
+@pytest.fixture(autouse=True)
+def clean_access_filters():
+    yield
+    logging.getLogger("uvicorn.access").filters.clear()
+
+
+def access_lines(monkeypatch, capsys, restore_logging, requests, level=None):
+    """uvicorn 설정을 적용한 뒤 접속 로그를 남기고, 찍힌 줄 글을 돌려준다."""
+    if level:
+        monkeypatch.setenv("LOG_LEVEL", level)
+    logs.setup_logging()
+    logging.config.dictConfig(logs.uvicorn_log_config())  # uvicorn.run이 뒤에 하는 일
+    access = logging.getLogger("uvicorn.access")
+    for method, path, status in requests:
+        access.info('%s - "%s %s HTTP/%s" %d', "127.0.0.1:5000", method, path, "1.1", status)
+    return capsys.readouterr().out
+
+
+POLLS = [("GET", "/api/me", 200), ("GET", "/api/jobs", 200), ("GET", "/api/jobs/j_0123abcd0123abcd0123abcd0123abcd", 200),
+         ("GET", "/api/jobs?x=1", 200), ("GET", "/api/jobs/j_0123abcd0123abcd0123abcd0123abcd?after=7", 200)]
+KEPT = [("GET", "/api/me", 401), ("GET", "/api/jobs", 500), ("GET", "/api/jobs/j_0123abcd0123abcd0123abcd0123abcd", 404),
+        ("GET", "/api/jobs/j_0123abcd0123abcd0123abcd0123abcd/result", 200), ("GET", "/api/jobs/j_0123abcd0123abcd0123abcd0123abcd/pages", 200),
+        ("GET", "/api/parsers", 200), ("POST", "/api/jobs", 202), ("DELETE", "/api/jobs/j_0123abcd0123abcd0123abcd0123abcd", 204)]
+
+
+def test_성공한_반복_조회는_접속_로그를_찍지_않고_나머지는_찍는다(monkeypatch, capsys, restore_logging):
+    out = access_lines(monkeypatch, capsys, restore_logging, [*POLLS, *KEPT])
+    lines = out.splitlines()
+    assert len(lines) == len(KEPT), out
+    for line, (method, path, status) in zip(lines, KEPT, strict=True):  # 실패와 다른 주소, POST·DELETE는 모두 그대로 찍힌다
+        assert f'"{method} ' in line and line.endswith(f"HTTP/1.1\" {status}"), line
+    assert any("/result HTTP" in line for line in lines) and any("/pages HTTP" in line for line in lines)
+
+
+def test_LOG_LEVEL이_DEBUG이면_반복_조회도_모두_찍는다(monkeypatch, capsys, restore_logging):
+    out = access_lines(monkeypatch, capsys, restore_logging, POLLS, level="DEBUG")
+    assert len(out.splitlines()) == len(POLLS)
+
+
+def test_접속_로그_인자의_모양이_예상과_다르면_그냥_찍는다(monkeypatch, capsys, restore_logging):
+    monkeypatch.setenv("LOG_LEVEL", "INFO")
+    logs.setup_logging()
+    logging.config.dictConfig(logs.uvicorn_log_config())
+    access = logging.getLogger("uvicorn.access")
+    access.info("GET /api/me 직접 쓴 글")  # 인자가 없다
+    access.info("%s %s", "GET", "/api/me")  # 인자가 둘이다
+    access.info('%s - "%s %s HTTP/%s" %s', "c", "GET", "/api/me", "1.1", "200")  # 상태가 글이다
+    assert len(capsys.readouterr().out.splitlines()) == 3

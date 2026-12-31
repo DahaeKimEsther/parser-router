@@ -92,6 +92,7 @@ Docker 파일은 `docker/`에 모은다(`Dockerfile`: server, `web.Dockerfile`: 
   - `쪽 완료: f0 12쪽, 8.2초, $0.0375` — 파일은 저장 이름(`f0`), 쪽은 그 파일의 실제 쪽 번호다(이벤트의 `page`는 순번이라 샘플 목록에서 찾는다). 시간은 그 쪽의 `page_start`부터 `page_done`까지(자리를 기다린 시간 포함), 비용은 이번에 쓴 합계다. 새로 부른 것이 없으면 `쪽 완료: f0 12쪽, 저장본 사용`. 진짜 엔진과 모의 서버 모두 `runner.py`의 `on_progress`가 남긴다.
   - `쪽 실패: f0 13쪽, RouterError (reducto.py : _request() : 68)` (ERROR) — 동시에 도는 쪽이 여럿 실패하면 각각 남긴다. 원인 글은 남기지 않는다. 마지막의 `작업 실패` 줄은 그대로다.
 - **화면의 작업 번호로 찾는 순서**: ① 로그에서 `job=<작업 번호 앞 8자>`로 검색 → ② `작업 접수` 줄의 업로드 번호(`u_…`)와 `쪽 완료`·`쪽 실패` 줄의 `f0`·쪽 번호 확인 → ③ `uploads/<업로드 번호 전체>/meta.json`에서 `f0`의 원래 파일 이름 확인(폴더 이름이 업로드 번호 전체이니 `uploads/` 안에서 앞 8자가 같은 폴더를 찾는다). 로그에는 원래 파일 이름을 남기지 않는다.
+- 화면이 자동으로 반복해 묻는 조회가 성공하면(`GET /api/me`, `GET /api/jobs`, `GET /api/jobs/<작업 번호>`, 상태 400 미만) uvicorn 접속 로그를 찍지 않는다. 실패(400 이상)와 다른 주소·`POST`·`DELETE`는 그대로 찍고, `LOG_LEVEL=DEBUG`이면 모두 찍는다(`logs.py`의 `PollFilter`).
 - 수준: 환경 변수 `LOG_LEVEL`(`DEBUG`·`INFO`·`WARNING`·`ERROR`, 대소문자 무관). 없거나 비면 INFO, 모르는 값이면 INFO로 쓰고 경고 한 줄을 남긴다(값은 찍지 않는다). 서버 로그와 uvicorn 로그가 같은 값을 따른다. docker는 `.env`·셸의 `LOG_LEVEL`을 compose가 `server`에 넘기고, `scripts/dev.sh`·`dev-mock.sh`도 `.env`의 값을 넘긴다(셸 환경 변수가 `.env`보다 우선).
 
 ## 시험
