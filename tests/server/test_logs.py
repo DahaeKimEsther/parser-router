@@ -316,14 +316,14 @@ def test_RouterError가_아닌_원인은_따라가지_않는다():
 SECRET_NAME = "비밀-계약서-원본.pdf"
 
 
-def run_mock_job(tmp_path, numbers, *, engine=None, fail_then_resume=False):
+def run_mock_job(tmp_path, numbers, *, engine=None, fail_then_resume=False, iterations=1):
     """모의 엔진으로 작업 하나를 돌리고 (업로드 번호, 작업 번호, 끝난 작업 본문, 로그 글)을 돌려준다."""
     engine = engine or MockRunner(page_delay=0, sleep=lambda seconds: None)
     app = create_app(Settings(CODE, tmp_path), engine, ThreadSubmitter())
     with TestClient(app, headers={"X-Access-Code": CODE}) as client:
         files = [("files", (SECRET_NAME, pdf_bytes(6), "application/pdf"))]
         upload_id = client.post("/api/uploads", files=files).json()["upload_id"]
-        job_id = start_job(client, upload_id=upload_id, pages=pages_of(SECRET_NAME, numbers), max_iterations=1)
+        job_id = start_job(client, upload_id=upload_id, pages=pages_of(SECRET_NAME, numbers), max_iterations=iterations)
         if fail_then_resume:
             wait_status(client, job_id, "failed")
             engine.fail_at_page = None
@@ -345,17 +345,19 @@ def test_업로드_번호는_업로드_저장과_작업_접수에서_같고_전�
 
 
 def test_쪽_완료_줄은_저장_파일과_실제_쪽_번호와_시간과_비용을_남긴다(captured, tmp_path):
+    logging.getLogger().setLevel(logging.DEBUG)  # 쪽 완료는 DEBUG다
     _, job_id, body = run_mock_job(tmp_path, (3, 5))  # 순번 1, 2는 실제 3쪽, 5쪽이다
     lines = [line for line in captured.getvalue().splitlines() if "쪽 완료" in line]
     costs = [event["cost_usd"] for event in body["events"] if event["type"] == "page_done"]
     assert len(lines) == 2
     for line, page, cost in zip(lines, (3, 5), costs, strict=True):
-        assert re.search(rf" - INFO - .* - job={job_id[2:10]} - \[runner\.py : log_page_done\(\) : \d+\] - 쪽 완료: f0 {page}쪽, \d+\.\d초, \${cost:.4f}$", line), line
+        assert re.search(rf" - DEBUG - .* - job={job_id[2:10]} - \[runner\.py : log_page_done\(\) : \d+\] - 쪽 완료: f0 {page}쪽, \d+\.\d초, \${cost:.4f}$", line), line
     out = captured.getvalue()
     assert SECRET_NAME not in out and "비밀" not in out
 
 
 def test_저장본을_쓴_쪽은_저장본_사용으로_구분한다(captured, tmp_path):
+    logging.getLogger().setLevel(logging.DEBUG)
     engine = MockRunner(page_delay=0, sleep=lambda seconds: None)
     engine.fail_at_page = 2  # 1쪽을 저장한 뒤 실패하고, 이어하면 1쪽은 저장본이다
     run_mock_job(tmp_path, (1, 2), engine=engine, fail_then_resume=True)
@@ -438,3 +440,111 @@ def test_접속_로그_인자의_모양이_예상과_다르면_그냥_찍는다(
     access.info("%s %s", "GET", "/api/me")  # 인자가 둘이다
     access.info('%s - "%s %s HTTP/%s" %s', "c", "GET", "/api/me", "1.1", "200")  # 상태가 글이다
     assert len(capsys.readouterr().out.splitlines()) == 3
+
+
+# ---- 반복 요약 ----
+
+class FakeClock:
+    """runner가 쓰는 time.monotonic을 시험이 정한 값으로 바꾼다."""
+
+    now = 0.0
+
+    def monotonic(self):
+        return self.now
+
+
+class ScriptedEngine:
+    """정해 둔 이벤트를 정해 둔 시각에 낸다. 한 항목은 (시각, 이벤트)다."""
+
+    kind = "mock"
+
+    def __init__(self, clock, script):
+        self.clock, self.script = clock, script
+
+    def estimate(self, samples, cheap, expensive):
+        from parser_router.sampling import Estimate
+
+        return Estimate(3, 0.01, 0.02, 0.0)
+
+    def search(self, request, secrets, on_progress, should_stop):
+        for at, event in self.script:
+            self.clock.now = at
+            on_progress(event)
+        return {"found": False}
+
+
+def done(page, cost, parsers=True):
+    return {"type": "page_done", "page": page, "pages": 3, "cost_usd": cost, "parser_usd": {"r-1": cost} if parsers else {}, "jev_usd": 0.0}
+
+
+def start(page):
+    return {"type": "page_start", "page": page, "pages": 3}
+
+
+def summaries(out):
+    return [line.split(" - ", 5)[-1] for line in out.splitlines() if "번째 확인 끝" in line]
+
+
+def run_scripted(monkeypatch, tmp_path, script):
+    from parser_router.server import runner
+
+    clock = FakeClock()
+    monkeypatch.setattr(runner, "time", clock)
+    app = create_app(Settings(CODE, tmp_path), ScriptedEngine(clock, script), ThreadSubmitter())
+    with TestClient(app, headers={"X-Access-Code": CODE}) as client:
+        job_id = start_job(client)
+        return wait_status(client, job_id, "finished")
+
+
+def test_반복_요약은_첫_쪽_시작부터_마지막_쪽_완료까지의_시간과_비용_합계다(monkeypatch, captured, tmp_path):
+    iteration = {"type": "iteration_start", "iteration": 1, "max_iterations": 3, "questions": 5}
+    # 세 쪽을 동시에 시작해 4초, 6초에 두 쪽이 끝나고, 저장본인 쪽은 8초에 끝난다
+    script = [(0.0, iteration), (0.0, start(1)), (0.0, start(2)), (0.0, start(3)),
+              (4.0, done(1, 0.01)), (6.0, done(2, 0.02)), (8.0, done(3, 0.0, parsers=False)),
+              (8.0, {"type": "iteration_done", "iteration": 1, "savings": None})]
+    body = run_scripted(monkeypatch, tmp_path, script)
+    # 쪽을 동시에 처리하므로 시간은 쪽 시간의 합(4+6+8)이 아니라 첫 시작(0초)부터 마지막 완료(8초)까지다
+    assert summaries(captured.getvalue()) == ["1번째 확인 끝: 쪽 3개(저장본 1개), 8.0초, $0.0300"]
+    assert [event["type"] for event in body["events"]].count("page_done") == 3  # 이벤트는 그대로 저장된다
+
+
+def test_반복마다_값을_새로_세고_모두_저장본이면_그렇게_적는다(monkeypatch, captured, tmp_path):
+    def iteration(number, kind="iteration_start"):
+        return {"type": kind, "iteration": number, "max_iterations": 3, "questions": 5, "savings": None}
+
+    script = [(0.0, iteration(1)), (0.0, start(1)), (3.0, done(1, 0.01)), (3.0, start(2)), (9.0, done(2, 0.02)),
+              (9.0, start(3)), (10.0, done(3, 0.03)), (10.0, iteration(1, "iteration_done")),
+              (20.0, iteration(2)), (20.0, start(1)), (20.0, done(1, 0.0, parsers=False)), (20.0, start(2)), (20.0, done(2, 0.0, parsers=False)),
+              (20.0, start(3)), (20.0, done(3, 0.0, parsers=False)), (20.0, iteration(2, "iteration_done"))]
+    run_scripted(monkeypatch, tmp_path, script)
+    # 1번째: 첫 시작 0초부터 마지막 완료 10초까지, 비용 합계 $0.0600. 2번째는 다시 센다
+    assert summaries(captured.getvalue()) == [
+        "1번째 확인 끝: 쪽 3개, 10.0초, $0.0600",
+        "2번째 확인 끝: 쪽 3개, 모두 저장본 사용",
+    ]
+
+
+def test_모의_엔진은_반복마다_요약_한_줄만_INFO로_남기고_쪽_완료는_DEBUG에서만_찍힌다(captured, tmp_path):
+    run_mock_job(tmp_path, (1, 2, 3), iterations=2)
+    out = captured.getvalue()
+    assert "쪽 완료" not in out  # INFO에서는 안 찍힌다
+    lines = summaries(out)
+    assert len(lines) == 2 and lines[0].startswith("1번째 확인 끝: 쪽 3개, ") and lines[1].startswith("2번째 확인 끝: 쪽 3개, ")
+    assert re.fullmatch(r"\d번째 확인 끝: 쪽 3개, \d+\.\d초, \$\d\.\d{4}", lines[0])
+    assert SECRET_NAME not in out
+
+
+def test_LOG_LEVEL이_WARNING이어도_요약의_값은_그대로_센다(monkeypatch, captured, tmp_path):
+    logging.getLogger().setLevel(logging.WARNING)  # 요약도 안 찍히지만 작업은 멀쩡히 끝난다
+    iteration = {"type": "iteration_start", "iteration": 1, "max_iterations": 3, "questions": 5}
+    script = [(0.0, iteration), (0.0, start(1)), (2.0, done(1, 0.01)), (2.0, {"type": "iteration_done", "iteration": 1, "savings": None})]
+    body = run_scripted(monkeypatch, tmp_path, script)
+    assert summaries(captured.getvalue()) == [] and body["status"] == "finished"
+
+
+def test_끝_줄은_규칙을_찾았는지_못_찾았는지_적는다(captured, tmp_path):
+    run_mock_job(tmp_path / "found", (1, 2))
+    run_mock_job(tmp_path / "missing", (1, 2), engine=MockRunner(page_delay=0, sleep=lambda seconds: None, found=False))
+    ends = [line.split(" - ", 5)[-1] for line in captured.getvalue().splitlines() if "작업 끝남" in line]
+    assert ends == ["작업 끝남: 규칙 찾음", "작업 끝남: 규칙 못 찾음"]
+    assert "found=" not in captured.getvalue()

@@ -96,16 +96,45 @@ def _run(job_id: str, store: JobStore, engine: SearchEngine, uploads: UploadStor
 
     started: dict[int, float] = {}  # 쪽 순번 → page_start 때의 시각
 
+    def is_stored(event: dict) -> bool:
+        """page_done에서 새로 부른 것이 없는(비용 0, parser_usd가 빈) 쪽."""
+        return not event.get("parser_usd") and not event.get("cost_usd")
+
     def log_page_done(event: dict) -> None:
-        """쪽 완료 한 줄. 로그 때문에 자리 풀기나 차감이 멈추지 않게 어떤 오류도 삼킨다."""
+        """쪽 완료 한 줄(DEBUG). 로그 때문에 자리 풀기나 차감이 멈추지 않게 어떤 오류도 삼킨다."""
         try:
             sample = request.samples[event["page"] - 1]
             where = f"{sample.pdf.stem} {sample.page}쪽"  # 올린 이름이 아니라 저장 이름(f0)
-            if not event.get("parser_usd") and not event.get("cost_usd"):
-                logger.info("쪽 완료: %s, 저장본 사용", where)
+            if is_stored(event):
+                logger.debug("쪽 완료: %s, 저장본 사용", where)
             else:
                 seconds = time.monotonic() - started.get(event["page"], time.monotonic())
-                logger.info("쪽 완료: %s, %.1f초, $%.4f", where, seconds, event.get("cost_usd", 0.0))
+                logger.debug("쪽 완료: %s, %.1f초, $%.4f", where, seconds, event.get("cost_usd", 0.0))
+        except Exception:  # noqa: BLE001, S110 - 로그는 작업을 멈추게 하지 않는다
+            pass
+
+    lap = {}  # 지금 반복의 값: first(첫 page_start 시각), last(마지막 page_done 시각), cost, pages, stored
+
+    def log_iteration(event: dict) -> None:
+        """반복이 끝날 때 요약 한 줄(INFO). 로그 수준과 상관없이 값을 센다. 어떤 오류도 삼킨다."""
+        try:
+            kind = event.get("type")
+            if kind == "iteration_start":
+                lap.clear()
+                lap.update(first=None, last=0.0, cost=0.0, pages=0, stored=0)
+            elif kind == "page_start" and lap and lap["first"] is None:
+                lap["first"] = time.monotonic()
+            elif kind == "page_done" and lap:
+                lap["last"], lap["pages"] = time.monotonic(), lap["pages"] + 1
+                lap["cost"] += event.get("cost_usd", 0.0)
+                lap["stored"] += is_stored(event)
+            elif kind == "iteration_done" and lap and lap["pages"]:
+                head = f"{event['iteration']}번째 확인 끝: 쪽 {lap['pages']}개"
+                if lap["stored"] == lap["pages"]:
+                    logger.info("%s, 모두 저장본 사용", head)
+                else:
+                    note = f"(저장본 {lap['stored']}개)" if lap["stored"] else ""
+                    logger.info("%s%s, %.1f초, $%.4f", head, note, lap["last"] - lap["first"], lap["cost"])
         except Exception:  # noqa: BLE001, S110 - 로그는 작업을 멈추게 하지 않는다
             pass
 
@@ -118,6 +147,7 @@ def _run(job_id: str, store: JobStore, engine: SearchEngine, uploads: UploadStor
                 in_flight.add(event.get("page"))
                 pending[0] = False
                 publish()
+        log_iteration(event)
         if event.get("type") == "page_done":
             log_page_done(event)
         try:
@@ -171,4 +201,4 @@ def _run(job_id: str, store: JobStore, engine: SearchEngine, uploads: UploadStor
         logger.error("작업 실패: %s", describe_error(error))  # 글에 파일 이름이 있을 수 있어 종류와 위치만 남긴다
         return
     store.finish(job_id, result)
-    logger.info("작업 끝남: found=%s", result.get("found"))
+    logger.info("작업 끝남: %s", "규칙 찾음" if result.get("found") else "규칙 못 찾음")
