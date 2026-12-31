@@ -14,7 +14,6 @@ import {
   parseTolerance,
   setFilePages,
   startProblems,
-  UPLOAD_WARNING,
 } from '../../rule'
 import { DeleteButton } from './DeleteButton'
 import { DropZone } from './DropZone'
@@ -119,7 +118,6 @@ export function RuleStart({ api, list, draft, setDraft }: { api: Api; list: Pars
                 key={draft.upload.upload_id}
                 label="올린 문서 지우기"
                 icon="✕"
-                confirmText={UPLOAD_WARNING}
                 disabled={busy != null}
                 onDelete={async () => {
                   await api.deleteUpload(draft.upload!.upload_id)

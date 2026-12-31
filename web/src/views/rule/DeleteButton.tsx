@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { messageOf } from './useLoad'
 
-/** 누르면 한 번 확인한 뒤 지운다. 실패하면 이유를 보이고 다시 누를 수 있다. */
-export function DeleteButton({ label, icon, confirmText, disabled, onDelete }: { label: string; icon?: string; confirmText: string; disabled?: boolean; onDelete: () => Promise<void> }) {
+/** 누르면 지운다. confirmText를 주면 한 번 확인한 뒤 지운다. 실패하면 이유를 보이고 다시 누를 수 있다. */
+export function DeleteButton({ label, icon, confirmText, disabled, onDelete }: { label: string; icon?: string; confirmText?: string; disabled?: boolean; onDelete: () => Promise<void> }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const run = async () => {
-    if (!window.confirm(confirmText)) return
+    if (confirmText && !window.confirm(confirmText)) return
     setBusy(true)
     setError(null)
     try {
