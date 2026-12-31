@@ -4,20 +4,29 @@
 
 로그에 쓰지 않는 것: 키, 접속 코드, 요청 본문, 문서 내용, 파일 이름, 작업·업로드 번호 전체.
 - 번호와 키 모양 글은 아래 Filter가 가린다(마지막 방어선). 쓰는 쪽도 이 값들을 넘기지 않는다.
-- 예외는 원인 글(파일 이름이 들어 있을 수 있다) 없이 종류만 남긴다.
+- 예외는 원인 글(파일 이름이 들어 있을 수 있다)과 traceback 없이 종류와 난 위치만 남긴다(`describe_error`).
+
+수준은 환경 변수 `LOG_LEVEL`(DEBUG, INFO, WARNING, ERROR. 대소문자 무관)로 정한다. 비었거나 없으면 INFO, 모르는 값이면 INFO로 쓰고 경고 한 줄을 남긴다.
 """
 
 import contextlib
 import contextvars
 import logging
+import os
 import re
 import sys
 import time
+import traceback
+from pathlib import Path
+
+from parser_router.errors import RouterError
 
 logger = logging.getLogger("parser_router.server")
 
 FORMAT = "%(asctime)s - %(levelname)s - %(threadName)s - job=%(job)s - [%(filename)s : %(funcName)s() : %(lineno)d] - %(message)s"
 KST_OFFSET_SECONDS = 9 * 3600
+LOG_LEVEL_ENV = "LOG_LEVEL"
+LEVELS = {"DEBUG": logging.DEBUG, "INFO": logging.INFO, "WARNING": logging.WARNING, "ERROR": logging.ERROR}
 
 current_job = contextvars.ContextVar("current_job", default="-")
 
@@ -25,6 +34,25 @@ current_job = contextvars.ContextVar("current_job", default="-")
 _ID = re.compile(r"\b([ju])_([0-9a-f]{8})[0-9a-f]{8,}")
 # 키 모양: 접두사가 있는 값, Bearer 값, 그 밖의 긴 영숫자 덩어리
 _KEY = re.compile(r"(?i)\b(?:sk|rk|key|llx|jev|xai)[-_][A-Za-z0-9_\-]{8,}|bearer\s+\S+|[A-Za-z0-9_\-]{32,}")
+
+
+def configured_level() -> int:
+    """환경 변수 `LOG_LEVEL`의 수준. 비었거나 없거나 모르는 값이면 INFO."""
+    return LEVELS.get(os.environ.get(LOG_LEVEL_ENV, "").strip().upper(), logging.INFO)
+
+
+def describe_error(error: BaseException) -> str:
+    """`KeyError (sampling.py : _collect_page() : 231)`. 원인 글은 넣지 않는다. 우리 코드(parser_router)의 가장 안쪽 위치를 쓰고, 없으면 가장 안쪽 위치를 쓴다.
+
+    RouterError를 다시 던진 것(`raise RouterError(...) from error`)이면 원인도 RouterError인 동안 따라가 처음 난 곳을 쓴다. 다른 종류의 원인은 따라가지 않는다.
+    """
+    while isinstance(error, RouterError) and isinstance(error.__cause__, RouterError):
+        error = error.__cause__
+    frames = traceback.extract_tb(error.__traceback__)
+    ours = [frame for frame in frames if "parser_router" in Path(frame.filename).parts]
+    where = (ours or frames)[-1] if frames else None
+    kind = type(error).__name__
+    return f"{kind} ({Path(where.filename).name} : {where.name}() : {where.lineno})" if where else kind
 
 
 def mask(text: str) -> str:
@@ -79,33 +107,37 @@ def make_handler() -> logging.Handler:
     return handler
 
 
-def setup_logging(level: int = logging.INFO) -> None:
-    """루트 로거에 핸들러를 하나만 둔다. uvicorn 로거도 같은 핸들러로 모은다."""
+def setup_logging(level: int | None = None) -> None:
+    """루트 로거에 핸들러를 하나만 둔다. uvicorn 로거도 같은 핸들러로 모은다. 수준은 `LOG_LEVEL`을 따른다."""
     root = logging.getLogger()
     root.handlers[:] = [make_handler()]
-    root.setLevel(level)
+    root.setLevel(configured_level() if level is None else level)
+    raw = os.environ.get(LOG_LEVEL_ENV, "").strip()
+    if level is None and raw and raw.upper() not in LEVELS:  # 값은 찍지 않는다
+        logger.warning("%s 값을 알 수 없어 INFO로 씁니다(DEBUG, INFO, WARNING, ERROR 중 하나)", LOG_LEVEL_ENV)
     for name in ("uvicorn", "uvicorn.error", "uvicorn.access"):
         target = logging.getLogger(name)
         target.handlers.clear()
         target.propagate = True
 
 
-# uvicorn.run(log_config=...)에 넘긴다. 자체 설정이 로거를 덮어쓰지 않게 우리 핸들러만 가리키게 한다.
-UVICORN_LOG_CONFIG = {
-    "version": 1,
-    "disable_existing_loggers": False,
-    "filters": {
-        "job": {"()": "parser_router.server.logs.JobFilter"},
-        "mask": {"()": "parser_router.server.logs.MaskFilter"},
-    },
-    "formatters": {"kst": {"()": "parser_router.server.logs.KstFormatter", "fmt": FORMAT}},
-    "handlers": {
-        "stdout": {"class": "logging.StreamHandler", "stream": "ext://sys.stdout", "formatter": "kst", "filters": ["job", "mask"]},
-    },
-    "root": {"handlers": ["stdout"], "level": "INFO"},
-    "loggers": {
-        "uvicorn": {"handlers": [], "propagate": True},
-        "uvicorn.error": {"handlers": [], "propagate": True},
-        "uvicorn.access": {"handlers": [], "propagate": True},
-    },
-}
+# uvicorn.run(log_config=...)에 넘긴다. 수준은 setup_logging과 같은 `LOG_LEVEL`을 따른다(uvicorn이 뒤에 설정을 다시 적용한다). 자체 설정이 로거를 덮어쓰지 않게 우리 핸들러만 가리키게 한다.
+def uvicorn_log_config() -> dict:
+    return {
+        "version": 1,
+        "disable_existing_loggers": False,
+        "filters": {
+            "job": {"()": "parser_router.server.logs.JobFilter"},
+            "mask": {"()": "parser_router.server.logs.MaskFilter"},
+        },
+        "formatters": {"kst": {"()": "parser_router.server.logs.KstFormatter", "fmt": FORMAT}},
+        "handlers": {
+            "stdout": {"class": "logging.StreamHandler", "stream": "ext://sys.stdout", "formatter": "kst", "filters": ["job", "mask"]},
+        },
+        "root": {"handlers": ["stdout"], "level": logging.getLevelName(configured_level())},
+        "loggers": {
+            "uvicorn": {"handlers": [], "propagate": True},
+            "uvicorn.error": {"handlers": [], "propagate": True},
+            "uvicorn.access": {"handlers": [], "propagate": True},
+        },
+    }

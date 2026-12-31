@@ -86,7 +86,8 @@ Docker 파일은 `docker/`에 모은다(`Dockerfile`: server, `web.Dockerfile`: 
 
 - 표준 출력만 쓴다(Docker는 `json-file` 10MB × 10개 = 최대 100MB). 파일 핸들러는 없다.
 - 형식: `시각 - 수준 - 스레드 이름 - job=작업번호앞8자 - [파일 : 함수() : 줄] - 메시지`. 시각은 서버 시간대와 상관없이 KST다. uvicorn 로그도 같은 형식이다.
-- 로그에 쓰지 않는 것: 키, 접속 코드, 요청 본문, 문서 내용, 파일 이름, 작업·업로드 번호 전체. 번호와 키 모양 글은 Filter가 한 번 더 가린다. 예외는 종류만 남긴다(원인 글에 파일 이름이 들어 있을 수 있다).
+- 로그에 쓰지 않는 것: 키, 접속 코드, 요청 본문, 문서 내용, 파일 이름, 작업·업로드 번호 전체. 번호와 키 모양 글은 Filter가 한 번 더 가린다. 예외는 종류와 난 위치(우리 코드의 가장 안쪽 `파일 : 함수() : 줄`)만 남기고, 원인 글과 traceback은 남기지 않는다(파일 이름·키가 들어 있을 수 있다). 예: `작업 실패: KeyError (sampling.py : _collect_page() : 231)`. 예상한 `RouterError` 실패도 ERROR로 남긴다.
+- 수준: 환경 변수 `LOG_LEVEL`(`DEBUG`·`INFO`·`WARNING`·`ERROR`, 대소문자 무관). 없거나 비면 INFO, 모르는 값이면 INFO로 쓰고 경고 한 줄을 남긴다(값은 찍지 않는다). 서버 로그와 uvicorn 로그가 같은 값을 따른다. docker는 `.env`·셸의 `LOG_LEVEL`을 compose가 `server`에 넘기고, `scripts/dev.sh`·`dev-mock.sh`도 `.env`의 값을 넘긴다(셸 환경 변수가 `.env`보다 우선).
 
 ## 시험
 

@@ -5,7 +5,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from parser_router.server.logs import logger
+from parser_router.server.logs import describe_error, logger
 
 
 class ApiError(Exception):
@@ -55,5 +55,5 @@ def install_error_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(Exception)
     async def unexpected(request: Request, error: Exception):
-        logger.error("처리하지 못한 오류: %s", type(error).__name__)  # 원인 글에 파일 이름 등이 있을 수 있어 종류만 남긴다
+        logger.error("처리하지 못한 오류: %s", describe_error(error))  # 원인 글에 파일 이름 등이 있을 수 있어 종류와 위치만 남긴다
         return _response(500, "internal", "서버 내부 오류입니다.")

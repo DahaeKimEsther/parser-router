@@ -18,6 +18,7 @@ services:
       JEV_API_KEY: ${JEV_API_KEY:-}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-} # 질문 만들기. 반복 횟수가 2 이상인 작업에 필요하다
       TZ: Asia/Seoul # 선택. 서버 로그는 이 값과 상관없이 항상 KST로 찍힌다.
+      LOG_LEVEL: ${LOG_LEVEL:-INFO} # DEBUG, INFO, WARNING, ERROR
     volumes:
       - server-data:/data # 올린 PDF와 작업 저장 폴더
     healthcheck:

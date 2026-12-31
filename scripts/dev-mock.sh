@@ -32,7 +32,7 @@ cleanup() {
 trap cleanup EXIT INT TERM
 
 # 모의 서버는 이 컴퓨터에서만 받는다(HOST 기본값 127.0.0.1)
-PORT=8001 PARSER_ROUTER_ACCESS_CODE=$code uv run --extra server python -m parser_router.server.mock_server &
+PORT=8001 PARSER_ROUTER_ACCESS_CODE=$code LOG_LEVEL=$(env_value LOG_LEVEL) uv run --extra server python -m parser_router.server.mock_server &
 server_pid=$!
 # 화면은 /api를 8001로 넘기고, 5173이 이미 쓰이고 있어도 5174를 고집한다(--strictPort).
 (cd web && API_PROXY_TARGET=http://127.0.0.1:8001 exec npm run dev -- --port 5174 --strictPort) &

@@ -17,10 +17,12 @@ from server_helpers import (
     wait_status,
 )
 
+from parser_router.errors import RouterError
 from parser_router.server import logs
 from parser_router.server.app import create_app
 from parser_router.server.config import Settings
 from parser_router.server.engine import Secrets
+from parser_router.server.errors import install_error_handlers
 from parser_router.server.mock_runner import MockRunner
 from parser_router.server.runner import ThreadSubmitter
 
@@ -93,7 +95,7 @@ def test_로그_핸들러는_표준_출력_하나뿐이고_파일_핸들러가_�
     finally:
         root.handlers[:] = saved
         root.setLevel(level)
-    config_handlers = logs.UVICORN_LOG_CONFIG["handlers"]
+    config_handlers = logs.uvicorn_log_config()["handlers"]
     assert list(config_handlers) == ["stdout"] and config_handlers["stdout"]["stream"] == "ext://sys.stdout"
 
 
@@ -117,7 +119,7 @@ def test_uvicorn_로그도_같은_형식을_따른다(capsys):
     root = logging.getLogger()
     saved, level = root.handlers[:], root.level
     try:
-        logging.config.dictConfig(logs.UVICORN_LOG_CONFIG)
+        logging.config.dictConfig(logs.uvicorn_log_config())
         logging.getLogger("uvicorn.access").info('127.0.0.1 - "GET /api/jobs/j_%s HTTP/1.1" 200', "ab12cd34ef56ab12cd34ef56ab12cd34")
     finally:
         root.handlers[:] = saved
@@ -155,3 +157,155 @@ def test_작업을_돌려도_로그에_키와_접속_코드와_파일_이름과_
     for job_id in job_ids:
         assert f"job={job_id[2:10]} - " in out  # 작업 번호 앞 8자는 줄마다 붙는다
     assert secret_name in failed["error"]  # 사용자에게 보이는 오류 글에는 올린 이름이 남는다
+
+
+# ---- 실패 위치 ----
+
+class BrokenEngine:
+    """검색을 시작하자마자 정해 둔 오류를 낸다. 원인 글에 파일 이름이 들어 있다."""
+
+    kind = "mock"
+
+    def __init__(self, error):
+        self.error = error
+
+    def estimate(self, samples, cheap, expensive):
+        from parser_router.sampling import Estimate
+
+        return Estimate(1, 0.01, 0.02, 0.0)
+
+    def search(self, request, secrets, on_progress, should_stop):
+        raise self.error
+
+
+def run_failing_job(tmp_path, error):
+    app = create_app(Settings(CODE, tmp_path), BrokenEngine(error), ThreadSubmitter())
+    with TestClient(app, headers={"X-Access-Code": CODE}) as client:
+        job_id = start_job(client)
+        wait_status(client, job_id, "failed")
+
+
+def test_예상_못_한_오류는_종류와_위치만_남기고_원인_글과_traceback은_남기지_않는다(captured, tmp_path):
+    run_failing_job(tmp_path, KeyError("비밀-계약서.pdf"))
+    out = captured.getvalue()
+    assert re.search(r"- ERROR - .*작업 실패: KeyError \(runner\.py : _run\(\) : \d+\)", out), out  # 가장 안쪽 우리 코드
+    assert "비밀" not in out and "Traceback" not in out
+
+
+def test_RouterError_실패도_ERROR로_위치만_남긴다(captured, tmp_path):
+    run_failing_job(tmp_path, RouterError("비밀-계약서.pdf 3쪽: 키 sk-abcdefgh12345678 거절"))
+    lines = [line for line in captured.getvalue().splitlines() if "작업 실패" in line]
+    assert len(lines) == 1 and " - ERROR - " in lines[0]
+    assert re.search(r"작업 실패: RouterError \(runner\.py : _run\(\) : \d+\)", lines[0])
+    assert "비밀" not in lines[0] and "sk-" not in lines[0]
+
+
+def test_위치는_라이브러리가_아니라_우리_코드의_가장_안쪽을_가리킨다(tmp_path):
+    from parser_router import sampling
+
+    broken = tmp_path / "page.json"
+    broken.write_text("비밀 내용 {", encoding="utf-8")
+    with pytest.raises(ValueError) as caught:  # 가장 안쪽은 json 라이브러리다
+        sampling._read_json(broken)
+    described = logs.describe_error(caught.value)
+    assert re.fullmatch(r"JSONDecodeError \(sampling\.py : _read_json\(\) : \d+\)", described), described
+
+
+def test_처리하지_못한_오류도_종류와_위치만_남긴다(captured):
+    from fastapi import FastAPI
+
+    app = FastAPI()
+
+    @app.get("/boom")
+    def boom():
+        raise KeyError("비밀-계약서.pdf")
+
+    install_error_handlers(app)
+    with TestClient(app, raise_server_exceptions=False) as client:
+        assert client.get("/boom").status_code == 500
+    out = captured.getvalue()
+    assert re.search(r"처리하지 못한 오류: KeyError \(test_logs\.py : boom\(\) : \d+\)", out) and "비밀" not in out
+
+
+# ---- LOG_LEVEL ----
+
+@pytest.fixture
+def restore_logging():
+    root = logging.getLogger()
+    saved, level = root.handlers[:], root.level
+    yield root
+    root.handlers[:] = saved
+    root.setLevel(level)
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [("DEBUG", logging.DEBUG), ("info", logging.INFO), (" Warning ", logging.WARNING), ("error", logging.ERROR), ("", logging.INFO), (None, logging.INFO)],
+)
+def test_LOG_LEVEL을_받는다(monkeypatch, restore_logging, capsys, value, expected):
+    if value is None:
+        monkeypatch.delenv("LOG_LEVEL", raising=False)
+    else:
+        monkeypatch.setenv("LOG_LEVEL", value)
+    logs.setup_logging()
+    assert restore_logging.level == expected
+    assert "알 수 없어" not in capsys.readouterr().out  # 비었거나 없는 것은 경고하지 않는다
+
+
+def test_모르는_LOG_LEVEL은_INFO로_쓰고_경고_한_줄을_남긴다(monkeypatch, restore_logging, capsys):
+    monkeypatch.setenv("LOG_LEVEL", "verbose-비밀")
+    logs.setup_logging()
+    out = capsys.readouterr().out
+    assert restore_logging.level == logging.INFO
+    assert out.count("LOG_LEVEL 값을 알 수 없어 INFO로 씁니다") == 1 and " - WARNING - " in out
+    assert "verbose" not in out and "비밀" not in out  # 값은 찍지 않는다
+
+
+def test_uvicorn_설정을_적용한_뒤에도_LOG_LEVEL이_유지된다(monkeypatch, restore_logging):
+    monkeypatch.setenv("LOG_LEVEL", "error")
+    logs.setup_logging()
+    logging.config.dictConfig(logs.uvicorn_log_config())  # uvicorn.run이 뒤에 하는 일
+    assert restore_logging.level == logging.ERROR
+    monkeypatch.setenv("LOG_LEVEL", "nonsense")
+    logging.config.dictConfig(logs.uvicorn_log_config())
+    assert restore_logging.level == logging.INFO
+
+
+def test_두_진입점_모두_uvicorn에_같은_LOG_LEVEL을_넘긴다(tmp_path, monkeypatch):
+    import parser_router.server.__main__ as real_entry
+    import parser_router.server.mock_server as mock_entry
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("PARSER_ROUTER_ACCESS_CODE", CODE)
+    monkeypatch.setenv("PARSER_ROUTER_DATA_DIR", str(tmp_path / "real"))
+    monkeypatch.setenv("LOG_LEVEL", "warning")
+    passed = []
+    for entry in (real_entry, mock_entry):
+        monkeypatch.setattr(entry, "setup_logging", lambda: None)
+        monkeypatch.setattr(entry.uvicorn, "run", lambda app, passed=passed, **kwargs: passed.append(kwargs))
+        entry.main()
+    assert [kwargs["log_config"]["root"]["level"] for kwargs in passed] == ["WARNING", "WARNING"]
+
+
+def test_다시_던진_RouterError는_처음_난_위치를_찍고_원인_글은_남기지_않는다(tmp_path):
+    from parser_router.sampling import collect_samples
+
+    with pytest.raises(RouterError) as caught:
+        try:
+            collect_samples([], "r-1", "r-1", [], {}, "", tmp_path, lambda estimate: True)  # sampling.py에서 난 RouterError
+        except RouterError as inner:
+            raise RouterError("비밀-계약서.pdf 3쪽: " + str(inner)) from inner  # 쪽 처리 쪽이 하는 다시 던지기
+    described = logs.describe_error(caught.value)
+    assert re.fullmatch(r"RouterError \(sampling\.py : collect_samples\(\) : \d+\)", described), described
+    assert "비밀" not in described
+
+
+def test_RouterError가_아닌_원인은_따라가지_않는다():
+    with pytest.raises(RouterError) as caught:
+        try:
+            raise ValueError("비밀-계약서.pdf")
+        except ValueError as inner:
+            raise RouterError("실패") from inner
+    described = logs.describe_error(caught.value)
+    assert re.fullmatch(r"RouterError \(test_logs\.py : test_\w+\(\) : \d+\)", described), described
+    assert "비밀" not in described

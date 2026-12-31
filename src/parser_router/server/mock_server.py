@@ -11,7 +11,7 @@ import uvicorn
 
 from parser_router.server.app import create_app
 from parser_router.server.config import ACCESS_CODE_ENV, MOCK_DATA_DIR, Settings
-from parser_router.server.logs import UVICORN_LOG_CONFIG, setup_logging
+from parser_router.server.logs import setup_logging, uvicorn_log_config
 from parser_router.server.mock_runner import MockRunner
 
 
@@ -27,7 +27,7 @@ def main() -> None:
     setup_logging()
     app = create_app(mock_settings(), MockRunner())
     # 진짜 서버(8000)와 함께 띄울 수 있게 기본 포트는 8001이고, 이 컴퓨터에서만 받는다. 프로세스는 1개다(--workers 금지).
-    uvicorn.run(app, host=os.environ.get("HOST", "127.0.0.1"), port=int(os.environ.get("PORT", "8001")), log_config=UVICORN_LOG_CONFIG)
+    uvicorn.run(app, host=os.environ.get("HOST", "127.0.0.1"), port=int(os.environ.get("PORT", "8001")), log_config=uvicorn_log_config())
 
 
 if __name__ == "__main__":

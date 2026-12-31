@@ -33,7 +33,7 @@ cleanup() {
 trap cleanup EXIT INT TERM
 
 # HOST=127.0.0.1: 개발 서버가 같은 네트워크(LAN, Tailscale)에 열리지 않게 이 컴퓨터에서만 받는다(서버 기본값은 0.0.0.0).
-HOST=127.0.0.1 PARSER_ROUTER_ACCESS_CODE=$code uv run --extra server python -m parser_router.server &
+HOST=127.0.0.1 PARSER_ROUTER_ACCESS_CODE=$code LOG_LEVEL=$(env_value LOG_LEVEL) uv run --extra server python -m parser_router.server &
 server_pid=$!
 (cd web && exec npm run dev) &
 web_pid=$!

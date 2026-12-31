@@ -23,7 +23,7 @@ from parser_router.server.engine import (
     SearchStopped,
     Secrets,
 )
-from parser_router.server.logs import job_context, logger
+from parser_router.server.logs import describe_error, job_context, logger
 from parser_router.server.page_images import render_page_images
 from parser_router.server.store import JobStore
 from parser_router.server.uploads import UploadStore
@@ -64,7 +64,7 @@ def run_job(job_id: str, store: JobStore, engine: SearchEngine, uploads: UploadS
             _run(job_id, store, engine, uploads, db, secrets, data_dir)
         except Exception as error:  # noqa: BLE001 - 작업 스레드는 어떤 오류도 failed 상태로 남겨야 한다
             store.transition(job_id, (states.QUEUED, states.RUNNING, states.STOPPING), states.FAILED, "서버 내부 오류입니다.")
-            logger.error("작업 실패: %s", type(error).__name__)  # 원인 글에 파일 이름 등이 있을 수 있어 종류만 남긴다
+            logger.error("작업 실패: %s", describe_error(error))  # 원인 글에 파일 이름 등이 있을 수 있어 종류와 위치만 남긴다
 
 
 def _run(job_id: str, store: JobStore, engine: SearchEngine, uploads: UploadStore, db: Database, secrets: Secrets, data_dir: Path) -> None:
@@ -126,7 +126,7 @@ def _run(job_id: str, store: JobStore, engine: SearchEngine, uploads: UploadStor
                         pending[0] = True  # 통과한 자리를 바로 잡아, 다른 작업의 검사가 이 쪽을 세게 한다
                         publish()
             except Exception as error:  # noqa: BLE001 - 엔진은 should_stop의 예외를 삼키고 계속하므로, 확인하지 못하면 멈춘다
-                logger.error("한도 확인 실패, 멈춥니다: %s", type(error).__name__)
+                logger.error("한도 확인 실패, 멈춥니다: %s", describe_error(error))
                 over_limit.append(True)
         return bool(over_limit)
 
@@ -149,7 +149,7 @@ def _run(job_id: str, store: JobStore, engine: SearchEngine, uploads: UploadStor
         return
     except RouterError as error:
         store.transition(job_id, (states.RUNNING, states.STOPPING), states.FAILED, scrub(str(error), secrets, data_dir, names))
-        logger.warning("작업 실패: RouterError")  # 글에 파일 이름이 있을 수 있어 종류만 남긴다
+        logger.error("작업 실패: %s", describe_error(error))  # 글에 파일 이름이 있을 수 있어 종류와 위치만 남긴다
         return
     store.finish(job_id, result)
     logger.info("작업 끝남: found=%s", result.get("found"))
