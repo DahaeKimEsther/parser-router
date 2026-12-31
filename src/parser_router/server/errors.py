@@ -5,7 +5,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from parser_router.server.logs import describe_error, logger
+from parser_router.errors import describe_error
+from parser_router.server.logs import logger
 
 
 class ApiError(Exception):

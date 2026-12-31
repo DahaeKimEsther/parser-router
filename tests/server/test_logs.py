@@ -17,7 +17,7 @@ from server_helpers import (
     wait_status,
 )
 
-from parser_router.errors import RouterError
+from parser_router.errors import RouterError, describe_error
 from parser_router.server import logs
 from parser_router.server.app import create_app
 from parser_router.server.config import Settings
@@ -207,7 +207,7 @@ def test_위치는_라이브러리가_아니라_우리_코드의_가장_안쪽�
     broken.write_text("비밀 내용 {", encoding="utf-8")
     with pytest.raises(ValueError) as caught:  # 가장 안쪽은 json 라이브러리다
         sampling._read_json(broken)
-    described = logs.describe_error(caught.value)
+    described = describe_error(caught.value)
     assert re.fullmatch(r"JSONDecodeError \(sampling\.py : _read_json\(\) : \d+\)", described), described
 
 
@@ -295,7 +295,7 @@ def test_다시_던진_RouterError는_처음_난_위치를_찍고_원인_글은_
             collect_samples([], "r-1", "r-1", [], {}, "", tmp_path, lambda estimate: True)  # sampling.py에서 난 RouterError
         except RouterError as inner:
             raise RouterError("비밀-계약서.pdf 3쪽: " + str(inner)) from inner  # 쪽 처리 쪽이 하는 다시 던지기
-    described = logs.describe_error(caught.value)
+    described = describe_error(caught.value)
     assert re.fullmatch(r"RouterError \(sampling\.py : collect_samples\(\) : \d+\)", described), described
     assert "비밀" not in described
 
@@ -306,6 +306,83 @@ def test_RouterError가_아닌_원인은_따라가지_않는다():
             raise ValueError("비밀-계약서.pdf")
         except ValueError as inner:
             raise RouterError("실패") from inner
-    described = logs.describe_error(caught.value)
+    described = describe_error(caught.value)
     assert re.fullmatch(r"RouterError \(test_logs\.py : test_\w+\(\) : \d+\)", described), described
     assert "비밀" not in described
+
+
+# ---- 쪽별 로그 ----
+
+SECRET_NAME = "비밀-계약서-원본.pdf"
+
+
+def run_mock_job(tmp_path, numbers, *, engine=None, fail_then_resume=False):
+    """모의 엔진으로 작업 하나를 돌리고 (업로드 번호, 작업 번호, 끝난 작업 본문, 로그 글)을 돌려준다."""
+    engine = engine or MockRunner(page_delay=0, sleep=lambda seconds: None)
+    app = create_app(Settings(CODE, tmp_path), engine, ThreadSubmitter())
+    with TestClient(app, headers={"X-Access-Code": CODE}) as client:
+        files = [("files", (SECRET_NAME, pdf_bytes(6), "application/pdf"))]
+        upload_id = client.post("/api/uploads", files=files).json()["upload_id"]
+        job_id = start_job(client, upload_id=upload_id, pages=pages_of(SECRET_NAME, numbers), max_iterations=1)
+        if fail_then_resume:
+            wait_status(client, job_id, "failed")
+            engine.fail_at_page = None
+            assert client.post(f"/api/jobs/{job_id}/resume", json={"accepted_estimate_usd": 1.0}).status_code == 202
+            time.sleep(0.05)
+        body = wait_status(client, job_id, "finished")
+    return upload_id, job_id, body
+
+
+def test_업로드_번호는_업로드_저장과_작업_접수에서_같고_전체_번호는_없다(captured, tmp_path):
+    upload_id, job_id, _ = run_mock_job(tmp_path, (1, 2))
+    out = captured.getvalue()
+    tag = f"u_{upload_id[2:10]}"
+    saved = [line for line in out.splitlines() if "업로드 저장" in line]
+    accepted = [line for line in out.splitlines() if "작업 접수" in line]
+    assert len(saved) == 1 and f"업로드 저장: {tag} 파일 1개" in saved[0]
+    assert len(accepted) == 1 and f"작업 접수: {tag} 쪽 2개, r-1-mini → r-1" in accepted[0]
+    assert upload_id not in out and upload_id[2:] not in out and job_id not in out
+
+
+def test_쪽_완료_줄은_저장_파일과_실제_쪽_번호와_시간과_비용을_남긴다(captured, tmp_path):
+    _, job_id, body = run_mock_job(tmp_path, (3, 5))  # 순번 1, 2는 실제 3쪽, 5쪽이다
+    lines = [line for line in captured.getvalue().splitlines() if "쪽 완료" in line]
+    costs = [event["cost_usd"] for event in body["events"] if event["type"] == "page_done"]
+    assert len(lines) == 2
+    for line, page, cost in zip(lines, (3, 5), costs, strict=True):
+        assert re.search(rf" - INFO - .* - job={job_id[2:10]} - \[runner\.py : log_page_done\(\) : \d+\] - 쪽 완료: f0 {page}쪽, \d+\.\d초, \${cost:.4f}$", line), line
+    out = captured.getvalue()
+    assert SECRET_NAME not in out and "비밀" not in out
+
+
+def test_저장본을_쓴_쪽은_저장본_사용으로_구분한다(captured, tmp_path):
+    engine = MockRunner(page_delay=0, sleep=lambda seconds: None)
+    engine.fail_at_page = 2  # 1쪽을 저장한 뒤 실패하고, 이어하면 1쪽은 저장본이다
+    run_mock_job(tmp_path, (1, 2), engine=engine, fail_then_resume=True)
+    lines = [line for line in captured.getvalue().splitlines() if "쪽 완료" in line]
+    assert any(line.endswith("쪽 완료: f0 1쪽, 저장본 사용") for line in lines[1:]), lines
+    assert any(re.search(r"쪽 완료: f0 1쪽, \d+\.\d초, \$\d\.\d{4}$", line) for line in lines[:1]), lines
+
+
+def test_여러_쪽이_실패하면_각각_남기고_원인_글과_파일_이름은_남기지_않는다(captured, tmp_path):
+    from parser_router.sampling import SamplePage, collect_samples
+
+    pdf = tmp_path / "f0.pdf"
+    pdf.write_bytes(pdf_bytes(3))
+
+    def parse(name, page_pdf, key, *, on_job, job_id):
+        raise RouterError(f"{SECRET_NAME} {key} 시간 초과")
+
+    def ask(markdown, figures, questions, key):
+        raise AssertionError("부르지 않는다")
+
+    with logs.job_context("j_0123abcd" + "0" * 22), pytest.raises(RouterError):
+        collect_samples([SamplePage(pdf, 1), SamplePage(pdf, 2), SamplePage(pdf, 3)], "r-1-mini", "r-1", [], KEYS, "jev-key",
+                        tmp_path / "store", lambda estimate: True, parse=parse, ask=ask)
+    lines = [line for line in captured.getvalue().splitlines() if "쪽 실패" in line]
+    assert sorted(re.search(r"쪽 실패: f0 (\d)쪽", line).group(1) for line in lines) == ["1", "2", "3"], lines
+    for line in lines:
+        assert " - ERROR - " in line and "job=0123abcd" in line
+        assert re.search(r"쪽 실패: f0 \d쪽, RouterError \(\w+\.py : \w+\(\) : \d+\)$", line), line
+    out = captured.getvalue()
+    assert "비밀" not in out and "시간 초과" not in out and KEYS["REDUCTO_API_KEY"] not in out

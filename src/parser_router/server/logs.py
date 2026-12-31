@@ -4,7 +4,7 @@
 
 로그에 쓰지 않는 것: 키, 접속 코드, 요청 본문, 문서 내용, 파일 이름, 작업·업로드 번호 전체.
 - 번호와 키 모양 글은 아래 Filter가 가린다(마지막 방어선). 쓰는 쪽도 이 값들을 넘기지 않는다.
-- 예외는 원인 글(파일 이름이 들어 있을 수 있다)과 traceback 없이 종류와 난 위치만 남긴다(`describe_error`).
+- 예외는 원인 글(파일 이름이 들어 있을 수 있다)과 traceback 없이 종류와 난 위치만 남긴다(`parser_router.errors.describe_error`).
 
 수준은 환경 변수 `LOG_LEVEL`(DEBUG, INFO, WARNING, ERROR. 대소문자 무관)로 정한다. 비었거나 없으면 INFO, 모르는 값이면 INFO로 쓰고 경고 한 줄을 남긴다.
 """
@@ -16,10 +16,6 @@ import os
 import re
 import sys
 import time
-import traceback
-from pathlib import Path
-
-from parser_router.errors import RouterError
 
 logger = logging.getLogger("parser_router.server")
 
@@ -41,20 +37,6 @@ def configured_level() -> int:
     return LEVELS.get(os.environ.get(LOG_LEVEL_ENV, "").strip().upper(), logging.INFO)
 
 
-def describe_error(error: BaseException) -> str:
-    """`KeyError (sampling.py : _collect_page() : 231)`. 원인 글은 넣지 않는다. 우리 코드(parser_router)의 가장 안쪽 위치를 쓰고, 없으면 가장 안쪽 위치를 쓴다.
-
-    RouterError를 다시 던진 것(`raise RouterError(...) from error`)이면 원인도 RouterError인 동안 따라가 처음 난 곳을 쓴다. 다른 종류의 원인은 따라가지 않는다.
-    """
-    while isinstance(error, RouterError) and isinstance(error.__cause__, RouterError):
-        error = error.__cause__
-    frames = traceback.extract_tb(error.__traceback__)
-    ours = [frame for frame in frames if "parser_router" in Path(frame.filename).parts]
-    where = (ours or frames)[-1] if frames else None
-    kind = type(error).__name__
-    return f"{kind} ({Path(where.filename).name} : {where.name}() : {where.lineno})" if where else kind
-
-
 def mask(text: str) -> str:
     return _KEY.sub("***", _ID.sub(r"\1_\2…", text))
 
@@ -62,6 +44,11 @@ def mask(text: str) -> str:
 def job_tag(job_id: str) -> str:
     """로그에 붙이는 작업 번호 앞 8자(`j_` 뒤 무작위 값 기준)."""
     return job_id.removeprefix("j_")[:8]
+
+
+def upload_tag(upload_id: str) -> str:
+    """로그에 붙이는 업로드 번호(`u_` + 앞 8자)."""
+    return "u_" + upload_id.removeprefix("u_")[:8]
 
 
 @contextlib.contextmanager

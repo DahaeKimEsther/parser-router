@@ -11,6 +11,7 @@
 import contextvars
 import hashlib
 import json
+import logging
 import os
 import threading
 import time
@@ -21,7 +22,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 
 from parser_router import jev
-from parser_router.errors import RouterError
+from parser_router.errors import RouterError, describe_error
 from parser_router.jev import MAX_TEXT_CHARS
 from parser_router.pages import extract_page
 from parser_router.parsers import get_parser
@@ -40,6 +41,9 @@ from parser_router.reducto import ParsedPage
 # Jev 비용 어림값의 가정. 실험(`collect_jev.py`)의 거친 값이며, 실제 값은 첫 실행의 usage로 확인한다.
 CHARS_PER_TOKEN = 3
 TOKENS_PER_QUESTION = 150
+
+logger = logging.getLogger(__name__)
+logging.getLogger("parser_router").addHandler(logging.NullHandler())  # 서버가 아닌 곳(CLI)에서는 로그 줄이 stderr로 새지 않게 한다
 
 PAGE_THREADS = 32  # 서버 전체가 함께 쓰는 쪽 스레드 수
 MAX_PAGES_PER_FILE = 8  # 한 작업이 파일 하나에서 동시에 맡기는 쪽 수
@@ -193,6 +197,8 @@ def collect_samples(
             try:
                 parser_usd, jev_usd = future.result()
             except Exception as error:  # noqa: BLE001 - 다른 쪽을 저장한 뒤 아래에서 다시 낸다
+                # 동시에 여러 쪽이 실패해도 각각 남긴다(아래에서 다시 내는 것은 첫 실패 하나). 원인 글은 남기지 않는다
+                logger.error("쪽 실패: %s %d쪽, %s", sample.pdf.stem, sample.page, describe_error(error))
                 failure = failure or (sample, error)
                 continue
             cost = sum(parser_usd.values()) + jev_usd

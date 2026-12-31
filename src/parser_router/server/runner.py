@@ -8,11 +8,12 @@ uvicorn은 프로세스 하나로만 띄운다(--workers 금지). 작업 상태�
 """
 
 import threading
+import time
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from parser_router.errors import RouterError
+from parser_router.errors import RouterError, describe_error
 from parser_router.sampling import SamplePage
 from parser_router.server import store as states
 from parser_router.server.config import MAX_CONCURRENT_JOBS
@@ -23,7 +24,7 @@ from parser_router.server.engine import (
     SearchStopped,
     Secrets,
 )
-from parser_router.server.logs import describe_error, job_context, logger
+from parser_router.server.logs import job_context, logger
 from parser_router.server.page_images import render_page_images
 from parser_router.server.store import JobStore
 from parser_router.server.uploads import UploadStore
@@ -93,14 +94,32 @@ def _run(job_id: str, store: JobStore, engine: SearchEngine, uploads: UploadStor
     def publish() -> None:  # _slots_lock 안에서 부른다
         _slots.setdefault(view.user_id, {})[job_id] = len(in_flight) + pending[0]
 
+    started: dict[int, float] = {}  # 쪽 순번 → page_start 때의 시각
+
+    def log_page_done(event: dict) -> None:
+        """쪽 완료 한 줄. 로그 때문에 자리 풀기나 차감이 멈추지 않게 어떤 오류도 삼킨다."""
+        try:
+            sample = request.samples[event["page"] - 1]
+            where = f"{sample.pdf.stem} {sample.page}쪽"  # 올린 이름이 아니라 저장 이름(f0)
+            if not event.get("parser_usd") and not event.get("cost_usd"):
+                logger.info("쪽 완료: %s, 저장본 사용", where)
+            else:
+                seconds = time.monotonic() - started.get(event["page"], time.monotonic())
+                logger.info("쪽 완료: %s, %.1f초, $%.4f", where, seconds, event.get("cost_usd", 0.0))
+        except Exception:  # noqa: BLE001, S110 - 로그는 작업을 멈추게 하지 않는다
+            pass
+
     def on_progress(event: dict) -> None:
         if event.get("type") == "stopped" and over_limit:
             event = {**event, "stop_reason": LIMIT_REASON}
         if event.get("type") == "page_start":  # 자리는 먼저 잡는다
+            started[event.get("page")] = time.monotonic()
             with _slots_lock:
                 in_flight.add(event.get("page"))
                 pending[0] = False
                 publish()
+        if event.get("type") == "page_done":
+            log_page_done(event)
         try:
             store.add_event(job_id, event)
             if paid:

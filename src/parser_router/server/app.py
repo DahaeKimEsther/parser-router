@@ -45,7 +45,7 @@ from parser_router.server.errors import (
     not_found,
     too_large,
 )
-from parser_router.server.logs import job_context, logger
+from parser_router.server.logs import job_context, logger, upload_tag
 from parser_router.server.runner import ThreadSubmitter, run_job
 from parser_router.server.store import JobNotFound, JobStore
 from parser_router.server.uploads import StoredFile, UploadStore
@@ -216,7 +216,7 @@ def create_app(settings: Settings, engine: SearchEngine | None = None, submitter
             stored.append((name, data))
         upload_id, saved = services.uploads.save(stored)
         services.db.add_upload(upload_id, user.id)
-        logger.info("업로드 저장: 파일 %d개", len(saved))
+        logger.info("업로드 저장: %s 파일 %d개", upload_tag(upload_id), len(saved))
         return {"upload_id": upload_id, "files": [{"name": file.name, "pages": file.pages} for file in saved]}
 
     @router.delete("/uploads/{upload_id}", status_code=204)
@@ -248,7 +248,7 @@ def create_app(settings: Settings, engine: SearchEngine | None = None, submitter
             _check_budget(services, user.id, estimate["total_usd_approx"])
             job_id = services.store.create(user.id, body.upload_id, spec, estimate["total_usd_approx"])
         with job_context(job_id):
-            logger.info("작업 접수: 쪽 %d개, %s → %s", len(refs), body.cheap, body.expensive)
+            logger.info("작업 접수: %s 쪽 %d개, %s → %s", upload_tag(body.upload_id), len(refs), body.cheap, body.expensive)
             start(job_id, secrets)
         return {"job_id": job_id, "status": states.QUEUED}
 
