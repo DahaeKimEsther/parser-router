@@ -231,7 +231,8 @@ function Resume({ api, job, onResumed }: { api: Api; job: JobState; onResumed: (
       {amount != null && (
         <p>
           총 비용은 <strong>{money(amount)}</strong>이고, 지금까지 {money(job.progress.spent_usd)}를 소요하였습니다. 지금까지 처리한 쪽에 대해 비용을 다시
-          내지 않지만, 규칙을 찾을 때 중단하여 규칙을 찾는 횟수가 늘면 비용이 더 들 수 있습니다(규칙찾기 최대 {job.max_iterations}번).
+          내지 않지만, 규칙을 찾을 때 중단하여 규칙을 찾는 횟수가 늘거나(규칙찾기 최대 {job.max_iterations}번) 질문을 새로 만들면 비용이 더 들 수
+          있습니다. 질문을 새로 만드는 비용은 미리 알 수 없어 총 비용에 넣지 않았습니다.
         </p>
       )}
       {error && <p className="error" role="alert">{error}</p>}

@@ -229,7 +229,8 @@ export function RuleStart({ api, list, draft, setDraft }: { api: Api; list: Pars
               </tbody>
             </table>
             <p className="note">
-              {cost.note} 반복은 최대 {draft.iterations}번이라 실제 비용은 이보다 많을 수 있고, 쓴 만큼 남은 금액에서 빠집니다.
+              {cost.note} 반복은 최대 {draft.iterations}번이고 질문 만들기 비용은 미리 알 수 없는 값이라, 실제 비용은 이보다 많을 수 있습니다. 쓴 만큼 남은 금액에서
+              빠집니다.
             </p>
             {toStart.map((t) => (
               <p key={t} className="muted">{t}</p>
